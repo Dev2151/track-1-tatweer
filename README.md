@@ -1,6 +1,6 @@
-0; ShaBot
+# ShaBot
 
-** A solar-powered tool for sea cages and mangrove channels, at night.**
+**A solar-powered tool for sea cages and mangrove channels, at night.**
 
 Al Dhafra, UAE. Design proposal, December 2026.
 
@@ -23,7 +23,7 @@ A sea cage stops mixing at night. The water at 3 m goes still, and the fish use 
 
 | | Farm | Industrial |
 | --- | --- | --- |
-| Pumps | 2 x 300 W | 2 x 800 W and 2 x 300 W |¸
+| Pumps | 2 x 300 W | 2 x 800 W and 2 x 300 W |
 | Water pumped a night | 208 m3 | 752 m3 |
 | Cage mixed a night | 15 to 30% | 25 to 40% |
 | Energy a night | 4.95 kWh | 17.6 to 26.6 kWh |
