@@ -84,9 +84,21 @@ Keep the battery underwater, because 48 to 50 °C air shortens LiFePO4 life. The
 
 - Screen the intake so the approach speed stays under 0.15 m/s. That protects fish and turtles.
 - Raise the intake 0.5 m off the seabed. It must not lift mud.
-- Aim the jets so they do not scour the cage floor or the seagrass.
+- Take water at about 2 m depth, and aim the jets slightly upward. This lifts cooler water into the cage. A jet aimed down pushes 36 °C surface water onto the fish, and warm water holds less oxygen.
+- Aim the jets along the cage, not at the net. Flow that hits the mesh scours it and returns as turbulence in the cage.
 
-### 4.5 Biofouling
+### 4.5 Water flow in the cage
+
+Bulk flow through the cage should stay between 0.1 and 0.2 m/s. Below that, nothing mixes. Above that, fish swim against the current all night and burn the oxygen the raft is making.
+
+The controller holds this in two ways:
+
+- The pump runs at a set power, so flow does not surge.
+- During a move, both thrusters hold a low idle instead of pulsing on and off.
+
+The target is measured once in the pilot with a cheap flow meter, then fixed for that cage size.
+
+### 4.6 Biofouling
 
 Barnacles and tube worms arrive in weeks in the Gulf. The design works with that:
 
@@ -95,6 +107,38 @@ Barnacles and tube worms arrive in weeks in the Gulf. The design works with that
 - A weekly check in month 1, then every two weeks.
 - A sacrificial zinc anode, replaced every 6 months.
 - The pump current is watched, so a clogged nozzle shows up before the jet dies (section 9.5).
+
+### 4.7 Electrical rules in salt water
+
+A small DC leak in seawater makes an electric field, and fish avoid that patch of water. It also eats the anode and the pump.
+
+- One isolated ground point per unit. Not two.
+- An insulation test on every assembly before it goes in the water.
+- Fuses sized to the cable, not to the pump.
+- Cable sized for current: 4 mm2 on the pump run up to 10 m, so the drop stays under 3%.
+- A leak sensor in the battery box, wired to the alarm.
+
+### 4.8 Solar rules
+
+- Bypass diodes, so one shaded cell does not pull a string down. A mast shadow can cost 20 to 30%.
+- Panels mounted clear of the antenna and the frame.
+- Monthly clean. Salt haze and dust are silent losses, and the dashboard compares output with expected yield to catch them.
+
+### 4.9 Design rules that protect the result
+
+Small things decide whether the pilot shows a gain. Each rule below is cheap.
+
+| Rule | Type | What it saves |
+| --- | --- | --- |
+| Run to the sensor, not to the clock | Software | Battery, and wasted pumping when oxygen is fine |
+| Start two hours after the last feed | Software | The worst hour after a feed is covered |
+| Hold a 20% battery floor and drop to low power | Software | The pump survives to dawn |
+| Keep bulk flow at 0.1 to 0.2 m/s | Software and pump setting | Fish do not burn energy fighting the jet |
+| Aim jets along the cage, slightly upward | Hardware | Cooler water in the cage, no net scour |
+| Rubber mounts on pump and thrusters | Hardware | Less noise, less startle |
+| One ground point and an insulation test | Hardware | No electric field, no corrosion |
+| 4 mm2 cable, bypass diodes, monthly clean | Hardware | 5 to 30% of the energy budget |
+| Probe mid-cage at 2 m, cleaned monthly | Hardware | Honest oxygen readings |
 
 ---
 
@@ -225,6 +269,14 @@ Run at night. The dangerous window is 2 to 6 am, not the afternoon.
 
 A DO sensor earns its place only when the farm acts on it. The unit carries three alarms: pump current low (blocked intake), battery low, and dawn oxygen under 3.5 mg/L.
 
+### 8.1 Three software overrides
+
+The clock is the fallback, not the boss.
+
+1. **Sensor beats clock.** If oxygen is above 4.8 mg/L at 1 am, the pump drops to half power. It never stops, because the risk of a late-night crash is worse than the power it saves.
+2. **Feed shift.** When the farm logs a feed, the start time moves to two hours after that feed. Oxygen demand peaks in that window.
+3. **Battery floor.** At 20% charge the pump drops to a low-power mode that will last until sunrise. It does not run flat at 5 am.
+
 ---
 
 ## 9. Link and dashboard
@@ -299,6 +351,15 @@ Target for the pilot: the alert comes before the jet drops below 70% of its clea
 
 Neither warning is allowed to change the pump schedule by itself. A person decides. That keeps the one job under human control.
 
+### 9.6 Probe rules
+
+A wrong probe reading is worse than no probe, because the raft then acts on a lie.
+
+- Mount the probe mid-cage at about 2 m, not in the jet and not in a dead corner.
+- Clean it monthly. Biofilm on the membrane is the usual cause of a low reading.
+- Check it against a handheld meter each month.
+- If the probe fails, the raft falls back to the fixed clock and says so on the dashboard.
+
 ---
 
 ## 10. Cost
@@ -309,21 +370,21 @@ Indicative parts cost for a farm unit, VAT left out. Each line is confirmed with
 | --- | --- |
 | 48 V DC pressure pump, 300 W | 1,500 |
 | 2 x HDPE Venturi injectors, 1.5 inch | 900 |
-| 2 x 550 W panels | 1,700 |
+| 2 x 550 W panels, with bypass diodes | 1,700 |
 | MPPT charge controller | 850 |
 | LiFePO4 48 V, 3.5 kWh | 4,200 |
 | HDPE float and frame | 1,200 |
-| Cables, glands, fuses, breakers | 700 |
+| 4 mm2 cable, glands, fuses, breakers | 750 |
 | 2 ducted thrusters, 50 W each, with rubber mounts | 750 |
 | Controller, GPS, compass | 600 |
 | 4G module and antenna | 400 |
 | Sonar range finder | 700 |
 | Assembly labour | 900 |
-| **Total** | **14,500** |
+| **Total** | **14,550** |
 
 Running cost: about 50 AED a month for the SIM. The dashboard runs on a free tier for the first pilot. The forecast uses free weather data.
 
-Without thrusters or sonar, the unit is about 12,900 AED. With no battery, for a farm with walkway power, it is about 8,700 AED.
+Without thrusters or sonar, the unit is about 12,950 AED. With no battery, for a farm with walkway power, it is about 8,750 AED.
 
 ---
 
@@ -348,7 +409,7 @@ Three months, one farm, one reserve channel.
 
 | Step | Time | What we do | What proves it worked |
 | --- | --- | --- | --- |
-| 1. Bench test | Week 1 | Build one unit. Measure flow, air draw and current at the duty point. | Pump meets 4 m3/h at 10 m head. Air draw is steady. |
+| 1. Bench test | Week 1 | Build one unit. Measure flow, air draw, current and cable drop at the duty point. | Pump meets 4 m3/h at 10 m head. Air draw is steady. Drop under 3%. |
 | 2. Cage trial | Weeks 2 to 6 | Run in one cage. Log oxygen at 1 m and 3 m depth against a control cage. | Dawn oxygen at least 0.8 mg/L higher than the control on calm nights. |
 | 3. Link test | Weeks 2 to 6 | Drive it daily from the dashboard. Log commands, delay and dropped links. | 95% of commands arrive and act. The raft stops within 5 seconds of a lost link. |
 | 4. Move test | Weeks 3 to 6 | Move the unit between two cages each week. | A full move takes under 15 minutes, and the fence is never touched. |
@@ -366,15 +427,17 @@ Reported measures: pump uptime as a share of scheduled hours, oxygen gain at daw
 | Risk | Effect | Response |
 | --- | --- | --- |
 | Pump gives flow but no head | Injectors pull no air | Choose a pressure-rated pump and test the curve first |
-| Dust and heat cut solar yield | Battery dies before dawn | Add a panel, or clean the panels on a schedule |
+| Dust and heat cut solar yield | Battery dies before dawn | Third panel, bypass diodes, monthly clean, output vs expected |
 | Raft drifts into the net | Damage, escape | Sonar fence, 1.5 m stop, slow speed cap |
-| Fish stress from motion | Higher oxygen demand, lower feed intake | Constant slow motion, rubber mounts, habituation, feed-time visits (section 5.4) |
+| Fish stress from motion or current | Higher oxygen demand, lower feed intake | Constant slow motion, rubber mounts, habituation, 0.1 to 0.2 m/s bulk flow |
+| Hot surface water pushed down | Warmer cage, less oxygen held | Intake at 2 m, jets slightly upward |
+| DC leak in seawater | Electric field, fish avoid the area, corrosion | One ground point, insulation test, leak sensor |
 | Weak signal at the farm | No remote control | Antenna on a mast, and a local schedule so the raft keeps working |
 | Lost link while moving | Raft keeps going | Hard stop after 5 seconds with no command |
-| Bad forecast | Wrong night, wasted move | Two nights of history before any warning; one false alarm a week ceiling |
+| Bad forecast | Wrong night, wasted move | Two nights of history before any warning, one false alarm a week ceiling |
+| Wrong probe reading | The raft acts on bad data | Probe mid-cage, cleaned and checked monthly, fallback to the clock |
 | Biofouling of nozzles | Weak jet | Wide-throat nozzles, current watch, weekly check in month 1 |
 | Battery leak or loss in a storm | Cost and pollution | Sealed box, leak sensor, tether, removal plan |
-| Electrical fault in salt water | Injury | Fuses, breaker, RCD on AC, IP68 glands, one qualified installer |
 | No permit | Deployment stopped | Apply early, and never deploy before approval |
 | Farm expects a full oxygen supply | Disappointment | State the mass balance in the first meeting |
 
@@ -383,8 +446,9 @@ Reported measures: pump uptime as a share of scheduled hours, oxygen gain at daw
 ## 14. Next steps
 
 1. Confirm the pump model and its price with a supplier in the UAE.
-2. Measure the oxygen transfer of the chosen injector at 1 bar.
+2. Measure the oxygen transfer of the chosen injector at 1 bar, and measure flow in a real cage.
 3. Test the 4G signal at the two candidate sites, at surface level.
 4. Confirm the fish weight and stocking density of one cage in Al Dhafra.
 5. Confirm which agency approval each site needs, and how long it takes.
-6. Agree who services the unit, how often, and at what cost.
+6. Run an insulation test on the first assembly, and log the result.
+7. Agree who services the unit, how often, and at what cost.
