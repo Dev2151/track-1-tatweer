@@ -1,0 +1,23 @@
+<section class="bone" id="scope"><div class="wrap"><div class="section-head"><span class="num">25</span><div><span class="kicker">Judgement</span><h2>Scope: built, and refused</h2></div></div><div class="grid g2"><div class="card"><h3>Built</h3><ul class="bullets"><li>Two-pontoon HDPE hull, tilted panel frame, braced for 40 knots.</li><li>Matched pumps and nozzles, two per unit minimum.</li><li>Aspirator rings on every nozzle.</li><li>Battery in a sealed underwater box.</li><li>ESP32 on the small units, PLC on the industrial one.</li><li>Two DO probes and a difference alarm.</li><li>Oxygen options: coarse hose blower, blower into the jets, PSA on the walkway.</li><li>Dashboard, alarms, CSV log and a morning report.</li></ul></div><div class="card-dark"><h3>Refused, with the reason</h3><ul class="bullets"><li>Paddlewheel: surface only, fouls, hurts wildlife.</li><li>Fine porous diffuser: clogs in weeks.</li><li>Porous plate in a jet throat: clogs and steals flow.</li><li>Swivelling nozzles: an underwater seal that fouls.</li><li>Thrusters on the industrial unit: it has a cable.</li><li>Panels stowed at sea in rising wind: not safe on 10 m² of glass.</li><li>Small wind, wave or thermoelectric generation: the numbers do not close.</li><li>A raft that drives itself: the link is too slow.</li></ul></div></div></div></section>
+<section class="paper" id="schematic"><div class="wrap"><div class="section-head"><span class="num">26</span><div><span class="kicker">Plan view</span><h2>Schematic, industrial unit</h2></div></div><div class="diagram"><pre class="ascii">
+        5.6 m along the walkway
+   ┌───────────────────────────────┐
+   │  ▛▀▀▜  ▛▀▀▜  ▛▀▀▜             │  two rows of
+   │  ▙▄▄▟  ▙▄▄▟  ▙▄▄▟  0.8 m gap  │  600 W bifacial
+   │  ▛▀▀▜  ▛▀▀▜  ▛▀▀▜             │  at 15 degrees
+   │  ▙▄▄▟  ▙▄▄▟  ▙▄▄▟             │
+   │                               │
+   │  [PLC] [5 kW hybrid] [battery]│  sealed box below
+   │                               │
+   │  ══▶ nozzle 110 mm            │  jets point out,
+   │        ══▶ nozzle 70 mm       │  never at the net
+   └───────────────────────────────┘
+      │          │           │
+      ▼          ▼           ▼
+   intake     intake      ground screws ×4
+    3 m        3 m        (600 kg each)
+
+   shore cable 5 kW ──► RCD 30 mA ──► isolator on the post
+   4G antenna on a 1 m mast, clear of the panels
+</pre></div><p class="small dim mt-sm">Not to scale. Nozzles alternate high and low so the cage turns instead of swirling in one plane.</p></div></section>
+<section class="bone" id="why"><div class="wrap"><div class="section-head"><span class="num">27</span><div><span class="kicker">Close</span><h2>Why this works</h2></div></div><div class="grid g2"><div class="stack-sm"><p style="font-size:1.15rem;font-weight:500;">The dangerous hours in a Gulf cage are 2 to 6 am, when the air is cool, the water is still and the oxygen at 3 m is lowest.</p><p>ShaBot is built for exactly those hours and nothing else. It draws the stale water from depth, puts it back near the surface where it can breathe, and adds oxygen only where there is a cable to carry the load.</p><p>It costs 37 AED a night to run the raft and 42 to 71 for the whole family. It has no subscription. Every claim in this document has a test and a pass mark, and the report gets published in week 18 whether it passes or not.</p></div><div class="card-dark"><h3>Three numbers to remember</h3><div class="table-wrap" style="box-shadow:none;margin-top:0.8rem;"><table><tbody><tr><td>Raft, per night</td><td>37 AED</td></tr><tr><td>Water moved, farm</td><td>208 m³</td></tr><tr><td>Dawn lift to prove</td><td>0.4 mg/L</td></tr></tbody></table></div><p class="small" style="margin-top:1rem;color:var(--fog);">If the dye test and the control cage do not show those, the claim in this document is wrong and it gets corrected in public.</p></div></div></div></section>
