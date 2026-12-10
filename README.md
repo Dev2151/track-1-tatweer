@@ -9,7 +9,7 @@ Design proposal and pilot plan. Al Dhafra, UAE. December 2026.
 ## Contents
 
 1. What this is, and what it is not
-2. Four models, one ladder
+2. Models and prices
 3. Why not a paddlewheel, or a fine diffuser
 4. Comparison
 5. Core design and controllers
@@ -26,7 +26,7 @@ Design proposal and pilot plan. Al Dhafra, UAE. December 2026.
 16. Control schedule
 17. Link, dashboard and warnings
 18. Where the efficiency is lost
-19. Cost
+19. Cost breakdown, by unit
 20. Permits and wildlife
 21. Build and pilot
 22. Risks
@@ -42,30 +42,55 @@ A sea cage in the Gulf stratifies at night. The surface cools, the deeper water 
 
 ShaBot moves that water. It pulls it from depth and puts it back near the surface, where it can take oxygen from the air and from the algae. It runs at night, on sunlight stored in a battery, or on sunlight and shore power together.
 
-**What it is not:** a machine that makes all the oxygen a cage needs, by itself, on sun alone. The aspirated jets add about 0.2 kg a night. That is a mixing system. Kilograms come from the aerator options in section 8, and those need a cable.
+**What it is not:** a machine that makes all the oxygen a cage needs, by itself, on sun alone. The aspirated jets add about 0.2 kg a night. That is a mixing system. Kilograms come from the oxygen options in section 8, and those need a cable.
 
 ---
 
-## 2. Four models, one ladder
+## 2. Models and prices
 
-| Model | Job | Power | Controller | Build | Price |
-| --- | --- | --- | --- | --- | --- |
-| **ShaBot Scout** | Watch one cage: oxygen, temperature, net photos | 20 W panel | ESP32 | 3,670 AED | 4,500 AED |
-| **ShaBot Farm** | Mix four cages in rotation | Solar, 2,400 Wp | ESP32 | 24,500 towed, 25,950 driven | 30,000 AED |
-| **ShaBot Farm Industrial** | Mix and aerate one site hard | Solar 3,600 Wp plus 5 kW cable | PLC | 48,900 AED | 56,000 AED |
-| **ShaBot Reserve** | Mix one channel mouth | Solar, 3,300 Wp | ESP32 | 29,050 AED | Partnership |
+All prices in AED, VAT excluded. Build is the parts and labour. Price is what a farm pays.
 
-**Farm, headline:** 2 x 300 W pumps, 208 m3 a night, 4.95 kWh, 35 AED a night.
+### 2.1 The four units
 
-**Industrial, headline:** 2 x 800 W and 2 x 300 W pumps, 94 m3/h, 17.6 kWh a night, 70 AED a night, oxygen options on top.
+| Model | Job | Controller | Build | Price |
+| --- | --- | --- | --- | --- |
+| **ShaBot Scout** | Watch one cage | ESP32 | 3,670 | 4,500 |
+| **ShaBot Farm, budget** | Mix four cages, small budget | ESP32 | 14,700 | 18,000 |
+| **ShaBot Farm, towed** | Mix four cages | ESP32 | 24,500 | 30,000 |
+| **ShaBot Farm, driven** | Mix four cages, moved from the office | ESP32 | 25,950 | 32,000 |
+| **ShaBot Reserve** | Mix one channel mouth | ESP32 | 29,050 | Partnership |
 
-**Reserve, headline:** 800 W pump, 274 m3 a night, 6.52 kWh, 42 AED.
+### 2.2 The industrial unit and its oxygen options
 
-**Scout, headline:** 20 W panel, 12 V 6 Ah, about 5 AED a night.
+| Build | What it does | Oxygen a night | Build | Price |
+| --- | --- | --- | --- | --- |
+| Industrial, pumps only | 94 m3/h, six nozzles, cable | 0.4 to 0.7 kg | 48,900 | 60,000 |
+| Industrial and standard blower | plus 750 W blower, 3 m hose | 2 to 3 kg | 51,950 | 63,500 |
+| Industrial and blower into the jets | plus 1,100 W, no porous part | 3 to 4 kg | 53,000 | 65,000 |
+| Industrial and deep blower | plus 1,500 W, 5 m hose | 4 to 6 kg | 53,500 | 65,500 |
+| **Industrial and PSA** | **plus 90% oxygen plant** | **6 to 9 kg** | **73,400** | **89,000** |
 
-### 2.1 A budget build
+### 2.3 What a site actually buys
 
-Two 500 AED pumps, two 550 W panels, an 80 Ah battery, same hull: 14,700 AED, and 67 m3 a night against 208.
+| Package | Contents | Build | Price |
+| --- | --- | --- | --- |
+| Watch only | 4 scouts, one per cage | 14,680 | 18,000 |
+| Mix on four cages | 1 raft towed, 2 scouts | 31,870 | 39,000 |
+| Full site, no oxygen plant | 1 raft towed, 4 scouts, 1 industrial with blower | 68,750 | 87,500 |
+| **Full site, with PSA** | **1 raft towed, 4 scouts, 1 industrial with PSA** | **88,750** | **111,500** |
+
+One farm with four cages: 111,500 AED, and that is the top of the range. A farm with one cage and a small budget starts at 18,000 AED.
+
+### 2.4 Running cost, per unit, per season of four months
+
+| Unit | Upkeep | Cost per night |
+| --- | --- | --- |
+| Scout | 300 | about 5 AED |
+| Farm, towed | 820 | 35 AED |
+| Reserve | 900 | 42 AED |
+| Industrial, with PSA | 1,600 | 92 AED |
+
+No software fee, no licence, no subscription, on any unit.
 
 ---
 
@@ -79,10 +104,10 @@ A paddlewheel is the best aerator for a shallow pond. It is wrong here:
 
 A fine porous diffuser gives the best oxygen per kWh on paper. It is not used here:
 
-- Fine pores clog in 2 to 3 weeks in this water. Clogged pores raise back pressure and burn out the blower.
-- A porous plate in a jet throat is worse still: it clogs and it steals the flow.
+- Fine pores clog in 2 to 3 weeks in this water, raise back pressure, and burn out the blower.
+- A porous plate in a jet throat is worse: it clogs and it steals the flow.
 
-Fine bubbles are still wanted, so they are made the other way: with a blower feeding the aspirator rings, or with a PSA oxygen generator. Both are in section 8. Neither has a porous part in the water.
+Fine bubbles are still wanted, so they are made the other way: a blower into the aspirator rings, or a PSA oxygen plant. Both are in section 8. Neither has a porous part in the water.
 
 ---
 
@@ -115,7 +140,7 @@ Two pumps minimum everywhere, because a night machine that stops at 3 am is wort
 
 ### 5.2 Run window
 
-Farm 00:00 to 08:00. Reserve 22:00 to 06:00. Industrial 22:00 to 06:00 in two stages: pumps from 22:00, pumps and oxygen from 02:00, the low point.
+Farm 00:00 to 08:00. Reserve 22:00 to 06:00. Industrial 22:00 to 06:00 in two stages: pumps from 22:00, pumps and oxygen from 02:00.
 
 ### 5.3 Air injection
 
@@ -147,12 +172,10 @@ For any shore connection: 30 mA RCD at both ends, an isolator on the post, IP68 
 
 | Unit | Controller | Why |
 | --- | --- | --- |
-| Scout, Farm, Reserve | ESP32 board | 400 AED, low power, does the schedule, the sensors and the link. Enough for a unit that runs by the clock. |
-| Industrial | PLC, 24 V digital in and out, relay outputs | 1,200 AED with the enclosure and terminals. Real terminals, a lamp per circuit, a manual switch per pump. |
+| Scout, Farm, Reserve | ESP32, 400 AED | Low power, 1 W asleep, runs the clock, the sensors and the link |
+| Industrial | PLC, 1,200 AED | Real terminals, a lamp per circuit, a switch per pump |
 
-The industrial unit gets the PLC for one reason: when a farm electrician opens the box at 2 am, he must see wires and lamps, not a phone app. The PLC runs the schedule with no network at all. The ESP32 keeps working on the other three models, because it is cheap, it sleeps at 1 W, and the job there is a clock and a probe.
-
-Both boards speak the same MQTT topic, so the dashboard does not care which unit it is talking to.
+The industrial unit gets the PLC for one reason: when a farm electrician opens the box at 2 am, he must see wires and lamps, not a phone app. The PLC runs with no network at all. Both boards speak the same MQTT topic, so the dashboard does not care which it is talking to.
 
 ---
 
@@ -186,7 +209,7 @@ One panel per controller removes the biggest solar loss on a raft: one fouled pa
 | Extra source | Real gain here | Verdict |
 | --- | --- | --- |
 | 9 W trickle panel | 0.1 kWh a day | No |
-| Small wind turbine, 300 W | 30 to 80 Wh a day; Gulf mean wind is 3 to 4 m/s | No on a raft |
+| Small wind turbine, 300 W | 30 to 80 Wh a day; Gulf wind is 3 to 4 m/s | No on a raft |
 | Wave or motion generator | Unproven at this size | No |
 | Thermoelectric from pump heat | Milliwatts | No |
 | Clean panels, monthly | 10 to 25% of yield | Yes, and it is free |
@@ -220,13 +243,13 @@ The pack sits underwater in a sealed box, because air at 48 to 50 C shortens LiF
 | Grid cost a night | 0 | about 1.5 AED |
 | Mixed volume of a cage | 15 to 30% | 40 to 60% |
 
-At 0.40 AED per kWh the cable is the cheapest energy on the site. The solar and battery that would replace it cost 24,000 AED.
+At 0.40 AED per kWh the cable is the cheapest energy on the site.
 
 ---
 
 ## 8. Three ways to add oxygen
 
-The aspirated jets alone add 0.2 kg a night. A farm wants kilograms. These are the three ways, in order of cost per kilogram.
+The aspirated jets alone add 0.2 kg a night. These are the three ways to get kilograms.
 
 ### 8.1 Coarse slit hose and blower
 
@@ -243,7 +266,7 @@ Coarse slits, not fine pores, because fine pores are dead in weeks. The hose is 
 
 ### 8.2 Blower into the jets
 
-The same blower, but its air goes into the aspirator rings instead of a hose. No porous part touches the water, so nothing clogs. The jet breaks the air into 0.5 to 1 mm bubbles and throws them across the cage.
+The same idea, but the air goes into the aspirator rings instead of a hose. No porous part touches the water. The jet breaks the air into 0.5 to 1 mm bubbles and throws them across the cage.
 
 | Item | Value |
 | --- | --- |
@@ -253,13 +276,13 @@ The same blower, but its air goes into the aspirator rings instead of a hose. No
 | Oxygen | 3 to 4 kg |
 | Cost | 4,100 AED |
 
-This is the answer to "why not fine bubbles through the jets". A porous plate in the jet clogs and steals flow. A blower feeding the ring gives fine bubbles with no porous part, and it is 20 to 40% better than the same blower on a hose, because the bubbles travel with the water instead of rising in one column.
+This answers "why not fine bubbles through the jets". A porous plate in the jet clogs and steals flow. A blower into the ring gives fine bubbles with no porous part, and it is 20 to 40% better than the same blower on a hose, because the bubbles travel with the water.
 
-It does not beat depth, though. Bubble size matters less than how long the bubble stays under water. Three metres is about 20 seconds.
+Bubble size still matters less than depth. Three metres is about 20 seconds of contact.
 
-### 8.3 PSA oxygen generator, 90% purity
+### 8.3 PSA oxygen generator, 90%
 
-A small pressure swing adsorption unit on the raft, or on the walkway, split oxygen from compressed air. This is the only option that can cover a whole night's demand.
+A pressure swing adsorption unit splits oxygen from compressed air. This is the only option that can hold a cage through a bad night on its own.
 
 | Item | Value |
 | --- | --- |
@@ -267,16 +290,16 @@ A small pressure swing adsorption unit on the raft, or on the walkway, split oxy
 | Feed | Oil-free compressor, 7 bar, 0.75 kW |
 | Total power | 1.5 kW |
 | Energy, 6 h | 9.0 kWh |
-| Oxygen made | 6 to 9 kg a night |
-| Absorption into the jets | 60 to 80%, the rest leaves as bubbles |
-| Cost | 18,000 AED PSA, 5,000 AED oil-free compressor, 1,500 AED hose and venturi |
+| Oxygen made | 8 to 12 kg a night |
+| Reaching the water | 6 to 9 kg, at 60 to 80% absorption |
+| Cost | 18,000 PSA, 5,000 oil-free compressor, 1,500 hose and venturi |
 | Total | 24,500 AED |
 
-**Why it beats a blower per kilogram.** A blower pushes 21% oxygen and most of it escapes. A PSA pushes 90% oxygen, and pure oxygen dissolves into water far faster. Measured per kWh, the PSA gives 0.7 to 1.0 kg, against 0.4 to 0.7 kg for a blower.
+**Why it beats a blower per kilogram.** A blower pushes 21% oxygen and most of it escapes. A PSA pushes 90%, and pure oxygen dissolves far faster. Per kWh: 0.7 to 1.0 kg, against 0.4 to 0.7 kg.
 
-**Why it is not the default.** It costs 24,500 AED, it needs a compressor, and it puts 90% oxygen next to grease, electrics and people. Rules for it: oil-free compressor only, no grease on any fitting, the generator in a vented box, and dissolved oxygen controlled to stay under 100% saturation so the fish do not get gas bubble disease.
+**Why it is not standard.** It costs 24,500 AED, it needs a compressor, and it puts 90% oxygen beside grease, electrics and people. Rules: oil-free compressor only, no grease on any fitting, the plant in a vented box with a sign, and injection cut at 95% saturation so the fish do not get gas bubble disease.
 
-**Where it wins.** One PSA on the walkway can feed four cages through four hoses. Then the 24,500 AED is not a per-cage cost, and the oxygen is cheaper than a delivered cylinder at 8 to 15 AED per kilogram.
+**Where it wins.** One PSA on the walkway can feed four cages through four hoses. Then it is not a per-cage cost, and the oxygen is cheaper than a delivered cylinder.
 
 ---
 
@@ -301,7 +324,7 @@ A dye test in week 6 measures the mixed volume. If it lands outside the stated r
 
 **Towed, 24,500 AED.** Towing a 4.6 m raft with 10 m2 of panel standing 1.3 m up is a two person job in a breeze. Plan 25 minutes and a second hand on the boat, and tow only under 15 knots.
 
-**Driven, 25,950 AED.** Two ducted thrusters, 50 W each, and a sonar fence. Maximum 0.2 m/s, set in firmware.
+**Driven, 25,950 AED.** Two ducted thrusters and a sonar fence. Maximum 0.2 m/s, set in firmware.
 
 1. **No command, no thrust.** Five seconds without a command and thrust stops.
 2. **Cage fence.** Any command within 1.5 m of the net is refused.
@@ -320,10 +343,10 @@ The industrial unit does not move. It is held by four ground screws, because a s
 - **The jet goes where the fish are not.** The fast core is 6 m3 on the farm unit and 18 m3 on the industrial unit.
 - **Constant slow motion.** Fish startle at changes, not at steady motion.
 - **Noise stopped at the source.** Brushless pumps on rubber mounts.
-- **Habituation.** The raft visits the target cage at the same time for two days first.
+- **Habituation.** Two days of visiting the target cage first.
 - **Paired with feeding.** Food beats fear.
 - **No strobe and no underwater light.** One shielded marker light on top.
-- **Oxygen never above saturation.** With a PSA, the controller cuts the oxygen at 95% saturation, because supersaturated water gives fish gas bubble disease.
+- **Oxygen never above saturation.** The controller cuts injection at 95% saturation, because supersaturated water gives fish gas bubble disease.
 
 ### 11.2 In the reserve
 
@@ -337,20 +360,20 @@ Daylight only, or infrared with no visible glow. Down the outside face of the ne
 
 ## 12. Dissolved oxygen, honestly
 
-In warm, salty water, 8 to 15% of the oxygen in injected air dissolves. Pure oxygen dissolves much faster than air, and a jet driven by oxygen-rich air absorbs 60 to 80% of what it is given.
+In warm, salty water, 8 to 15% of the oxygen in injected air dissolves. Pure oxygen dissolves much faster, and a jet fed with it absorbs 60 to 80%.
 
-| Item | Farm | Industrial, jets only | Industrial, with blower | Industrial, with PSA |
+| Item | Farm | Industrial, jets only | Industrial, blower | Industrial, PSA |
 | --- | --- | --- | --- | --- |
 | Oxygen source | air, 21% | air, 21% | air, 21% | PSA, 90% |
-| Delivered a night | 1.6 kg in the air | 4.8 kg in the air | 20 kg in the air | 8 to 12 kg pure oxygen |
+| Delivered a night | 1.6 kg | 4.8 kg | 20 kg | 8 to 12 kg |
 | Absorption | 8 to 15% | 8 to 15% | 8 to 15% | 60 to 80% |
 | Dissolved | 0.13 to 0.24 kg | 0.4 to 0.7 kg | 2 to 3 kg | 6 to 9 kg |
 | Extra energy | included | included | 4.5 kWh | 9 kWh |
-| Cost per kg | n/a | n/a | 25 to 35 AED | 6 to 9 AED |
+| Cost per kg | n/a | n/a | 20 to 30 AED | 6 to 9 AED |
 
-**How much is enough?** A 5 tonne cage at 30 C uses about 1.2 kg of oxygen an hour, so about 12 kg a night. The tide, the surface and the algae meet most of that. Aeration is the backup for a still, cloudy night. The blower covers a fifth. The PSA covers half to three quarters, and that is the only option here that can hold a cage through a bad night on its own.
+**How much is enough?** A 5 tonne cage at 30 C uses about 1.2 kg of oxygen an hour, so about 12 kg a night. The tide, the surface and the algae meet most of that. Aeration is the backup for a still, cloudy night. The blower covers a fifth. The PSA covers half to three quarters.
 
-**Control targets:** pump on below 4.0 mg/L, off above 4.8, dawn minimum 4.0, alarm below 3.5. Oxygen injection cuts at 95% saturation.
+**Control targets:** pump on below 4.0 mg/L, off above 4.8, dawn minimum 4.0, alarm below 3.5, oxygen injection cut at 95% saturation.
 
 ---
 
@@ -386,7 +409,7 @@ Supply: 5 x 660 W bifacial = 3,300 Wp at 20 degrees, 13.4 kWh clean, 12.7 after 
 | HDPE float, 4.8 x 3.0 m | 2,000 |
 | Mooring kit | 800 |
 | Cables, glands, fuses | 800 |
-| Controller, GPS, leak sensor | 750 |
+| ESP32, GPS, leak sensor | 750 |
 | 4G module, antenna and mast | 500 |
 | Optical DO probe | 1,400 |
 | Assembly and placement | 1,000 |
@@ -466,17 +489,16 @@ Six alarms: pump current low, battery low, link lost, shore power lost, oxygen a
 | Coarse bubbles in 3 m | 70 to 80% of the oxygen escapes | Deeper hose, or fine bubbles |
 | PSA compressor heat | 5 to 8% | Ventilated box, cool air intake |
 | Nozzle fouling | 10 to 30% of flow | Wide throat, current watch |
-| Jet aimed at the net | Up to 30% of flow reflected | Aim along the cage |
 
 ---
 
-## 19. Cost
+## 19. Cost breakdown, by unit
 
 ### 19.1 Farm, solar only
 
 | Item | AED |
 | --- | --- |
-| 2 x 300 W DC pumps, 13 m3/h at 3 m each | 3,000 |
+| 2 x 300 W DC pumps | 3,000 |
 | 2 x HDPE nozzles with aspirator rings, 80 mm | 700 |
 | 4 x 600 W bifacial panels | 3,800 |
 | 4 x MPPT controller, 30 A | 1,400 |
@@ -484,7 +506,7 @@ Six alarms: pump current low, battery low, link lost, shore power lost, oxygen a
 | LiFePO4 48 V 160 Ah, 7.68 kWh | 9,200 |
 | HDPE float, 4.6 x 2.8 m | 1,800 |
 | Cables, glands, fuses | 850 |
-| ESP32 controller, GPS, compass, leak sensor | 700 |
+| ESP32, GPS, compass, leak sensor | 700 |
 | 4G module and antenna | 400 |
 | Optical DO probe | 1,400 |
 | Assembly labour | 900 |
@@ -492,9 +514,9 @@ Six alarms: pump current low, battery low, link lost, shore power lost, oxygen a
 | Thrusters and sonar fence | 1,450 |
 | **Total, driven** | **25,950** |
 
-Budget build: 14,700. Cost per night: 35 AED.
+Budget build: 14,700.
 
-### 19.2 Industrial, solar and cable
+### 19.2 Industrial
 
 | Item | AED |
 | --- | --- |
@@ -503,25 +525,27 @@ Budget build: 14,700. Cost per night: 35 AED.
 | 6 x 600 W bifacial panels, 3,600 Wp | 5,700 |
 | 6 x MPPT controller, 30 A | 2,100 |
 | Hybrid inverter and charger, 5 kW | 4,500 |
-| Shore cable, 3 kW, floats, RCD, isolator, IP68 | 1,500 |
+| Shore cable, floats, RCD, isolator, IP68 | 1,500 |
 | LiFePO4 48 V 300 Ah, 14.4 kWh | 17,000 |
 | HDPE float, 5.6 x 3.2 m | 3,200 |
-| Four ground screws and mooring kit | 1,400 |
+| Ground screws and mooring kit | 1,400 |
 | Cables, glands, fuses, DC breakers | 1,400 |
-| PLC, 24 V, with enclosure and terminals | 1,200 |
+| PLC, 24 V, enclosure, terminals | 1,200 |
 | 4G module, antenna and mast | 500 |
 | Optical DO probe | 1,400 |
-| Assembly and placement labour | 1,600 |
+| Assembly and placement | 1,600 |
 | **Total, pumps only** | **48,900** |
 
-| Option | Add | Oxygen a night | Night energy | Cost per night |
-| --- | --- | --- | --- | --- |
-| Standard blower, 3 m hose | 3,050 | 2 to 3 kg | 22.1 kWh | 72 AED |
-| Deep blower, 5 m hose | 4,600 | 4 to 6 kg | 26.6 kWh | 76 AED |
-| Blower into the jets | 4,100 | 3 to 4 kg | 24.2 kWh | 75 AED |
-| PSA oxygen, 90% | 24,500 | 6 to 9 kg | 26.6 kWh | 70 AED, plus 22 AED capital |
+### 19.3 PSA oxygen plant
 
-Cost per kilogram of oxygen: 20 to 30 AED from a blower, 6 to 9 AED from a PSA, 8 to 15 AED from a delivered cylinder. The cylinder is cheapest of all, and it is not there at 3 am and nobody is awake to open it. That is the sentence to say to a judge.
+| Item | AED |
+| --- | --- |
+| PSA oxygen generator, 1 Nm3/h, 90% | 18,000 |
+| Oil-free compressor, 7 bar, 0.75 kW | 5,000 |
+| Venturi injectors, hose, fittings, oxygen-rated | 1,500 |
+| **Total** | **24,500** |
+
+Industrial with PSA, all in: **73,400 AED build, 89,000 AED to a farm.**
 
 ---
 
@@ -532,8 +556,8 @@ Cost per kilogram of oxygen: 20 to 30 AED from a blower, 6 to 9 AED from a PSA, 
 - No anchoring in seagrass. Ground screws on a site the ranger picks.
 - Mark the unit for boats, with a reflective band and a shielded light.
 - Shroud the intake, approach speed under 0.15 m/s, duct every propeller.
-- A shore cable is a marked hazard: on floats, marked at both ends, removed at the end of the trial.
-- Oxygen storage and generation: oil-free compressor, ventilated box, no grease, no smoking, a sign on the box.
+- Shore cable is a marked hazard: on floats, marked at both ends, removed at the end of the trial.
+- Oxygen plant: oil-free compressor, ventilated box, no grease, no smoking, a sign on the box.
 - Removal plan: unit, mooring, cable, oxygen plant and battery leave the water at the end.
 
 ---
@@ -550,18 +574,18 @@ Pass mark: farm 26 m3/h, industrial 94 m3/h, reserve 34 m3/h at 3 m head, jet 0.
 
 | Step | Time | What is done | What proves it works |
 | --- | --- | --- | --- |
-| Scout trial | Weeks 5 to 9 | Four scouts on four cages. | Every dawn on record, at most one false alarm a week |
+| Scout trial | Weeks 5 to 9 | Four scouts on four cages. | Every dawn on record, one false alarm a week at most |
 | Cage trial | Weeks 5 to 9 | Farm unit against a control cage. | Dawn oxygen 0.4 mg/L higher |
 | Industrial trial | Weeks 5 to 9 | Cable connected, oxygen from 02:00. | Mixed volume 40 to 60% |
-| Oxygen trial | Weeks 6 to 10 | Blower, then PSA, on the same cage, same hours. | PSA gives 2 to 3 times the kilograms of the blower |
-| Power trial | Weeks 5 to 9 | Battery, solar, shore power and energy logged nightly. | Shore power picked up in under 2 seconds after a trip |
+| Oxygen trial | Weeks 6 to 10 | Blower, then PSA, same cage, same hours. | PSA gives 2 to 3 times the kilograms |
+| Power trial | Weeks 5 to 9 | Battery, solar, shore power logged nightly. | Shore power back in under 2 seconds after a trip |
 | Tow test | Weeks 6 to 9 | Two people and a boat. | A move under 25 minutes, no net contact |
 | Fish test | Weeks 6 to 9 | Feed intake and shoal behaviour. | No fall in feed intake |
 | Dye test | Week 6 | Dye at the nozzle, depth profile before and after. | Mixed volume inside the stated range |
-| Safety test | Week 7 | RCD trip, insulation, oxygen box ventilation. | 30 mA trip, no oxygen build-up in the box |
+| Safety test | Week 7 | RCD trip, insulation, oxygen box ventilation. | 30 mA trip, no oxygen build-up |
 | Net photo test | Weeks 6 to 9 | Weekly photos against a diver. | Within one grade on 8 of 10 panels |
 | Reserve trial | Weeks 10 to 13 | Ranger fixes the unit at a channel mouth. | No wildlife incident, dawn oxygen 0.4 mg/L higher |
-| Cost check | Week 14 | Real spending against sections 14, 15 and 19. | Within 15% of estimate |
+| Cost check | Week 14 | Real spending against section 19. | Within 15% of estimate |
 
 ---
 
@@ -577,7 +601,7 @@ Pass mark: farm 26 m3/h, industrial 94 m3/h, reserve 34 m3/h at 3 m head, jet 0.
 | Tow line snatches in wind | Injury, net damage | Two people, under 15 knots |
 | Shore cable in the water | Shock risk | 30 mA RCD both ends, isolator, IP68, floats |
 | Oxygen-rich air near grease or spark | Fire | Oil-free compressor, no grease, vented box, sign |
-| Dissolved oxygen above saturation | Gas bubble disease in fish | Controller cuts injection at 95% saturation |
+| Dissolved oxygen above saturation | Gas bubble disease | Injection cut at 95% saturation |
 | PSA compressor fails | No oxygen | Alarm, fallback to the blower |
 | Slit hose clogs | Transfer falls | Coarse slits, monthly scrub |
 | Panels never cleaned | 25% of yield lost | In the schedule and the running cost |
@@ -592,9 +616,9 @@ Pass mark: farm 26 m3/h, industrial 94 m3/h, reserve 34 m3/h at 3 m head, jet 0.
 | --- | --- |
 | A raft for every cage | One unit in rotation covers four |
 | Fine porous diffusers in the water | They clog in weeks |
-| Porous plate inside a jet throat | It clogs and it steals flow |
-| Fine bubbles made by a blower into the jets | Built, section 8.2 |
-| PSA oxygen generator | Optional, section 8.3, on the industrial unit only |
+| A porous plate inside a jet throat | It clogs and steals flow |
+| Blower into the jets | Built, section 8.2 |
+| PSA oxygen generator | Built as an option, section 8.3 |
 | Wind turbine on the raft | Gulf wind is 3 to 4 m/s |
 | 6 to 9 W trickle generators | 3 minutes of pumping |
 | Underwater camera with lights | Startles fish |
@@ -603,7 +627,7 @@ Pass mark: farm 26 m3/h, industrial 94 m3/h, reserve 34 m3/h at 3 m head, jet 0.
 
 ---
 
-## 24. Schematic, industrial unit
+## 24. Schematic, industrial unit with PSA
 
 ```
    6 x 600 W bifacial (3,600 Wp)      230 V cable from the walkway
@@ -614,7 +638,7 @@ Pass mark: farm 26 m3/h, industrial 94 m3/h, reserve 34 m3/h at 3 m head, jet 0.
   |  hull 5.6 x 3.2 m   [hybrid 5 kW]   |
   | [pump 800] [pump 800] [battery 300 Ah] |
   | [pump 300] [pump 300] [PLC]            |
-  |        [PSA 1 Nm3/h + compressor]      |
+  |        [PSA 1 Nm3/h + oil-free compressor] |
   v      v        v            v
  3 m ---- intakes ---- oxygen to the aspirator rings ----
 
@@ -626,8 +650,8 @@ Pass mark: farm 26 m3/h, industrial 94 m3/h, reserve 34 m3/h at 3 m head, jet 0.
                                                            |
                     +--------------+--------------+---------+
                     |              |              |
-               48 V 300 Ah      pumps x4       PSA or blower
-                14.4 kWh        2,200 W        1.5 kW / 0.75 kW
+               48 V 300 Ah      pumps x4       PSA 1.5 kW
+                14.4 kWh        2,200 W        or blower
 ```
 
 ---
@@ -636,7 +660,9 @@ Pass mark: farm 26 m3/h, industrial 94 m3/h, reserve 34 m3/h at 3 m head, jet 0.
 
 A cage in Al Dhafra stops mixing at night. ShaBot fits the sea at four sizes, and each one states what it can and cannot do.
 
-With sun only, the raft mixes 15 to 30% of a cage a night for 35 AED. With a cable, the industrial unit runs four times the pump power, six nozzles in three directions, and one of three oxygen options. A blower gives 2 to 4 kg. A PSA gives 6 to 9 kg, at 6 to 9 AED per kilogram, which is the price of a cylinder without the delivery and without the 3 am problem.
+With sun only, the raft mixes 15 to 30% of a cage a night for 35 AED, at 30,000 AED. With a cable, the industrial unit runs four times the pump power, six nozzles in three directions, and one of three oxygen options. The PSA gives 6 to 9 kg at 6 to 9 AED per kilogram, which is the price of a cylinder without the delivery and without the 3 am problem.
+
+A four cage farm can be fitted from 18,000 AED for eyes on one cage, up to 111,500 AED for the full site with the oxygen plant.
 
 Where the sea already mixes the water, the platform sells the cheap thing: eyes on the cage for about 5 AED a night, with a net photo once a week.
 
