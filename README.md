@@ -1,8 +1,8 @@
-# ShaBot
+0; ShaBot
 
-**A solar-powered tool for sea cages and mangrove channels, at night.**
+** A solar-powered tool for sea cages and mangrove channels, at night.**
 
-Al Dhafra, UAE. Design proposal and pilot plan, December 2026.
+Al Dhafra, UAE. Design proposal, December 2026.
 
 **Read the proposal site: https://dev2151.github.io/track-1-tatweer/**
 
@@ -23,7 +23,7 @@ A sea cage stops mixing at night. The water at 3 m goes still, and the fish use 
 
 | | Farm | Industrial |
 | --- | --- | --- |
-| Pumps | 2 x 300 W | 2 x 800 W and 2 x 300 W |
+| Pumps | 2 x 300 W | 2 x 800 W and 2 x 300 W |¸
 | Water pumped a night | 208 m3 | 752 m3 |
 | Cage mixed a night | 15 to 30% | 25 to 40% |
 | Energy a night | 4.95 kWh | 17.6 to 26.6 kWh |
@@ -45,15 +45,15 @@ A well-flushed site does not need mixing. Where there is a cable and nobody want
 
 ## Read the full design
 
-The detailed proposal is in **[ShaBot.md](ShaBot.md)**. It has every number, the arithmetic behind it, the pilot plan, the risks, and the answers to the questions a judge will ask.
+The detailed proposal is in **[ShaBot.md](ShaBot.md)**. It has every number, the arithmetic behind it, the risks, and the answers to the questions a judge will ask.
 
 Sections you will want first:
 
 - The problem, the machine and the three testable claims
 - Pumps, nozzles and the power system, with the sums
 - Three ways to add oxygen, and which farm should buy which
-- Build and pilot: eighteen weeks, with pass marks
-- Questions a judge will ask, with answers
+- What the tests can and cannot prove
+- FAQ and risks, answered plainly
 - Cheaper alternatives, and why they do not win everywhere
 
 ## The site
