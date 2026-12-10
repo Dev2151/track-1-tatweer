@@ -54,6 +54,11 @@ Sections you will want first:
 - Questions a judge will ask, with answers
 - Cheaper alternatives, and why they do not win everywhere
 
+## Team
+
+- Dev2151, github.com/Dev2151
+- ehenyi-cpu, github.com/ehenyi-cpu
+
 ## Licence
 
 Apache 2.0. Copyright 2026 Dev2151, contributors Dev2151 and ehenyi-cpu. See [LICENSE](LICENSE).
