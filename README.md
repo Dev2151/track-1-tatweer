@@ -7,7 +7,7 @@
 
 ---
 
-## 1. Executive Summary: Keeping It Simple, Tough, and Affordable
+## 1. Summary:
 
 **Shawarma Bot** (**ShaBot**) is a rugged, solar-powered **water pump and Venturi air-injector raft** built for the shallow coastal fish farms and mangrove lagoons of **Al Dhafra**. 
 
