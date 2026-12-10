@@ -1,0 +1,37 @@
+/* schematic and note, in the same brutalist language */
+.diagram {
+  border: var(--bw) solid var(--ink);
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--bone);
+  box-shadow: var(--shadow);
+  padding: 1.1rem 1.2rem;
+  overflow-x: auto;
+}
+
+.diagram pre.ascii,
+pre.ascii {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .74rem;
+  line-height: 1.4;
+  white-space: pre;
+  color: inherit;
+}
+
+.note {
+  border: var(--bw) solid var(--ink);
+  border-left-width: 12px;
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  padding: 1.1rem 1.3rem;
+  font-size: 1rem;
+}
+
+.note b { font-weight: 700; }
+
+@media (max-width: 640px) {
+  .diagram pre.ascii,
+  pre.ascii { font-size: .6rem; }
+}
