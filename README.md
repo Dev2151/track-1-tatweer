@@ -42,7 +42,7 @@ A sea cage in the Gulf stratifies at night. The surface cools, the deeper water 
 
 ShaBot moves that water. It pulls it from depth and puts it back near the surface, where it can take oxygen from the air and from the algae. It runs at night, on sunlight stored in a battery, or on sunlight and shore power together.
 
-**What it is not:** a machine that makes the oxygen a cage needs by itself. The aspirated jets add about 0.2 kg of oxygen a night. That is a mixing system, not an aerator. Where a farm wants kilograms, the aerator package in section 8 does that, and it needs shore power.
+**What it is not:** a machine that makes all the oxygen a cage needs. The aspirated jets add about 0.2 kg a night. That is a mixing system. Where a farm wants kilograms, the aerator package in section 8 does that, and it needs shore power.
 
 Not a replacement for tidal exchange. Not cheaper than a shore connection.
 
@@ -50,20 +50,18 @@ Not a replacement for tidal exchange. Not cheaper than a shore connection.
 
 ## 2. Four models, one ladder
 
-Most open-sea cages are well flushed, so a mixing raft is fixing something that is not broken. What those farms lack is eyes at 4 am.
-
 | Model | Job | Power | Build | Price to a farm |
 | --- | --- | --- | --- | --- |
 | **ShaBot Scout** | Watch one cage: oxygen, temperature, net photos | 20 W panel | 3,670 AED | 4,500 AED |
 | **ShaBot Farm** | Mix four cages in rotation | Solar, 2,400 Wp | 24,500 AED towed, 25,950 driven | 30,000 AED |
-| **ShaBot Farm Industrial** | Mix and aerate one cage hard, or hold a site | Solar plus shore power, 3,600 Wp and 5 kW grid | 47,800 AED | 55,000 AED |
+| **ShaBot Farm Industrial** | Mix and aerate one cage hard, or hold a site | Solar 3,600 Wp plus 5 kW shore supply | 47,800 AED | 55,000 AED |
 | **ShaBot Reserve** | Mix one channel mouth | Solar, 3,300 Wp | 29,050 AED | Partnership, not a sale |
 
-The ladder matters. The scout is affordable for every farm and earns trust. The raft covers four cages in rotation. The industrial unit is for the site that already has a cable and expects real aeration.
+The scout is affordable for every farm and earns trust. The raft covers four cages in rotation. The industrial unit is for the site that already has a cable and expects real aeration.
 
 **Farm, headline:** 2 x 300 W pumps, 208 m3 a night, 4.95 kWh, 35 AED a night.
 
-**Industrial, headline:** 2 x 800 W and 2 x 300 W pumps, 2,200 W, 17.6 kWh a night shared between solar and shore power, aerator package optional, 94 m3/h.
+**Industrial, headline:** 2 x 800 W and 2 x 300 W pumps, 2,200 W, 94 m3/h, 17.6 kWh a night shared between solar and shore power, 68 AED a night.
 
 **Reserve, headline:** 800 W pump, 274 m3 a night, 6.52 kWh, 42 AED.
 
@@ -83,11 +81,11 @@ A paddlewheel is the best aerator for a shallow pond. It is wrong here:
 - Above-water motors and shafts in 45 PSU salt air and desert dust seize without constant greasing.
 - Exposed blades harm turtles, dugongs and birds, and the splash is loud.
 
-A fine diffuser and blower gives the best oxygen per kWh, and it is offered here as an option. It is not the default, for three reasons:
+A fine diffuser gives the best oxygen per kWh, and it is offered here as an option. It is not the default, for three reasons:
 
 - Fine pores clog in 2 to 3 weeks in warm, salty, biofouling water. Clogged pores raise back pressure and burn out the blower.
 - A blower without mixing bubbles straight up. Water 2 m to the side stays where it is.
-- The blower is a 750 W load. A solar raft alone cannot carry it.
+- The blower is a 750 W load or more. A solar raft alone cannot carry it.
 
 So the default ShaBot is pumps that move water, with a light air injection at the nozzle. The blower belongs to the industrial unit, where there is a cable.
 
@@ -99,9 +97,9 @@ So the default ShaBot is pumps that move water, with a light air injection at th
 | --- | --- | --- | --- | --- | --- |
 | Paddlewheel | 1.5 to 2.5 kg | High, surface only | High | No: water leaves through the mesh | No: blades and noise |
 | Fine diffuser and blower | 1.5 to 3.0 kg | Very low | Very high | Partly: vertical only | Partly |
-| Coarse slit hose and blower | 1.0 to 1.8 kg | Low | Medium | Yes, with a mixing jet | Yes |
+| Coarse slit hose and blower | 0.4 to 0.7 kg | Low | Medium | Yes, with a mixing jet | Yes |
 | **Pump and aspirated jet (ShaBot)** | **0.3 to 0.8 kg** | **High, at depth** | **Low** | **Yes** | **Yes** |
-| **Both together (industrial unit)** | **1.0 to 1.8 kg** | **High** | **Medium** | **Yes** | **Yes** |
+| **Both together (industrial unit)** | **0.5 to 0.8 kg** | **High** | **Medium** | **Yes** | **Yes** |
 
 ---
 
@@ -121,16 +119,16 @@ Two pumps minimum everywhere, because a night machine that stops at 3 am is wort
 
 ### 5.2 Run window
 
-Farm 00:00 to 08:00. Reserve 22:00 to 06:00. Industrial 22:00 to 06:00, in two stages: pumps only after 22:00, pumps and blower from 02:00, which is the low point.
+Farm 00:00 to 08:00. Reserve 22:00 to 06:00. Industrial 22:00 to 06:00 in two stages: pumps only after 22:00, pumps and blower from 02:00, the low point.
 
 ### 5.3 Air injection
 
-Each nozzle carries an aspirator ring, 6 L/min, drawn in by the jet. The industrial unit adds the blower package of section 8 on top.
+Each nozzle carries an aspirator ring, 6 L/min, drawn in by the jet. The industrial unit adds the blower package of section 8.
 
 ### 5.4 Nozzle aim
 
 - Farm: two 80 mm nozzles, aimed across the cage at 1.5 to 2.5 m depth, above or beside the shoal.
-- Industrial: six nozzles in three directions, 90 degrees apart, so the cage gets a slow rotation and not one straight current.
+- Industrial: six nozzles in three directions, 90 degrees apart, so the cage gets a slow rotation, not one straight current.
 - Reserve: four 75 mm nozzles along the channel, mid-depth, never at the bed.
 - Fixed angle, 15 to 30 degrees off horizontal. No swivel: an underwater joint is a seal and the first thing to foul.
 - Never at the net.
@@ -153,33 +151,31 @@ For any shore connection: 30 mA RCD on the cable, an isolator on the shore post,
 
 ## 6. The power system
 
-### 6.1 Four panels, tilted, each with its own controller
+### 6.1 Panels
 
-| Item | Value |
-| --- | --- |
-| Panels | 4 x 600 W bifacial = 2,400 Wp |
-| Panel size | 2.28 x 1.13 m, 2.58 m2 each, 10.3 m2 in total |
-| Tilt | 15 degrees, south facing, two rows of two |
-| Rear gain off the water | 5 to 10% in bright light |
-| Controllers | One MPPT per panel, 30 A each |
-| Daily yield, clean | 9.24 kWh |
-| Daily use | 4.95 kWh |
-| Margin | 87% clean, 56% after heavy dust |
+| Item | Farm | Industrial |
+| --- | --- | --- |
+| Panels | 4 x 600 W bifacial = 2,400 Wp | 6 x 600 W bifacial = 3,600 Wp |
+| Tilt | 15 degrees, two rows | 15 degrees, two rows |
+| Controllers | One MPPT per panel | One MPPT per panel |
+| Daily yield, clean | 9.24 kWh | 13.9 kWh |
+| Daily use | 4.95 kWh | 17.6 kWh |
+| Margin | 87% clean, 56% dusty | covered by the cable |
 
 One panel per controller removes the biggest solar loss on a raft: one fouled panel dragging the others.
 
-### 6.2 The hull
+### 6.2 The hulls
 
-| Item | Value |
-| --- | --- |
-| Deck | 4.6 x 2.8 m, 12.9 m2 |
-| Pontoons | 2 x 0.40 m diameter x 4.6 m HDPE |
-| Lift | about 1,160 kg |
-| Load on the water | about 400 kg |
-| Draft | 0.14 m |
-| Freeboard | 0.26 m |
+| Item | Farm | Industrial |
+| --- | --- | --- |
+| Deck | 4.6 x 2.8 m, 12.9 m2 | 5.6 x 3.2 m, 17.9 m2 |
+| Pontoons | 2 x 0.40 m x 4.6 m | 2 x 0.50 m x 5.6 m |
+| Lift | about 1,160 kg | about 2,200 kg |
+| Load | about 400 kg | about 650 kg |
+| Draft | 0.14 m | 0.17 m |
+| Freeboard | 0.26 m | 0.33 m |
 
-The industrial unit gets a 5.6 x 3.2 m hull with 0.50 m pontoons, 1,800 kg of lift and a 650 kg load, because it carries twice the battery and twice the pumps.
+The load sits 1.3 m up, so both frames get diagonal bracing and moorings sized for 40 knots.
 
 ### 6.3 What is not worth fitting
 
@@ -200,44 +196,40 @@ Below about 50 W, a second source costs more than it makes. Above that, a shore 
 | Unit | Pack | Usable | Night load | Left at dawn |
 | --- | --- | --- | --- | --- |
 | Farm | 48 V 160 Ah, 7.68 kWh | 6.14 kWh | 4.95 kWh | 15% |
-| Industrial | 48 V 300 Ah, 14.4 kWh | 11.5 kWh | 17.6 kWh with grid, 6.0 kWh without | grid tops up |
+| Industrial | 48 V 300 Ah, 14.4 kWh | 11.5 kWh | 22.1 kWh with the blower, cable fills the gap | six hours of independence |
 | Reserve | 48 V 200 Ah, 9.60 kWh | 7.68 kWh | 6.52 kWh | 15% |
 
 The pack sits underwater in a sealed box, because air at 48 to 50 C shortens LiFePO4 life and the sea does not. It charges to 90%, not 100%. Leak sensor inside, lifting tether, fuse and breaker on every circuit.
 
 ---
 
-## 7. Grid-assisted mode, and the industrial unit
-
-This is the answer to "a unit this size should aerate seriously". The raft never has to choose between sun and cable. It uses both, and the cable does the heavy work.
+## 7. Grid-assisted mode
 
 ### 7.1 How the two sources combine
 
 - A 5 kW hybrid inverter and charger sits on the raft. It takes 230 V from the shore cable and 48 V from the panels, and feeds one 48 V bus.
 - The panels charge the battery first. The cable takes the rest of the load, in real time.
 - If the cable fails, the unit falls back to solar and battery automatically, and the dashboard says so.
-- If the sun fails, the cable carries everything. No switching by hand, ever.
+- If the sun fails, the cable carries everything. Nobody switches anything by hand.
 
 ### 7.2 What the extra power buys
 
-| Item | Farm, solar only | Industrial, solar and grid |
+| Item | Farm, solar only | Industrial, solar and cable |
 | --- | --- | --- |
 | Pump power | 600 W | 2,200 W |
 | Pumped flow | 26 m3/h | 94 m3/h |
-| Hours of pumping | 8 | 8 |
 | Water pumped a night | 208 m3 | 752 m3 |
 | Nozzles | 2 | 6, in three directions |
 | Air injection | 12 L/min | 36 L/min, plus the blower option |
-| Energy a night | 4.95 kWh | 17.6 kWh |
-| Solar share of that | all of it | about 14 kWh, the rest from the cable |
-| Grid cost a night | 0 | about 1.5 AED |
+| Energy a night | 4.95 kWh | 17.6 kWh, 22.1 with the blower |
+| Grid cost a night | 0 | about 1.5 AED, or 3.5 with the blower |
 | Mixed volume of a cage | 15 to 30% | 40 to 60% |
 
-### 7.3 Grid cost is small, and that is the point
+### 7.3 Why the cable wins the numbers
 
 At 0.40 AED per kWh, the whole night of pumping from the cable costs about 7 AED. The solar and battery that would replace it cost 24,000 AED. A farm with a cable should use the cable, and keep the panels for the day and for the failure.
 
-That is why the industrial unit carries a battery, but a smaller one than the load: 14.4 kWh of pack against 17.6 kWh of night load. The pack buys six hours of independence, not a whole night.
+That is why the industrial unit carries a battery, but a smaller one than the load: 14.4 kWh of pack against 22.1 kWh of night load. The pack buys six hours of independence, not a whole night.
 
 ### 7.4 Safety, because this is 230 V near water
 
@@ -251,23 +243,26 @@ That is why the industrial unit carries a battery, but a smaller one than the lo
 
 ## 8. The optional aerator package
 
-The aspirated jets add about 0.2 kg of oxygen a night. A farm that expects real aeration will ask for kilograms. This package gives them, and it needs the cable.
+A blower adds air. How much oxygen reaches the water depends on the depth of the hose and the size of the bubbles, and on nothing else. Coarse slits at 3 m give 0.4 to 0.7 kg of oxygen per kWh, not the 1.5 to 3 kg that fine pores give.
 
-| Item | Value |
-| --- | --- |
-| Blower | 750 W, 200 L/min, 0.3 bar |
-| Diffuser | 20 m of coarse slit hose, weighted |
-| Depth | 3 m, 0.5 m off the bed |
-| Energy | 4.5 kWh for 6 hours |
-| Oxygen transferred | 4 to 7 kg a night |
-| Cleaning | Hose lifted and scrubbed monthly, 20 minutes |
-| Cost | 3,050 AED |
+That is why this package is honest about what it makes, and offers two sizes.
 
-Coarse slit hose is chosen over fine diffusers on purpose. Fine pores give better transfer and clog in weeks. Coarse slits lose about 30% of the transfer and keep working for a season.
+| Item | Standard package | Deep package |
+| --- | --- | --- |
+| Blower | 750 W, 200 L/min, 0.3 bar | 1,500 W, 400 L/min, 0.5 bar |
+| Diffuser | 20 m coarse slit hose | 25 m coarse slit hose |
+| Depth | 3 m | 5 m |
+| Energy, 6 hours | 4.5 kWh | 9.0 kWh |
+| Oxygen transferred | 2 to 3 kg | 4 to 6 kg |
+| Transfer rate | 0.45 to 0.65 kg per kWh | 0.45 to 0.65 kg per kWh |
+| Cleaning | Lift and scrub monthly, 20 minutes | same |
+| Cost | 3,050 AED | 4,600 AED |
 
-The blower runs alone, or with the pumps. Alone, it bubbles up one column. With the pumps, the jet spreads that oxygenated water sideways, which is why the two are sold together and not separately.
+The oxygen per kWh is the same in both. The deep package makes more because it moves more air and gives it more water to dissolve into. There is no free lunch in a bubble.
 
-With the package, the industrial unit makes 4 to 7 kg of oxygen a night, against 0.2 kg from the jets. That is the difference between a mixing machine and an aerator, and this document states which is which.
+Coarse slit hose is chosen over fine diffusers on purpose. Fine pores give two to four times the transfer and clog in weeks. Coarse slits lose most of that advantage and keep working for a season.
+
+The blower runs alone, or with the pumps. Alone, it bubbles up one column. With the pumps, the jet spreads that oxygenated water sideways, which is why the two are sold together.
 
 ---
 
@@ -284,7 +279,7 @@ A free jet entrains 6 to 8 times its own flow. Near a net wall it loses some, so
 | Volume actually mixed | 15 to 30% | 40 to 60% | 15 to 30% |
 | Fast core | 6 m3 | 18 m3 | 12 m3 |
 
-A dye test in week 6 measures the mixed volume. If it lands above the stated range, the document says so afterwards.
+A dye test in week 6 measures the mixed volume. If it lands outside the stated range, the document says so afterwards.
 
 ---
 
@@ -302,7 +297,7 @@ Safety rules in the firmware, driven model:
 4. **Lost position, no move.** Without a GPS fix.
 5. **Manual only.** The raft never drives itself.
 
-The industrial unit does not move. It is placed at one site and held by four ground screws, because a shore cable and a moving raft do not mix.
+The industrial unit does not move. It is held by four ground screws, because a shore cable and a moving raft do not mix.
 
 ---
 
@@ -331,16 +326,19 @@ Daylight only, or infrared with no visible glow. Down the outside face of the ne
 
 ## 12. Dissolved oxygen, honestly
 
-In warm, salty water, 8 to 15% of the oxygen in the injected air dissolves.
+In warm, salty water, 8 to 15% of the oxygen in the injected air dissolves. That is the only number that matters.
 
 | Item | Farm | Industrial, jets only | Industrial, with blower |
 | --- | --- | --- | --- |
-| Air injected a night | 5.8 m3 | 17.3 m3 | 72 m3 and 4.5 kWh of blower |
-| Oxygen in that air | 1.6 kg | 4.8 kg | 15 kg |
-| Dissolved | 0.13 to 0.24 kg | 0.4 to 0.7 kg | 4 to 7 kg |
-| Expected lift at dawn in the plume | 0.3 to 0.6 mg/L | 0.4 to 0.8 mg/L | 0.8 to 1.5 mg/L |
+| Air injected a night | 5.8 m3 | 17.3 m3 | 72 m3 |
+| Oxygen in that air | 1.6 kg | 4.8 kg | 20 kg |
+| Absorption at that depth | 8 to 15% | 8 to 15% | 8 to 15% |
+| Dissolved | 0.13 to 0.24 kg | 0.4 to 0.7 kg | 2 to 3 kg |
+| Expected lift at dawn in the plume | 0.3 to 0.6 mg/L | 0.4 to 0.8 mg/L | 0.6 to 1.0 mg/L |
 
 Any document that claims 2 or 3 kg from a solar raft is wrong, because the air is not there to take it from. The blower is where the kilograms come from, and the blower needs a cable.
+
+**How much is enough?** A 5 tonne cage at 30 C uses about 1.2 kg of oxygen an hour, so about 12 kg a night. That demand is met by the tide, by the surface, and by algae. Aeration is the backup that covers the gap on a still night. The standard package covers 2 to 3 kg, about a fifth of the night. The deep package covers 4 to 6 kg, about a third to a half. Both are real contributions, and neither is a substitute for the tide.
 
 **Control targets:** pump on below 4.0 mg/L, off above 4.8, dawn minimum 4.0, alarm below 3.5.
 
@@ -360,15 +358,13 @@ Any document that claims 2 or 3 kg from a solar raft is wrong, because the air i
 
 ## 14. The reserve unit, in full
 
-Fixed at a channel mouth. It is a large solar unit because there is no cable there, and it runs every night of the season.
-
 | Load | Power | Hours | Energy |
 | --- | --- | --- | --- |
 | Pump | 800 W | 8.0 | 6.40 kWh |
 | Radio and controller | 5 W | 24.0 | 0.12 kWh |
 | **Total** | | | **6.52 kWh** |
 
-Supply: 5 x 660 W bifacial = 3,300 Wp at 20 degrees, 13.4 kWh clean, 12.7 after charge loss, 95% clean margin, 63% dusty. Battery 48 V 200 Ah, 9.60 kWh. Hull 4.8 x 3.0 m. Two ground screws.
+Supply: 5 x 660 W bifacial = 3,300 Wp at 20 degrees, 13.4 kWh clean, 12.7 after charge loss, 95% clean margin, 63% dusty. Battery 48 V 200 Ah, 9.60 kWh. Hull 4.8 x 3.0 m, two ground screws.
 
 | Item | AED |
 | --- | --- |
@@ -386,7 +382,7 @@ Supply: 5 x 660 W bifacial = 3,300 Wp at 20 degrees, 13.4 kWh clean, 12.7 after 
 | Assembly and placement labour | 1,000 |
 | **Total** | **29,050** |
 
-Cost per night: 29.1 capital + 9.2 battery + 3.4 running = 42 AED. A partnership unit, shared with the reserve authority.
+Cost per night: 29.1 capital + 9.2 battery + 3.4 running = 42 AED.
 
 ---
 
@@ -461,15 +457,15 @@ Data moves over MQTT, 300 to 600 ms, which is why the raft never drives itself. 
 | Charge and discharge loss | 5 to 8% | MPPT, charge to 90% |
 | AC to DC conversion | 6 to 10% | Hybrid charger on the raft, one conversion |
 | Cable voltage drop | 2 to 5% | 6 mm2 at the pumps, 10 mm2 at the panels |
-| Pressure spent on a Venturi | Up to 60% of flow | Flow pump plus a light aspirator ring |
+| Coarse bubbles in 3 m of water | 70 to 80% of the oxygen goes past | Deeper hose, or fine pores |
+| Clogged slit hose | 30% of air, then the blower | Coarse slits, monthly scrub |
 | Nozzle fouling | 10 to 30% of flow | Wide throat, current watch, fortnightly clean |
 | Jet aimed at the net | Up to 30% of flow reflected | Aim along the cage |
-| Drawing warm surface water | Cancels the benefit | Draw deep, discharge high |
-| Clogged slit hose | 30% of air, then the blower | Coarse slits, monthly scrub |
+| Idle radio | 0.1 kWh a night | Sleep between reports |
 
 ---
 
-## 19. Cost, farm unit
+## 19. Cost
 
 ### 19.1 Farm, solar only
 
@@ -481,7 +477,7 @@ Data moves over MQTT, 300 to 600 ms, which is why the raft never drives itself. 
 | 4 x MPPT controller, 30 A | 1,400 |
 | Tilt frame with diagonal bracing | 450 |
 | LiFePO4 48 V 160 Ah, 7.68 kWh | 9,200 |
-| HDPE float, 4.6 x 2.8 m, two 0.40 m pontoons | 1,800 |
+| HDPE float, 4.6 x 2.8 m | 1,800 |
 | Cables, glands, fuses | 850 |
 | Controller, GPS, compass, leak sensor | 700 |
 | 4G module and antenna | 400 |
@@ -495,18 +491,18 @@ Data moves over MQTT, 300 to 600 ms, which is why the raft never drives itself. 
 
 Cost per night: 24.5 + 7.4 + 3.3 = 35 AED. Running cost about 820 AED a season.
 
-### 19.2 Industrial, solar and grid
+### 19.2 Industrial, solar and cable
 
 | Item | AED |
 | --- | --- |
 | 2 x 800 W and 2 x 300 W DC pumps, 94 m3/h | 6,400 |
-| 6 x HDPE nozzles, three directions, 75 and 80 mm | 1,600 |
+| 6 x HDPE nozzles, three directions | 1,600 |
 | 6 x 600 W bifacial panels, 3,600 Wp | 5,700 |
 | 6 x MPPT controller, 30 A | 2,100 |
-| Hybrid inverter and charger, 5 kW, 230 V in, 48 V bus | 4,500 |
-| Shore cable, 3 kW, floats, RCD, isolator, IP68 plugs | 1,500 |
+| Hybrid inverter and charger, 5 kW | 4,500 |
+| Shore cable, 3 kW, floats, RCD, isolator, IP68 | 1,500 |
 | LiFePO4 48 V 300 Ah, 14.4 kWh | 17,000 |
-| HDPE float, 5.6 x 3.2 m, two 0.50 m pontoons | 3,200 |
+| HDPE float, 5.6 x 3.2 m | 3,200 |
 | Four ground screws and mooring kit | 1,400 |
 | Cables, glands, fuses, DC breakers | 1,400 |
 | Controller, GPS, leak sensor | 900 |
@@ -514,12 +510,14 @@ Cost per night: 24.5 + 7.4 + 3.3 = 35 AED. Running cost about 820 AED a season.
 | Optical DO probe | 1,400 |
 | Assembly and placement labour | 1,600 |
 | **Total, without the blower** | **47,800** |
-| Aerator package, 750 W blower and 20 m slit hose | 3,050 |
-| **Total, with the blower** | **50,850** |
+| Standard aerator package, 750 W, 3 m | 3,050 |
+| Deep aerator package, 1,500 W, 5 m | 4,600 |
 
-Cost per night, without the blower: 47.8 capital + 13.6 battery + 3.0 grid + 4.0 running = **68 AED**. With the blower, 71 AED.
+Cost per night, no blower: 47.8 + 13.6 + 3.0 + 4.0 = **68 AED**.
 
-For a farm with a cable, the 24,000 AED of solar and battery in the farm unit is the expensive way to make 5 kWh. The cable makes the same energy for about 2 AED a night. That is the argument for the industrial unit, and it only works where there is a post to plug into.
+With the standard package: 72 AED, and 2 to 3 kg of oxygen. With the deep package: 76 AED, and 4 to 6 kg.
+
+That is 25 to 35 AED per kilogram of oxygen. A delivered oxygen cylinder costs 8 to 15 AED per kilogram, so a cylinder is cheaper per kilogram. The blower is bought for the nights when a cylinder is not there, not to beat its price.
 
 ---
 
@@ -540,7 +538,7 @@ For a farm with a cable, the 24,000 AED of solar and battery in the farm unit is
 
 ### 21.1 Build, weeks 0 to 4
 
-Buy the parts for one scout, one farm unit, one reserve unit and one industrial unit with the blower. Bench test flow at the duty head, jet speed, air draw, blower output, current, cable drop, sound, camera exposure. Assemble, then insulation test before anything enters the water.
+Buy the parts for one scout, one farm unit, one reserve unit and one industrial unit. Bench test flow at the duty head, jet speed, air draw, blower output, current, cable drop, sound, camera exposure. Assemble, then insulation test before anything enters the water.
 
 Pass mark: farm 26 m3/h, industrial 94 m3/h, reserve 34 m3/h at 3 m head, jet 0.9 to 1.1 m/s, blower 200 L/min at 0.3 bar, cable drop under 3%, sound under 55 dB(A) at 1 m, RCD trip at 30 mA.
 
@@ -550,12 +548,12 @@ Pass mark: farm 26 m3/h, industrial 94 m3/h, reserve 34 m3/h at 3 m head, jet 0.
 | --- | --- | --- | --- |
 | Scout trial | Weeks 5 to 9 | Four scouts on four cages. | Every dawn on record, alarm before 3.5 mg/L, at most one false alarm a week |
 | Cage trial | Weeks 5 to 9 | Farm unit in one cage against a control cage. | Dawn oxygen 0.4 mg/L higher, gap 35% smaller |
-| Industrial trial | Weeks 5 to 9 | Industrial unit in one cage, cable connected, blower on from 02:00. | Dawn oxygen 1.0 mg/L higher, mixed volume 40 to 60% |
+| Industrial trial | Weeks 5 to 9 | Industrial unit in one cage, cable connected, blower on from 02:00. | Dawn oxygen 0.6 mg/L higher, mixed volume 40 to 60% |
 | Power trial | Weeks 5 to 9 | Battery, solar, shore power and energy use logged nightly. | No dawn below 15%, shore power picked up in under 2 seconds after a trip |
 | Tow test | Weeks 6 to 9 | Moved between two cages weekly, two people and a boat. | A move under 25 minutes, no net contact, no line snatch |
 | Fish test | Weeks 6 to 9 | Feed intake and shoal behaviour after each move and camera drop. | No fall in feed intake, shoal re-forms within 60 seconds |
-| Dye test | Week 6 | Dye at the nozzle, filmed from above, with a depth profile before and after. | Mixed volume inside the stated range |
-| Blower test | Week 7 | Slit hose lifted and checked after 3 weeks. | Under 20% of the slits blocked, transfer still above 1 kg per kWh |
+| Dye test | Week 6 | Dye at the nozzle, with a depth profile before and after. | Mixed volume inside the stated range |
+| Blower test | Week 7 | Slit hose lifted and checked after 3 weeks. | Under 20% of the slits blocked, and 2 to 3 kg of oxygen a night measured |
 | Net photo test | Weeks 6 to 9 | Weekly photos against a diver's fouling score. | Within one grade on 8 of 10 panels |
 | Forecast test | Weeks 7 to 11 | Each 16:00 warning against the night. | 70% of bad nights, one false alarm a week |
 | Reserve trial | Weeks 10 to 13 | Ranger fixes the unit at a channel mouth. | No wildlife incident, dawn oxygen 0.4 mg/L higher |
@@ -569,21 +567,20 @@ Pass mark: farm 26 m3/h, industrial 94 m3/h, reserve 34 m3/h at 3 m head, jet 0.
 | --- | --- | --- |
 | User expects an oxygen generator | Disappointment | Section 12 first, and the blower package |
 | Selling mixing to a well-flushed site | Money wasted | Scout first, flow check before any quote |
-| Pump fails at 3 am | Half the flow | Two pumps minimum, one still runs |
+| Pump fails at 3 am | Half the flow | Two pumps minimum |
 | Dust and salt cut solar yield | Battery dies before dawn | Four panels, 56% dusty margin, monthly clean |
 | Raft flips in a shamal | Total loss, battery in the sea | Low deck, panels stowed, mooring for 40 knots |
 | Tow line snatches in wind | Injury, damage to the net | Two people, 25 minutes, tow under 15 knots only |
-| Shore cable in the water | Shock risk to people and fish | 30 mA RCD at both ends, isolator, IP68, floats, marked |
+| Shore cable in the water | Shock risk | 30 mA RCD at both ends, isolator, IP68, floats, marked |
 | Cable cut or lost | Unit runs on battery only | Automatic fallback, alarm to the phone |
 | Slit hose clogs | Transfer falls, blower strains | Coarse slits, monthly scrub, current watch |
+| Blower oversold | Farm expects more oxygen than it gets | Section 12 states 2 to 3 kg before the price is discussed |
 | Panels never cleaned | 25% of yield lost, silent | Cleaning is in the schedule and the running cost |
 | Fish near the fast jet | Stress | Fast core 6 to 18 m3, aimed away |
-| Warm surface water drawn in | Benefit cancelled | Draw at 3 m, discharge high |
 | Mooring failure | Unit lost | Ground screws, monthly check |
 | Camera frightens fish | Lower feed intake | Daylight only, outside the shoal |
 | False alarm at 2 am | Farm switches it off | Hysteresis, confirm delay, one a day |
 | Probe drift | Wrong decisions | Monthly clean and check |
-| No permit | Deployment stopped | Apply early |
 
 ---
 
@@ -592,106 +589,43 @@ Pass mark: farm 26 m3/h, industrial 94 m3/h, reserve 34 m3/h at 3 m head, jet 0.
 | Not built | Why not |
 | --- | --- |
 | A raft for every cage | One unit in rotation covers four |
-| Fine-pore diffusers, even on the industrial unit | They clog in weeks; coarse slit hose is the compromise |
-| Pure oxygen injection | A cylinder is cheaper if a farm wants guaranteed kilograms |
+| Fine-pore diffusers | They clog in weeks; coarse slit hose is the compromise |
+| Pure oxygen injection | A cylinder is cheaper per kilogram, but not there at 3 am |
 | Wind turbine on the raft | Gulf wind is 3 to 4 m/s, and a mast is windage |
 | 6 to 9 W trickle generators | 3 minutes of pumping |
 | Wave or thermoelectric harvesters | Unproven or milliwatts |
 | Underwater camera with lights | Startles fish |
 | Autonomous patrol | The link is slow and the farm is not ready |
 | Machine learning that sets the schedule | The sensor and the clock are enough |
-| Waterborne cleaning robots | A 20 minute wash does the job |
 | App store apps | One web page covers every phone |
-| Thrusters on the scout, the reserve or the industrial unit | They are placed once and stay |
+| Thrusters on the scout, the reserve or the industrial unit | Placed once and stay |
 
 ---
 
-## 24. Schematics
-
-### 24.1 Farm unit, side view
+## 24. Schematic, industrial unit
 
 ```
-   4 x 600 W bifacial, two rows of two, 15 degree tilt
-   ____________________________________
-  /                                   /|
- /___________________________________/ |   <- deck 0.4 m above water
- ~~~~~~~ surface ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  |  hull 4.6 x 2.8 m       [controller]     |
-  | [pump A 300 W]     [pump B 300 W]      |
-  |     |                    |             |
-  |     |                    |  [battery]  |  48 V 160 Ah at 1 m depth
-  v     v                    v      v      |
- ---- seabed, 4 m ---- intakes 0.5 m clear ---
-
-  one 80 mm nozzle per pump, aimed across the cage
-```
-
-### 24.2 Industrial unit
-
-```
-   6 x 600 W bifacial (3,600 Wp)     230 V cable from the walkway
-   ____________________________________     ==================
-  /                                   /|          |
- /___________________________________/ |    [RCD, isolator]
- ~~~~~~~ surface ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  |  hull 5.6 x 3.2 m   [hybrid 5 kW]  |
+   6 x 600 W bifacial (3,600 Wp)      230 V cable from the walkway
+   ____________________________________       ================
+  /                                   /|            |
+ /___________________________________/ |     [RCD, isolator]
+ ~~~~~~~ surface ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  |  hull 5.6 x 3.2 m   [hybrid 5 kW]   |
   | [pump 800] [pump 800] [battery 300 Ah] |
-  |   [pump 300] [pump 300] [blower 750 W] |
-  v        v        v           v
+  | [pump 300] [pump 300] [blower 750 W]   |
+  v      v        v            v
  3 m ---- intakes ---- slit hose, 20 m, on the bed ----
 
   six nozzles in three directions, slow rotation of the cage
-```
 
-### 24.3 Power and control, industrial
-
-```
- shore 230 V --[RCD][isolator]--+-- hybrid inverter and charger 5 kW --+
-                                |                                     |
- panels 3,600 Wp -- MPPT x6 ----+----------------------- 48 V DC bus --+
-                                                                      |
-                          +---------------+---------------+-----------+
-                          |               |               |           |
-                     48 V 300 Ah      pumps x4         blower      controller
-                     14.4 kWh        2,200 W          750 W       + 4G + probe
-```
-
-### 24.4 Scout unit
-
-```
-        20 W panel on top
-      _______________
-     /               \
-  __/_________________\__
- ~~~ surface ~~~~~~~~~~~~~~~
-  |  float 6 kg        |
-  | [controller, 4G,  |
-  |  12 V 6 Ah]        |
-  |        | 3 m line  |
-  |        | T sensors at 0.5, 2, 3.5 m
-  |   [DO probe at 2 m]
-  |   [camera on a hand reel, weekly]
-  v
- ------- net face, outside the shoal -------
-```
-
-### 24.5 Reserve unit
-
-```
-     panels 3,300 Wp, 20 deg tilt
-    ________________________________
-   /                               /|
-  /_______________________________/ |
- ~~~~~~ surface ~~~~~~~~~~~~~~~~~~~~~~~~
-   |  hull 4.8 x 3.0 m  [controller]  |
-   |  [pump 800 W]  [battery 200 Ah] |
-   |        | intake 2.5 m           |
- -- bed 2 m ---- 0.5 m clear ----
-
-  two ground screws, aft
-
-  top view:  [raft] =====> =====> =====>
-             4 jets along a 60 m x 15 m channel
+ shore 230 V --[RCD][isolator]--+-- hybrid charger 5 kW ----+
+                                |                          |
+ panels 3,600 Wp -- MPPT x6 ----+-------- 48 V DC bus ------+
+                                                           |
+                     +---------------+---------------+-----+
+                     |               |               |
+                48 V 300 Ah      pumps x4         blower
+                 14.4 kWh        2,200 W          750 W
 ```
 
 ---
@@ -700,7 +634,7 @@ Pass mark: farm 26 m3/h, industrial 94 m3/h, reserve 34 m3/h at 3 m head, jet 0.
 
 A cage in Al Dhafra stops mixing at night, and the tools that fix ponds do not fit a net in the sea. ShaBot fits the sea at four sizes, and each one states what it can and cannot do.
 
-With sun only, the raft mixes 15 to 30% of a cage a night for 35 AED. With a cable, the industrial unit runs four times the pump power, six nozzles in three directions, and an optional blower that puts 4 to 7 kg of oxygen into the water. That is real aeration, and it costs 68 AED a night because the cable makes the last kilowatt for 0.40 AED instead of 2.50.
+With sun only, the raft mixes 15 to 30% of a cage a night for 35 AED. With a cable, the industrial unit runs four times the pump power, six nozzles in three directions, and a blower that adds 2 to 3 kg of oxygen, or 4 to 6 kg with the deep hose. That is a fifth to a half of a cage's night demand, and it costs 72 to 76 AED a night.
 
 Where the sea already mixes the water, the platform sells the cheap thing: eyes on the cage for about 5 AED a night, with a net photo once a week.
 
