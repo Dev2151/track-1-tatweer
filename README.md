@@ -2,7 +2,31 @@
 
 **A solar-powered machine that keeps a sea cage, or a mangrove channel, breathing until dawn.**
 
-Design proposal and pilot plan, Al Dhafra, UAE. December 2026.
+Design proposal and pilot plan. Al Dhafra, UAE. December 2026.
+
+---
+
+## Contents
+
+1. The proposition
+2. The engineering position
+3. Comparison
+4. Core design, both models
+5. Movement, farm unit only
+6. Fish and wildlife
+7. Energy, farm unit
+8. Oxygen, farm unit
+9. Where a paddlewheel wins
+10. The reserve unit, in full
+11. Control schedule
+12. Link, dashboard and warnings
+13. Where the efficiency is lost
+14. Cost, farm unit
+15. Permits and wildlife
+16. Build and pilot
+17. Risks
+18. Scope: what is built, and what is refused
+19. Why this works
 
 ---
 
@@ -119,9 +143,9 @@ The pack sits underwater, because 48 to 50 °C air shortens LiFePO4 life and the
 
 ### 4.5 The real mixing numbers
 
-A small pump cannot turn a cage or a channel into a river. Stating this plainly is what makes the rest of the document credible.
+A small pump cannot turn a cage or a channel into a river. Stating this plainly keeps the rest of the numbers honest.
 
-What the jet does is mix a plume. The water leaves the nozzle fast, then slows as it entrains the water around it. Entrainment is about 8 times the pumped flow.
+What the jet does is mix a plume. Water leaves the nozzle fast, then slows as it entrains the water around it. Entrainment is about 8 times the pumped flow.
 
 | Item | Farm unit | Reserve unit |
 | --- | --- | --- |
@@ -134,7 +158,7 @@ What the jet does is mix a plume. The water leaves the nozzle fast, then slows a
 | Cage or channel volume | 1,600 m3, 20 x 20 x 4 m | 1,800 m3, 60 x 15 x 2 m |
 | Share of the volume passed through the plume | about 18% | about 24% |
 
-So the machine refreshes about a fifth of the water around it, every night. That is the claim, and it matches the oxygen figures in section 8.
+So the machine refreshes about a fifth of the water around it, every night. That is the claim, and it matches the oxygen figures in sections 8 and 10.
 
 Two design rules follow:
 
@@ -219,11 +243,11 @@ Measured in the pilot: feed intake, and the time the shoal takes to re-form. If 
 The reserve unit is fixed, so the wildlife rules are about placement, sound and silt, not driving.
 
 - **Placed by the ranger, once.** No thruster, no wash, no encounter in open water.
-- **No anchor in seagrass.** The unit moors to two ground screws on a site the ranger picks.
+- **No anchor in seagrass.** The unit holds on two ground screws, on a site the ranger picks.
 - **No exposed propeller.** Nothing spins in open water. This is why the reserve uses a jet, not a paddlewheel.
 - **Sound under 55 dB(A) at 1 m underwater.** Measured on the bench before deployment.
 - **Draft limit.** The unit stays 0.5 m off the bed, measured by its depth sensor.
-- **Gentle jet at mid-depth.** Even at 0.5 m/s at the nozzle, the jet is aimed along the channel and never at the bed, so it does not lift silt into the nursery.
+- **Gentle jet at mid-depth.** Even at 0.5 m/s at the nozzle, the jet runs along the channel and never at the bed, so it does not lift silt into the nursery.
 - **No light except a shielded marker.** No strobe, nothing underwater.
 - **Seasonal placement rule.** None near a nesting beach from March to July.
 - **Reporting.** Every wildlife sighting is logged by the ranger in the dashboard, with date and position.
@@ -268,7 +292,7 @@ A quiet night, with the sensor override, uses about 1.8 kWh.
 
 ---
 
-## 8. Oxygen: targets and physics, farm unit
+## 8. Oxygen, farm unit
 
 Water at 36 °C and 44 PSU holds about 5.3 mg/L at full saturation. Air cannot push it above that, so the targets follow from the water, not from ambition.
 
@@ -613,16 +637,16 @@ Pass mark: farm 4.5 m3/h at 10 m head, reserve 6.75 m3/h at 10 m head, transfer 
 
 ### 16.2 Pilot, weeks 5 to 16
 
-| Step | Time | What we do | What proves it worked |
+| Step | Time | What is done | What proves it works |
 | --- | --- | --- | --- |
-| Cage trial | Weeks 5 to 9 | Run the farm unit in one cage. Log oxygen at 1 m and 3 m against a control cage. | Dawn oxygen at least 0.8 mg/L higher than the control on calm nights |
-| Energy check | Weeks 5 to 9 | Log battery state and energy use each night, both units. | Farm above 20% every dawn under 2.6 kWh. Reserve under 5.0 kWh |
-| Link test | Weeks 5 to 9 | Drive the farm unit daily. Log commands, delay and drops. | 95% of commands act, raft stops within 5 seconds of a lost link |
-| Move test | Weeks 6 to 9 | Move the farm unit between two cages each week. | A move under 15 minutes, fence never touched |
-| Fish test | Weeks 6 to 9 | Record feed intake and shoal behaviour after each move. | No fall in feed intake, shoal re-forms within 60 seconds |
-| Forecast test | Weeks 7 to 11 | Compare each 16:00 warning with the night that followed. | 70% of bad nights called, one false alarm a week at most |
-| Reserve trial | Weeks 10 to 13 | Ranger fixes the reserve unit at a channel mouth. Measure oxygen at 5 m, 20 m and 40 m. | No wildlife incident, dawn oxygen above 4.0 mg/L inside the plume, mooring sound after 4 weeks |
-| Cost check | Week 14 | Compare real spending with sections 10 and 14. | Within 15% of estimate |
+| Cage trial | Weeks 5 to 9 | Farm unit runs in one cage. Oxygen logged at 1 m and 3 m against a control cage. | Dawn oxygen at least 0.8 mg/L higher than the control on calm nights |
+| Energy check | Weeks 5 to 9 | Battery state and energy use logged each night, both units. | Farm above 20% every dawn, under 2.6 kWh. Reserve under 5.0 kWh |
+| Link test | Weeks 5 to 9 | Farm unit driven daily. Commands, delay and drops logged. | 95% of commands act, raft stops within 5 seconds of a lost link |
+| Move test | Weeks 6 to 9 | Farm unit moved between two cages each week. | A move under 15 minutes, fence never touched |
+| Fish test | Weeks 6 to 9 | Feed intake and shoal behaviour recorded after each move. | No fall in feed intake, shoal re-forms within 60 seconds |
+| Forecast test | Weeks 7 to 11 | Each 16:00 warning compared with the night that followed. | 70% of bad nights called, one false alarm a week at most |
+| Reserve trial | Weeks 10 to 13 | Ranger fixes the reserve unit at a channel mouth. Oxygen measured at 5 m, 20 m and 40 m. | No wildlife incident, dawn oxygen above 4.0 mg/L inside the plume, mooring sound after 4 weeks |
+| Cost check | Week 14 | Real spending compared with sections 10 and 14. | Within 15% of estimate |
 | Report | Week 16 | Cost per kg of oxygen, uptime, fouling rate, maintenance minutes. | Numbers a farm and a ranger can price |
 
 ### 16.3 What the report shows
@@ -655,9 +679,9 @@ Pump uptime against scheduled hours, oxygen gain at dawn, battery state at dawn,
 
 ---
 
-## 18. Scope: what we build, and what we refuse to build
+## 18. Scope: what is built, and what is refused
 
-A judge should see a machine that does one thing well. Every feature below is left out on purpose.
+The machine does one thing well. Every feature below is left out on purpose.
 
 | Not built | Why not |
 | --- | --- |
@@ -674,6 +698,6 @@ What it keeps: a pump, jets, a battery, a link, a schedule, and two warnings. Th
 
 ---
 
-## 19. Why this works, in one paragraph
+## 19. Why this works
 
 A cage in Al Dhafra loses oxygen at night, and the tools that fix ponds do not fit a net in the sea. ShaBot fits the sea: it mixes a plume where the fish are, it aims that plume away from the shoal, and it moves so one unit serves four cages. Where there is nothing to drive between, the same design goes bigger and stops moving: 600 W, three jets and about 430 m3 of channel water passed through the plume each night, at 7 to 11 AED per kg of oxygen. The pilot sets the real numbers in sixteen weeks.
