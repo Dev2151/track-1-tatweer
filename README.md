@@ -4,6 +4,8 @@
 
 Al Dhafra, UAE. Design proposal and pilot plan, December 2026.
 
+**Read the proposal site: https://dev2151.github.io/track-1-tatweer/**
+
 A sea cage stops mixing at night. The water at 3 m goes still, and the fish use up the oxygen in it. ShaBot pulls that water up and puts it back out near the surface, on stored sunlight.
 
 ---
@@ -53,6 +55,12 @@ Sections you will want first:
 - Build and pilot: eighteen weeks, with pass marks
 - Questions a judge will ask, with answers
 - Cheaper alternatives, and why they do not win everywhere
+
+## The site
+
+The proposal page is served from this repository by GitHub Actions, which joins `parts/*.html` into one page and adds `assets/`. To change the page, edit the part that holds the section, not a built file.
+
+The long version of everything is `ShaBot.md`.
 
 ## Team
 
