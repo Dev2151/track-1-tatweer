@@ -20,7 +20,7 @@ Rather than using fragile oxygen concentrators, expensive compressed gas cylinde
 
 ---
 
-## 2. How ShaBot Works (Proven Off-the-Shelf Design)
+## 2. How ShaBot Works
 
 ShaBot is modeled after commercial **Solar Floating Venturi & Impeller Aerators** used worldwide in shrimp and marine fish farms, adapted with three simple upgrades to survive the Arabian Gulf summer.
 
@@ -30,7 +30,7 @@ ShaBot is modeled after commercial **Solar Floating Venturi & Impeller Aerators*
    * As water shoots through each Venturi nozzle, it creates natural suction that pulls outside air down through a snorkel pipe, mixing high volumes of fine air bubbles directly into the water stream—**with zero moving parts inside the nozzle**.
    * The nozzles are mounted on a rotating/angled horizontal manifold (resembling a rotating shawarma spit) that sweeps oxygenated water gently across the fish cage or lagoon channel without blasting mud off the seabed.
 
-2. **Surface Splash / Paddle-Wheel Assist (Optional Farm Add-On):**
+2. **Surface Splash / Paddle-Wheel Assist:**
    * On commercial fish cages where maximum gas exchange is needed, ShaBot pairs the underwater Venturi jets with a simple **solar paddle-wheel / splash impeller** at the surface. Agitating the water surface breaks thermal stratification (hot top layer vs. stagnant bottom layer) and speeds up natural oxygen absorption from the wind and air.
 
 3. **Heat-Proof Solar & Underwater Battery Setup:**
@@ -47,7 +47,7 @@ ShaBot is modeled after commercial **Solar Floating Venturi & Impeller Aerators*
 
 ShaBot uses the exact same core pump and solar platform across Al Dhafra, adjusted only in how it is mounted and powered for each user group:
 
-| Feature | **ShaBot Farm (Cage & Pond Unit)** | **ShaBot Reserve (Lagoon & Mangrove Unit)** |
+| Feature | **ShaBot Farm (Cage & Pond Unit)** | **ShaBot Reserve** |
 |---|---|---|
 | **Where It Goes** | Bolted directly onto fish farm walkways or floating cages | Anchored in shallow mangrove channels (e.g., Marawah Biosphere) |
 | **Main Hardware** | 1 HP DC Water Pump + 4x Venturi Nozzles + Optional Surface Splash Wheel | 0.5 HP Low-Noise DC Water Pump + 2x Venturi Nozzles |
@@ -57,7 +57,7 @@ ShaBot uses the exact same core pump and solar platform across Al Dhafra, adjust
 
 ---
 
-## 4. Simple Smart Controls (No Over-Engineering)
+## 4. Simple Smart Controls
 
 Instead of complex cloud software or expensive lab sensors, ShaBot uses a **basic, rugged timer and single sensor controller**:
 
@@ -71,7 +71,7 @@ Instead of complex cloud software or expensive lab sensors, ShaBot uses a **basi
 
 ## 5. Easy Maintenance & Deployment Plan
 
-### Routine Maintenance (15 Minutes Every Two Weeks)
+### Routine Maintenance
 Because ShaBot uses standard pump and pipe fittings, maintenance requires zero specialized training:
 1. **Wipe Solar Panels:** Rinse salt dust off the solar panels with seawater or freshwater during regular boat rounds.
 2. **Brush Intake Screen:** Use a stiff deck brush to scrub algae and barnacles off the pump intake cage.
