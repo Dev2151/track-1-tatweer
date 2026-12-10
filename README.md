@@ -1,6 +1,6 @@
 # ShaBot (Shawarma Bot)
 
-**A solar-powered raft that keeps a sea cage breathing until dawn.**
+**A solar-powered raft that keeps a sea cage, or a mangrove channel, breathing until dawn.**
 
 Design proposal and pilot plan, Al Dhafra, UAE. December 2026.
 
@@ -8,13 +8,13 @@ Design proposal and pilot plan, Al Dhafra, UAE. December 2026.
 
 ## 1. The proposition
 
-Sea cages in the Gulf go quiet at night. In summer the water holds about 5.3 mg/L of oxygen at full saturation, and fish take it down through the night. The lowest point comes before dawn. A still, warm, cloudy night is when a farm loses fish.
+Sea cages in the Gulf go quiet at night. In summer the water holds about 5.3 mg/L of oxygen at full saturation, and fish take it down through the night. The lowest point comes before dawn. A still, warm, cloudy night is when a farm loses fish. A mangrove channel has the same problem, with less flow and no farmer watching.
 
-ShaBot is one machine that answers one question: how do you keep that cage from going still before dawn, in water you cannot pipe air into?
+ShaBot is one machine with one answer: keep the water moving and oxygenated through the night, in a place where you cannot pipe air in.
 
 A 300 W pump takes water from 2 m and drives two Venturi injectors. The injectors pull air down a snorkel and shoot water and bubbles across the cage. A battery carries the night, and the sun refills it. Two small thrusters let one unit serve four cages instead of one.
 
-**The numbers:**
+**The numbers, farm unit:**
 
 | Item | Value |
 | --- | --- |
@@ -22,9 +22,19 @@ A 300 W pump takes water from 2 m and drives two Venturi injectors. The injector
 | Solar fitted | 1,100 Wp, 28 to 60% margin |
 | Oxygen into the cage | 1.5 to 2.5 kg per night |
 | Share of night oxygen demand, 5 t cage | 20 to 30% |
-| Build cost | 16,350 AED per unit |
+| Build cost | 16,350 AED |
 | Cost per night | 24 AED |
 | Cost per kg of oxygen | 10 to 16 AED |
+
+**The numbers, reserve unit:**
+
+| Item | Value |
+| --- | --- |
+| Night energy | 1.20 kWh |
+| Solar fitted | 600 Wp, 85% margin |
+| Build cost | 10,650 AED |
+| Cost per night | 16 AED |
+| Speed cap | 0.1 m/s |
 
 **The limits, stated up front:**
 
@@ -51,7 +61,7 @@ Paddlewheels are the best aerator for a shallow pond. They do not work in a sea 
 - Above-water motors, gearboxes, bearings and shafts in 45 PSU salt air and desert dust seize without constant greasing.
 - Exposed blades at the surface harm turtles, dugongs and birds. They are also loud.
 
-ShaBot uses a pump and Venturi jets for cages and channels. It keeps the paddlewheel as the first choice for land ponds (section 8). The choice follows the setting, not a favourite technology.
+ShaBot uses a pump and Venturi jets for cages and channels. It keeps the paddlewheel as the first choice for land ponds (section 9). The choice follows the setting, not a favourite technology.
 
 ---
 
@@ -103,17 +113,13 @@ The pack sits underwater, because 48 to 50 °C air shortens LiFePO4 life and the
 
 Bulk flow should stay between 0.1 and 0.2 m/s. Below that, nothing mixes. Above that, fish swim against the current all night and burn the oxygen the raft is making.
 
-The controller keeps flow steady in two ways: the pump runs at a set speed, and during a move both thrusters hold a low idle instead of pulsing.
-
 ### 4.6 Biofouling
-
-Barnacles and tube worms arrive in weeks in the Gulf. The design works with that:
 
 - Wide-throat HDPE nozzles, no porous parts.
 - Nozzles that unscrew by hand.
 - Weekly check in month 1, then every two weeks.
 - Sacrificial zinc anode, replaced every 6 months.
-- Pump current is logged, so a clogged nozzle shows before the jet dies (section 10.5).
+- Pump current is logged, so a clogged nozzle shows before the jet dies (section 12.5).
 
 ### 4.7 Electrical rules in salt water
 
@@ -122,7 +128,7 @@ A small DC leak in seawater makes an electric field, and fish avoid that patch o
 - One isolated ground point per unit. Not two.
 - An insulation test on every assembly before it enters the water.
 - Fuses sized to the cable, not to the pump.
-- 4 mm2 cable on the pump run up to 10 m, so the drop stays under 3%. At 48 V and 7 A, 10 m of 4 mm2 loses about 60 W, or 2.5% of load.
+- 4 mm2 cable on the pump run up to 10 m, so the drop stays under 3%.
 - A leak sensor in the battery box, wired to the alarm.
 
 ### 4.8 Solar rules
@@ -131,32 +137,18 @@ A small DC leak in seawater makes an electric field, and fish avoid that patch o
 - Panels clear of the antenna and the frame.
 - Monthly clean. Dust and salt haze are silent losses, and the dashboard compares output with expected yield to catch them.
 
-### 4.9 Design rules that protect the result
-
-| Rule | Type | What it saves |
-| --- | --- | --- |
-| Run to the sensor, not to the clock | Software | Up to 0.75 kWh a night |
-| Start two hours after the last feed | Software | Covers the worst hour after a feed |
-| Hold a 20% battery floor and drop to low power | Software | The pump survives to dawn |
-| Keep bulk flow at 0.1 to 0.2 m/s | Software and pump setting | Fish do not burn energy fighting the jet |
-| Aim jets along the cage, slightly upward | Hardware | Cooler water in the cage, no net scour |
-| Rubber mounts on pump and thrusters | Hardware | Less noise, less startle |
-| One ground point and an insulation test | Hardware | No electric field, no corrosion |
-| 4 mm2 cable and bypass diodes | Hardware | 5 to 30% of the energy budget |
-| Probe mid-cage at 2 m, cleaned monthly | Hardware | Honest oxygen readings |
-
 ---
 
-## 5. Moving without an anchor
+## 5. Movement
 
 An anchored raft serves one spot. A raft with thrusters serves a whole farm. One unit across four cages costs a quarter of four units.
 
 ### 5.1 Thrusters
 
 - Two ducted thrusters, 50 W each, at 45 degrees at the rear corners.
-- Together they give forward, backward and turn. No rudder, no parts in the water stream.
+- Forward, backward and turn, with no rudder and no parts in the water stream.
 - Shrouded propellers with a 5 mm mesh guard.
-- Maximum speed 0.2 m/s, set in firmware. This is slower than a fish can swim away from.
+- Maximum speed 0.2 m/s, set in firmware. This is slower than a fish can swim away from. The reserve unit is capped at 0.1 m/s.
 - Thrust ramps up over 1 second and down over 1 second.
 
 At 0.2 m/s the raft crosses a 20 m cage in under two minutes. A move between cages takes 5 to 10 minutes.
@@ -169,82 +161,84 @@ These sit in the controller, not the dashboard. A lost link cannot remove them.
 2. **Cage fence.** The dashboard holds the cage outline. The controller refuses any command that would take the raft within 1.5 m of the net.
 3. **Low battery, no move.** Below 30% charge, movement is refused.
 4. **Lost position, no move.** Without a GPS fix, movement is refused.
-5. **Reserve mode.** In a mangrove channel, speed drops to 0.1 m/s and a depth limit keeps the raft off the bed.
+5. **Reserve mode.** Speed capped at 0.1 m/s, and a depth limit keeps the raft off the bed.
 6. **Manual only.** The raft never drives itself. A person holds the button.
 
 ### 5.3 Energy cost of movement
 
 A 15 minute move at 100 W uses 25 Wh, or 1% of the night budget. Movement is cheap. Holding position against a current is not, so the raft drifts between moves.
 
-### 5.4 Fish and the raft
+---
 
-A scared fish burns more oxygen. That is the problem ShaBot exists to solve, so stress is a performance issue, not a comfort issue.
+## 6. Fish and wildlife
+
+A scared fish burns more oxygen. That is the problem ShaBot exists to solve, so stress is a performance issue, not a comfort issue. In the reserve, the same rule protects dugongs, turtles and birds.
+
+### 6.1 In a cage
 
 - **Constant slow motion.** Fish startle at changes, not at steady motion. The thrusters keep a low idle through a move, with no stop-start bursts and no sudden reverse.
 - **Noise stopped at the source.** Most noise travels through the frame, not the water. Pump and thrusters sit on rubber or silicone mounts, and the pump is brushless.
-- **Habituation.** The raft visits the target cage at the same time for two days before it is needed. Fish learn a regular visitor is harmless.
+- **Habituation.** The raft visits the target cage at the same time for two days before it is needed.
 - **Paired with feeding.** Run it at feed time. Food beats fear, and within a week the raft becomes a cue for food.
 - **Driven with the current.** Approach from down-current so the raft drifts in. Propellers sit just below the surface, above the shoal at 2 to 4 m.
-
-No strobe and no underwater light. One shielded marker light on top, for boats.
+- **No strobe and no underwater light.** One shielded marker light on top, for boats.
 
 Measured in the pilot: feed intake, and the time the shoal takes to re-form. If the shoal scatters for more than 60 seconds, the speed cap drops.
 
----
+### 6.2 In the reserve
 
-## 6. Energy
+A mangrove channel holds juveniles, and it is shared with species the law protects.
 
-### 6.1 Where the energy goes, farm unit
+- **0.1 m/s cap, and a 5 m stop.** The ranger or the driver stops thrust whenever an animal is within 5 m.
+- **No exposed propeller.** Every propeller is ducted and guarded. This is why the reserve unit uses jets rather than a paddlewheel.
+- **Sound under 55 dB(A) at 1 m underwater.** Measured on the bench before deployment.
+- **No anchor.** The reserve unit drifts and drives, and moors to a supplied buoy. Anchors tear seagrass.
+- **Draft limit.** The unit stays above 0.5 m of clearance from the bed, measured by the depth sensor.
+- **No night movement near nesting beaches from March to July.** The unit is moored and pumps in place instead.
+- **Reporting.** Every wildlife sighting is logged by the ranger in the dashboard, with date and position.
 
-| Load | Power | Hours | Energy |
-| --- | --- | --- | --- |
-| Pump | 300 W | 8.0 | 2.40 kWh |
-| Radio and controller | 5 W | 24.0 | 0.12 kWh |
-| Thrusters | 100 W | 0.25 | 0.03 kWh |
-| **Total** | | | **2.55 kWh** |
-
-A quiet night, with the sensor override, uses about 1.8 kWh.
-
-### 6.2 Supply and margin
-
-| Item | Value |
-| --- | --- |
-| Solar fitted | 2 x 550 W = 1,100 Wp |
-| Sun hours, yearly average | 5.2 |
-| System derate, clean panels | 0.75 |
-| Daily yield, clean | 1.1 x 5.2 x 0.75 = 4.29 kWh |
-| After charge loss of 5% | 4.07 kWh |
-| Daily use | 2.55 kWh |
-| Margin, clean panels | 60% |
-| Derate with heavy dust, 0.60 | 3.43 kWh, 3.26 after charge |
-| Margin, dusty panels | 28% |
-
-Two panels cover the night in summer and winter. A third panel is needed only for 10 hour nights or a north-facing site.
-
-### 6.3 Battery
-
-| Item | Value |
-| --- | --- |
-| Pack | 48 V, 80 Ah, 3.84 kWh |
-| Usable at 80% depth of discharge | 3.07 kWh |
-| Night load | 2.55 kWh |
-| Spare | 0.5 kWh |
-| Low-power floor | 20% state of charge, pump drops to 150 W |
-
-### 6.4 Reserve unit
-
-| Item | Value |
-| --- | --- |
-| Pump | 180 W for 6 hours = 1.08 kWh |
-| Radio | 0.12 kWh |
-| Total | 1.20 kWh |
-| Solar | 600 Wp, 2.34 kWh clean, 2.22 after charge |
-| Margin | 85% |
-| Battery | 48 V, 40 Ah, 1.92 kWh |
+The reserve value is not only oxygen. It is a quiet mixing unit that a ranger can place and retrieve without damaging the bed.
 
 ---
 
-## 7. Oxygen: targets and physics
+## 7. Energy
+
+### 7.1 Where the energy goes
+
+| Load | Power | Hours | Farm unit | Reserve unit |
+| --- | --- | --- | --- | --- |
+| Pump | 300 W / 180 W | 8.0 / 6.0 | 2.40 kWh | 1.08 kWh |
+| Radio and controller | 5 W | 24.0 | 0.12 kWh | 0.12 kWh |
+| Thrusters | 100 W | 0.25 | 0.03 kWh | 0.00 kWh |
+| **Total** | | | **2.55 kWh** | **1.20 kWh** |
+
+A quiet night, with the sensor override, uses about 1.8 kWh on the farm unit.
+
+### 7.2 Supply and margin
+
+| Item | Farm unit | Reserve unit |
+| --- | --- | --- |
+| Solar fitted | 1,100 Wp | 600 Wp |
+| Sun hours, yearly average | 5.2 | 5.2 |
+| System derate, clean | 0.75 | 0.75 |
+| Daily yield, clean | 4.29 kWh | 2.34 kWh |
+| After charge loss of 5% | 4.07 kWh | 2.22 kWh |
+| Daily use | 2.55 kWh | 1.20 kWh |
+| Margin, clean panels | 60% | 85% |
+| Margin, heavy dust | 28% | 46% |
+
+### 7.3 Battery
+
+| Item | Farm unit | Reserve unit |
+| --- | --- | --- |
+| Pack | 48 V, 80 Ah, 3.84 kWh | 48 V, 40 Ah, 1.92 kWh |
+| Usable at 80% depth of discharge | 3.07 kWh | 1.54 kWh |
+| Night load | 2.55 kWh | 1.20 kWh |
+| Low-power floor | 20% state of charge, pump at 150 W | 20% state of charge, pump at 90 W |
+
+---
+
+## 8. Oxygen: targets and physics
 
 Water at 36 °C and 44 PSU holds about 5.3 mg/L at full saturation. Air cannot push it above that, so the targets follow from the water, not from ambition.
 
@@ -255,7 +249,7 @@ Water at 36 °C and 44 PSU holds about 5.3 mg/L at full saturation. Air cannot p
 | Dawn minimum target | 4.0 mg/L |
 | Alarm | below 3.5 mg/L |
 
-### Mass balance for a 5 tonne cage
+### Mass balance, 5 tonne cage
 
 | Step | Number |
 | --- | --- |
@@ -272,7 +266,7 @@ The unit buys time and breaks the hot still layer. The cage still needs tidal fl
 
 ---
 
-## 8. Where a paddlewheel wins
+## 9. Where a paddlewheel wins
 
 For land ponds, raceways and lined tanks, a solar paddlewheel is the first choice. It moves the whole pond in a circle and gives the most oxygen per kWh.
 
@@ -286,33 +280,67 @@ On a cage, a small splash impeller is a useful add-on to break the surface film.
 
 ---
 
-## 9. Control schedule
+## 10. The reserve unit
+
+A mangrove channel behind Marawah is shallow, hot and slow. At low tide the flow nearly stops, and the water heats through the day. Oxygen falls overnight, and the juveniles in the channel have no farmer to move them.
+
+### 10.1 Design differences
+
+| Item | Farm unit | Reserve unit | Why it differs |
+| --- | --- | --- | --- |
+| Pump | 300 W, 2 injectors | 180 W, 1 injector | Channel is 1 to 3 m deep, so less head and less volume |
+| Solar | 1,100 Wp | 600 Wp | Lower night load |
+| Battery | 3.84 kWh | 1.92 kWh | Six night hours, not eight |
+| Thrusters | 2 x 50 W | 2 x 25 W, ducted | Slow, quiet, low wash |
+| Speed cap | 0.2 m/s | 0.1 m/s | Wildlife, and shallow bed |
+| Intake | 0.5 m off the bed | 0.3 m off the bed, 0.15 m/s approach | Protects juveniles and turtles |
+| Fixing | Drives between cages | Moors to a buoy, never anchors | Anchors tear seagrass |
+| Light | Shielded marker | Shielded marker, no other light | Nesting and roosting birds |
+| Data | Dashboard, four cages | Dashboard, shared with rangers | The ranger is the user |
+
+### 10.2 What the reserve unit does
+
+- Mixes a stagnant channel at night, when flow stops and oxygen falls.
+- Moves between two or three channels on a ranger's instruction, without an anchor.
+- Sends position and oxygen to the ranger post.
+- Logs wildlife sightings, so the reserve builds a record of use.
+
+It does not restore a habitat, and it does not replace tidal flushing. It adds mixing where the tide has stopped doing it.
+
+### 10.3 Reserve energy and results
+
+- Night energy 1.20 kWh, with 85% margin on 600 Wp.
+- Oxygen delivered: about 0.7 to 1.2 kg per night, at 1.2 to 1.8 kg per kWh gross and 50 to 60% retained.
+- Measured in the pilot by the same probe and the same method as the farm unit, so the two results compare.
+
+---
+
+## 11. Control schedule
 
 Run at night. The dangerous window is 2 to 6 am, not the afternoon.
 
 | Time | Action | Why |
 | --- | --- | --- |
-| 22:00 to 06:00 | Pump on, full power | Oxygen falls all night and reaches its low point before dawn |
+| 22:00 to 06:00 | Farm unit, full power | Oxygen falls all night and reaches its low point before dawn |
+| 00:00 to 06:00 | Reserve unit, full power | Same fall, on a smaller pump and a smaller budget |
 | 13:00 to 16:00 | Pump off by default | Algae make oxygen in the afternoon, so oxygen is usually at its highest |
 | Any time | Pump on if the sensor reads under 4.0 mg/L | Covers a calm, cloudy day or a heavy feed |
 
-### 9.1 Three software overrides
+### 11.1 Three software overrides
 
 The clock is the fallback, not the boss.
 
-1. **Sensor beats clock.** If oxygen is above 4.8 mg/L at 1 am, the pump drops to 150 W. That saves up to 0.75 kWh. It never stops, because a late-night crash costs more than the power it saves.
+1. **Sensor beats clock.** If oxygen is above 4.8 mg/L at 1 am, the pump drops to half power. That saves up to 0.75 kWh on the farm unit, and up to 0.35 kWh on the reserve. It never stops, because a late-night crash costs more than the power it saves.
 2. **Feed shift.** When the farm logs a feed, the start moves to two hours after that feed, where oxygen demand peaks.
-3. **Battery floor.** At 20% charge the pump drops to 150 W on a schedule that reaches sunrise. It does not run flat at 5 am.
+3. **Battery floor.** At 20% charge the pump drops to half power on a schedule that reaches sunrise.
 
 Four alarms: pump current low, battery low, link lost, dawn oxygen under 3.5 mg/L.
 
 ---
 
-## 10. Link, dashboard and warnings
+## 12. Link, dashboard and warnings
 
-### 10.1 How the raft talks to the farm
-
-The raft is a node on the mobile network. Nothing exotic.
+### 12.1 How the raft talks to the farm
 
 | Part | Role | Cost |
 | --- | --- | --- |
@@ -324,59 +352,51 @@ The raft is a node on the mobile network. Nothing exotic.
 
 Data moves over MQTT, built for slow links. A command arrives in 300 to 600 ms. That is fine for slow driving, and it is why the raft never drives itself.
 
-**Where 4G is weak:** behind mangroves, or far offshore.
-
-- A 5 dB antenna on a short mast solves most cases.
-- The raft keeps its full schedule and logs when the link drops. It does not stop working.
-- For the reserve, a LoRa link to the ranger post carries position and alarms. No video, no remote driving.
+**Where 4G is weak:** behind mangroves, or far offshore. A 5 dB antenna on a short mast solves most cases. The raft keeps its full schedule and logs when the link drops. The reserve can also use a LoRa link to the ranger post for position and alarms, with no video and no remote driving.
 
 The raft works with no link at all. The link adds control and visibility.
 
-### 10.2 The dashboard
+### 12.2 The dashboard
 
 One page, built for a phone on a boat.
 
-- Live map: the raft, the cage outline, the channel, a no-go ring around the net.
+- Live map: the raft, the cage outline or channel, a no-go ring.
 - Drive pad: hold an arrow to move, release to stop. Speed bar the admin can cap.
 - State: battery, solar input, pump state, oxygen, depth, signal.
 - Alarms: low oxygen, low battery, blocked intake, link lost, raft near the fence, bad forecast.
 - Log: CSV of the night, for a buyer or an inspector.
 - Morning report: one button, one page PDF.
-- Two roles: owner and worker. A worker can drive and acknowledge alarms. Only the owner changes the fence or the schedule.
+- Two roles: owner and worker. Only the owner changes the fence or the schedule.
 
-### 10.3 Cage size: how the raft learns it
-
-Three methods, in order of cost.
+### 12.3 Cage size: how the raft learns it
 
 **A. Typed in. Free, exact, 10 seconds.**
 The farm enters length, width and depth from the cage spec, and the dashboard draws the box. Every cage in a farm is a known size, so this is the honest default.
 
 **B. Sonar sweep. 700 AED, one 20 minute sweep.**
-A single-beam sonar measures the distance to the net. The raft turns slowly and measures 8 headings, which gives the wall distances around it. The outline is then measured, not guessed. It also keeps the raft off the net every night. Accuracy is plus or minus 0.3 m.
+A single-beam sonar measures the distance to the net. The raft turns slowly and measures 8 headings, which gives the wall distances. The outline is measured, not guessed, and the raft stays off the net every night. Accuracy is plus or minus 0.3 m.
 
 **C. Camera and printed tags. 300 AED, needs clear water.**
-Markers on the four corners, read by a downward camera. Accurate, but Gulf water is often green, so this stays a later option.
+Markers on four corners, read by a downward camera. Accurate, but Gulf water is often green, so this stays a later option.
 
-No method needs a diver or a survey. The farm types the size, the sonar checks it, and the fence protects the net.
+No method needs a diver or a survey.
 
-### 10.4 What the farm gets
+### 12.4 What the user gets
 
-- Move the raft to the cage that needs it tonight, from the office or the boat.
+- Move the raft to whatever needs it tonight, from the office, the boat or the ranger post.
 - See the night's oxygen curve beside the neighbour cage.
 - Prove aeration to a buyer or an inspector with an exported log.
 - One unit across four cages instead of four units.
 
-### 10.5 Two warnings before the problem
+### 12.5 Two warnings before the problem
 
-Both use data the raft already records. Neither adds a job to the machine.
+**Night forecast.** At 16:00 the dashboard names the place most at risk tonight. The raft reads free weather data (wind, cloud, air temperature) and compares the last three nights of its own oxygen curve. Calm, warm, cloudy nights are the bad ones. Target: right on 70% of bad nights, with no more than one false alarm a week.
 
-**Night forecast.** At 16:00 the dashboard names the cage most at risk tonight. The raft reads free weather data (wind, cloud, air temperature) and compares the last three nights of its own oxygen curve. Calm, warm, cloudy nights are the bad ones. The farm moves the unit before the risk, not after the alarm. Target: right on 70% of bad nights, with no more than one false alarm a week.
-
-**Fouling from pump current.** A blocked nozzle means less water for the same motor effort. The controller logs current at a fixed speed. When current falls 10% below the clean baseline, the dashboard says "clean the nozzle on unit 2". No new sensor, no guesswork. Target: the alert comes before the jet falls below 70% of clean flow.
+**Fouling from pump current.** A blocked nozzle means less water for the same motor effort. The controller logs current at a fixed speed. When current falls 10% below the clean baseline, the dashboard says "clean the nozzle on unit 2". Target: the alert comes before the jet falls below 70% of clean flow.
 
 Neither warning changes the schedule by itself. A person decides.
 
-### 10.6 Probe rules
+### 12.6 Probe rules
 
 A wrong reading is worse than no probe, because the raft then acts on a lie.
 
@@ -387,9 +407,35 @@ A wrong reading is worse than no probe, because the raft then acts on a lie.
 
 ---
 
-## 11. Cost
+## 13. Where the efficiency is lost, and the fix
 
-### 11.1 Build, farm unit
+Every loss below is small on its own. Together they decide whether a farm sees a gain.
+
+| Loss | Typical size | Fix |
+| --- | --- | --- |
+| Dust and salt on panels | 10 to 25% of yield | Monthly clean, output compared with expected |
+| Panel heat derate at 50 °C | 8 to 12% | Air gap under the panels, derate already counted |
+| Mast or frame shadow | 20 to 30% of one string | Bypass diodes, clear layout |
+| Charge and discharge loss | 5 to 8% | MPPT at the duty point, charge to 90% |
+| Cable voltage drop | 2 to 5% | 4 mm2, short run, under 3% |
+| Small DC pump at the duty point | 40 to 50% of input becomes water power | Choose a pump whose best point is your duty point |
+| Injector starved of head | Up to 50% of air draw | 10 m of head at the inlet, two injectors not four |
+| Nozzle fouling | 10 to 30% of flow within weeks | Wide throat, current watch, fortnightly clean |
+| Jet aimed at the net | Up to 30% of the flow reflected | Aim along the cage |
+| Jet aimed down | Warm surface water in the cage | Intake at 2 m, jets slightly up |
+| Coarse bubbles leaving the cage | 40 to 50% of the oxygen made | Aim across the cage at 2 to 3 m depth, not upward near the surface |
+| Fish swimming against the jet | 10 to 20% more oxygen demand | Bulk flow 0.1 to 0.2 m/s |
+| Thruster drag between moves | 2 to 5% of a move | Ducted props, drift with the current |
+| Idle radio and controller | 0.12 kWh a night | Sleep between reports |
+| Wrong probe reading | 10 to 20% of pump hours wasted | Probe rules (section 12.6) |
+
+Taken together, a careless build loses more than half of the design output. A careful build, using the table and section 4.9, keeps most of it.
+
+---
+
+## 14. Cost
+
+### 14.1 Build, farm unit
 
 Parts cost in AED, VAT left out. Prices are from UAE suppliers; the build confirms each line.
 
@@ -412,7 +458,28 @@ Parts cost in AED, VAT left out. Prices are from UAE suppliers; the build confir
 
 Without the DO probe: 14,950 AED. Without thrusters and sonar as well, for one fixed cage: 12,800 AED. With no battery, on walkway power: 9,100 AED.
 
-### 11.2 Running cost
+### 14.2 Build, reserve unit
+
+| Item | AED |
+| --- | --- |
+| Brushless DC pump, 180 W | 900 |
+| 1 x HDPE Venturi injector, 1.5 inch | 450 |
+| 1 x 600 W panel, with bypass diodes | 900 |
+| MPPT charge controller | 550 |
+| LiFePO4 48 V 40 Ah, 1.92 kWh | 1,900 |
+| HDPE float, frame and buoy mount | 900 |
+| 4 mm2 cable, glands, fuses, breakers | 450 |
+| 2 ducted thrusters, 25 W each, with rubber mounts | 750 |
+| Controller, GPS, compass, leak sensor | 650 |
+| 4G module and antenna | 400 |
+| Sonar range finder | 700 |
+| Optical DO probe | 1,400 |
+| Assembly labour | 700 |
+| **Total** | **10,650** |
+
+Without the DO probe: 9,250 AED.
+
+### 14.3 Running cost
 
 | Item | Cost |
 | --- | --- |
@@ -420,23 +487,24 @@ Without the DO probe: 14,950 AED. Without thrusters and sonar as well, for one f
 | Probe membrane and calibration | 20 AED per month |
 | Cleaning and checks, 2 hours | 100 AED per month |
 | Zinc anode | 40 AED per year |
-| **Season of 4 months** | **about 700 AED** |
+| **Season of 4 months, per unit** | **about 700 AED** |
 
-### 11.3 Cost per night and per kg of oxygen
+### 14.4 Cost per night and per kg of oxygen
 
-| Item | Value |
-| --- | --- |
-| Capital, 16,350 AED over 1,000 nights | 16.4 AED per night |
-| Battery replacement, 4,600 AED every 5 years | 4.6 AED per night |
-| Running cost | 3.0 AED per night |
-| **All in** | **24 AED per night** |
-| Oxygen delivered, 1.5 to 2.5 kg | 10 to 16 AED per kg |
+| Item | Farm unit | Reserve unit |
+| --- | --- | --- |
+| Capital divided over 1,000 nights | 16.4 AED | 10.7 AED |
+| Battery replacement every 5 years | 4.6 AED | 1.9 AED |
+| Running cost | 3.0 AED | 3.0 AED |
+| **All in per night** | **24 AED** | **16 AED** |
+| Oxygen delivered | 1.5 to 2.5 kg | 0.7 to 1.2 kg |
+| **Cost per kg of oxygen** | **10 to 16 AED** | **13 to 22 AED** |
 
-A 5 tonne cage of fish at 25 AED per kg is 125,000 AED. One unit costs 16,350 AED, and it serves four cages. That is about 3% of the fish it protects.
+A 5 tonne cage of fish at 25 AED per kg is 125,000 AED. One farm unit costs 16,350 AED and serves four cages. That is about 3% of the fish it protects.
 
 ---
 
-## 12. Permits and wildlife
+## 15. Permits and wildlife
 
 Marawah is a UNESCO biosphere reserve. The unit deploys there only with written approval.
 
@@ -445,25 +513,23 @@ Marawah is a UNESCO biosphere reserve. The unit deploys there only with written 
 - No anchoring in seagrass. The reserve unit drifts and drives, and drops no anchor.
 - Mark the unit for boats, with a reflective band and a shielded light.
 - Shroud the intake and every propeller, and keep the approach speed under 0.15 m/s.
-- Cap speed at 0.1 m/s in reserve channels.
+- Cap speed at 0.1 m/s in reserve channels, and stop at 5 m from any animal.
 - Removal plan: unit and battery leave the water at the end of the trial.
 - Share data with the reserve rangers. That is part of the value to them.
 
 ---
 
-## 13. Build and pilot
+## 16. Build and pilot
 
-### 13.1 Build, weeks 0 to 4
+### 16.1 Build, weeks 0 to 4
 
 1. Buy the pump, injectors, panels, battery and controller.
-2. Bench test: flow, head, air draw, current, cable drop, oxygen transfer.
-3. Assemble one farm unit. Insulation test before it enters the water.
+2. Bench test: flow, head, air draw, current, cable drop, oxygen transfer, sound level.
+3. Assemble one farm unit and one reserve unit. Insulation test before either enters the water.
 
-Pass mark: 4.5 m3/h at 10 m head, transfer above 1.2 kg O2 per kWh, cable drop under 3%.
+Pass mark: 4.5 m3/h at 10 m head, transfer above 1.2 kg O2 per kWh, cable drop under 3%, sound under 55 dB(A) at 1 m.
 
-### 13.2 Pilot, weeks 5 to 16
-
-Three months, one farm, one reserve channel.
+### 16.2 Pilot, weeks 5 to 16
 
 | Step | Time | What we do | What proves it worked |
 | --- | --- | --- | --- |
@@ -473,17 +539,17 @@ Three months, one farm, one reserve channel.
 | Move test | Weeks 6 to 9 | Move it between two cages each week. | A move under 15 minutes, fence never touched |
 | Fish test | Weeks 6 to 9 | Record feed intake and shoal behaviour after each move. | No fall in feed intake, shoal re-forms within 60 seconds |
 | Forecast test | Weeks 7 to 11 | Compare each 16:00 warning with the night that followed. | 70% of bad nights called, one false alarm a week at most |
-| Reserve trial | Weeks 10 to 13 | Quiet unit in one mangrove channel, with rangers. | No wildlife incident, rangers report flow at the channel mouth |
-| Cost check | Week 14 | Compare real spending with section 11. | Within 15% of estimate |
-| Report | Week 16 | Cost per kg of oxygen, uptime, fouling rate, maintenance minutes. | Numbers a farm can price |
+| Reserve trial | Weeks 10 to 13 | Quiet unit in one mangrove channel, with rangers. | No wildlife incident, oxygen held above 4.0 mg/L at dawn, rangers report flow at the channel mouth |
+| Cost check | Week 14 | Compare real spending with section 14. | Within 15% of estimate |
+| Report | Week 16 | Cost per kg of oxygen, uptime, fouling rate, maintenance minutes. | Numbers a farm and a ranger can price |
 
-### 13.3 What the report shows
+### 16.3 What the report shows
 
-Pump uptime against scheduled hours, oxygen gain at dawn, battery state at dawn, kWh per night, kg of oxygen per kWh, AED per kg of oxygen, command success rate, feed intake after a move, forecast accuracy, maintenance minutes per month, fouling rate, and any wildlife incident.
+Pump uptime against scheduled hours, oxygen gain at dawn, battery state at dawn, kWh per night, kg of oxygen per kWh, AED per kg of oxygen, command success rate, feed intake after a move, forecast accuracy, maintenance minutes per month, fouling rate, sound level, and any wildlife incident.
 
 ---
 
-## 14. Risks
+## 17. Risks
 
 | Risk | Effect | Response |
 | --- | --- | --- |
@@ -492,8 +558,9 @@ Pump uptime against scheduled hours, oxygen gain at dawn, battery state at dawn,
 | Raft drifts into the net | Damage, escape | Sonar fence, 1.5 m stop, slow speed cap |
 | Fish stress from motion or current | Higher oxygen demand, lower feed intake | Constant slow motion, rubber mounts, habituation, 0.1 to 0.2 m/s |
 | Hot surface water pushed down | Warmer cage, less oxygen held | Intake at 2 m, jets slightly upward |
+| Wildlife near the reserve unit | Injury or disturbance | 0.1 m/s cap, 5 m stop rule, ducted props, no anchor, no light, seasonal rule |
 | DC leak in seawater | Electric field, fish avoid the area, corrosion | One ground point, insulation test, leak sensor |
-| Weak signal at the farm | No remote control | Antenna on a mast, local schedule keeps the raft working |
+| Weak signal at the farm or the channel | No remote control | Antenna on a mast, local schedule keeps the raft working, LoRa for the reserve |
 | Lost link while moving | Raft keeps going | Hard stop after 5 seconds with no command |
 | Bad forecast | Wrong night, wasted move | Two nights of history before any warning, one false alarm a week ceiling |
 | Wrong probe reading | The raft acts on bad data | Probe mid-cage, cleaned and checked monthly, fallback to the clock |
@@ -504,6 +571,24 @@ Pump uptime against scheduled hours, oxygen gain at dawn, battery state at dawn,
 
 ---
 
-## 15. Why this works, in one paragraph
+## 18. Scope: what we build, and what we refuse to build
 
-A cage in Al Dhafra loses oxygen at night, and the tools that fix ponds do not fit a net in the sea. ShaBot fits the sea: it moves, so one unit serves four cages; it runs on sunlight and holds the night on a battery; it aims its jet where the fish are; and it is slow and quiet enough that the fish ignore it. It costs 16,350 AED, or about 24 AED a night, and it delivers 1.5 to 2.5 kg of oxygen to the cage at dawn, when it matters. The pilot sets the real numbers in sixteen weeks.
+A judge should see a machine that does one thing well. Every feature below is left out on purpose.
+
+| Not built | Why not |
+| --- | --- |
+| Underwater camera or fish counting | High cost, poor visibility, no help with the night oxygen problem |
+| Autonomous patrol routes | The link is slow and the farm is not ready to trust it |
+| Machine learning that sets the schedule | The sensor and the clock are enough, and a person stays in charge |
+| Solar tracking or panel cleaning robots | A monthly wash does the same job for almost nothing |
+| App store apps | One web page covers every phone |
+| Oxygen cylinders or pure oxygen | Expensive, dangerous to store, and against the cost goal |
+| Anchors in the reserve | They damage the bed, so the unit moves instead |
+
+What it does keep: a pump, two jets, a battery, a link, a schedule, and two warnings. That is the whole product.
+
+---
+
+## 19. Why this works, in one paragraph
+
+A cage in Al Dhafra loses oxygen at night, and the tools that fix ponds do not fit a net in the sea. ShaBot fits the sea: it moves, so one unit serves four cages; it runs on sunlight and holds the night on a battery; it aims its jet where the fish are; and it is slow and quiet enough that the fish ignore it. The same machine, smaller and quieter, works in a mangrove channel where the tide stops. It costs 16,350 AED on a farm, or 10,650 AED in the reserve, and about 24 and 16 AED a night. The pilot sets the real numbers in sixteen weeks.
