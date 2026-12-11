@@ -338,7 +338,7 @@ let clayMaterial = null;
 
 /* night run: one cage, one unit, one night */
 ShaSim.init({ scene, invalidate });
-const unitState = { kind: 'plant', jets: [] };
+const unitState = { kind: 'plant', jets: [], fitScale: 0, fitPos: null };
 const CAGE_BOX = new THREE.Box3(new THREE.Vector3(-11, -5.6, -11), new THREE.Vector3(11, 2.2, 11));
 
 /* ------------------------------------------------------------------ */
@@ -608,6 +608,7 @@ function adopt(object, animations, name) {
   ShaSim.hide();
   setNightButton(false);
   controls.maxDistance = 60;
+  unitState.fitScale = 0;
   disposeModel();
 
   const wrap = object;
@@ -998,6 +999,10 @@ function loadUnit(kind) {
   unitState.kind = kind;
   unitState.jets = built.jets || [];
   adopt(built.object, [], built.label);
+  // Keep the framed transform, so the night run can put the unit back on its
+  // real metre scale: the cage and the jets are in metres, not in viewer units.
+  unitState.fitScale = built.object.scale.x;
+  unitState.fitPos = built.object.position.clone();
   el('unitSelect').value = kind;
 }
 
@@ -1010,6 +1015,11 @@ function setNightButton(on) {
 
 function runNight() {
   if (!state.model) return;
+  if (unitState.fitScale) {
+    state.model.scale.setScalar(1);
+    state.model.position.set(0, 0, 0);
+    state.model.updateMatrixWorld(true);
+  }
   ShaSim.show(unitState.kind, unitState.jets);
   setNightButton(true);
   // The cage is 20 m wide, so the camera must back off well past the raft.
@@ -1022,6 +1032,11 @@ function stopNight() {
   ShaSim.hide();
   setNightButton(false);
   controls.maxDistance = 60;
+  if (state.model && unitState.fitScale) {
+    state.model.scale.setScalar(unitState.fitScale);
+    state.model.position.copy(unitState.fitPos);
+    state.model.updateMatrixWorld(true);
+  }
   if (state.model) frameCamera(CAMERA_DIRS.reset, 700);
   invalidate();
 }
