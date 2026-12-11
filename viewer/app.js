@@ -327,6 +327,7 @@ const state = {
   dirty: true,
   ratio: baseDpr,
   stats: { meshes: 0, triangles: 0 },
+  realSize: null,
 };
 
 /** Ask for one more frame. Nothing renders while the scene is still. */
@@ -609,6 +610,8 @@ function adopt(object, animations, name) {
   setNightButton(false);
   controls.maxDistance = 60;
   unitState.fitScale = 0;
+  unitState.realSize = null;
+  state.realSize = null;
   disposeModel();
 
   const wrap = object;
@@ -722,14 +725,18 @@ function disposeModel() {
 /* camera                                                              */
 /* ------------------------------------------------------------------ */
 
-function frameCamera(dir, duration = 700, boxOverride = null) {
+function frameCamera(dir, duration = 700, boxOverride = null, widthFraction = 0) {
   const box = boxOverride ? boxOverride.clone() : new THREE.Box3().setFromObject(modelRoot);
   if (box.isEmpty()) {
     box.setFromCenterAndSize(new THREE.Vector3(0, 1, 0), new THREE.Vector3(2, 2, 2));
   }
   const sphere = box.getBoundingSphere(new THREE.Sphere());
   const fov = (camera.fov * Math.PI) / 180;
-  const distance = (sphere.radius / Math.sin(fov / 2)) * 1.28;
+  // A width share frames the object by its own size, not by the whole scene.
+  const hFov = 2 * Math.atan(Math.tan(fov / 2) * Math.max(camera.aspect, 0.4));
+  const distance = widthFraction
+    ? sphere.radius / Math.tan(hFov / 2) / widthFraction
+    : (sphere.radius / Math.sin(fov / 2)) * 1.28;
 
   const target = sphere.center.clone();
   const position = target.clone().add(dir.clone().normalize().multiplyScalar(distance));
@@ -965,8 +972,10 @@ function updateStatsText() {
   el('sTris').textContent = Math.round(state.stats.triangles).toLocaleString('en-US');
   el('sScale').textContent = state.ratio.toFixed(2);
   if (state.model) {
-    const s = state.modelSize;
-    el('sSize').textContent = `${s.x.toFixed(2)}×${s.y.toFixed(2)}×${s.z.toFixed(2)}`;
+    const s = state.realSize || state.modelSize;
+    el('sSize').textContent = state.realSize
+      ? `${s.x.toFixed(1)}×${s.y.toFixed(1)}×${s.z.toFixed(1)} m`
+      : `${s.x.toFixed(2)}×${s.y.toFixed(2)}×${s.z.toFixed(2)}`;
   }
 }
 
@@ -996,6 +1005,8 @@ function loadUnit(kind) {
     reportLoadError(err, kind);
     return;
   }
+  // Real size in metres, read from the geometry before the viewer scales it.
+  const real = new THREE.Box3().setFromObject(built.object).getSize(new THREE.Vector3());
   unitState.kind = kind;
   unitState.jets = built.jets || [];
   adopt(built.object, [], built.label);
@@ -1003,6 +1014,10 @@ function loadUnit(kind) {
   // real metre scale: the cage and the jets are in metres, not in viewer units.
   unitState.fitScale = built.object.scale.x;
   unitState.fitPos = built.object.position.clone();
+  unitState.realSize = real;
+  state.realSize = real;
+  setName(`${built.label} · ${real.x.toFixed(1)} × ${real.y.toFixed(1)} × ${real.z.toFixed(1)} m`);
+  updateStatsText();
   el('unitSelect').value = kind;
 }
 
@@ -1013,6 +1028,28 @@ function setNightButton(on) {
   button.textContent = on ? 'Stop the night' : 'Run the night';
 }
 
+let nightWide = false;
+
+function raftBox() {
+  if (!state.model) return CAGE_BOX;
+  const box = new THREE.Box3().setFromObject(state.model);
+  return box.isEmpty() ? CAGE_BOX : box;
+}
+
+/** Raft view by default: the raft takes about a third of the frame width. */
+function applyNightView() {
+  const wideBtn = document.querySelector('.sim-wide');
+  if (wideBtn) wideBtn.setAttribute('aria-pressed', String(nightWide));
+  ShaSim.setDensity(nightWide ? 0.2 : 0.8);
+  controls.maxDistance = nightWide ? 180 : 90;
+  if (nightWide) {
+    frameCamera(CAMERA_DIRS.reset, 900, CAGE_BOX);
+  } else {
+    frameCamera(CAMERA_DIRS.reset, 900, raftBox(), 0.32);
+  }
+  invalidate();
+}
+
 function runNight() {
   if (!state.model) return;
   if (unitState.fitScale) {
@@ -1020,12 +1057,10 @@ function runNight() {
     state.model.position.set(0, 0, 0);
     state.model.updateMatrixWorld(true);
   }
+  nightWide = false;
   ShaSim.show(unitState.kind, unitState.jets);
   setNightButton(true);
-  // The cage is 20 m wide, so the camera must back off well past the raft.
-  controls.maxDistance = 180;
-  frameCamera(CAMERA_DIRS.reset, 900, CAGE_BOX);
-  invalidate();
+  applyNightView();
 }
 
 function stopNight() {
@@ -1045,6 +1080,16 @@ el('unitSelect').addEventListener('change', (e) => loadUnit(e.target.value));
 el('runBtn').addEventListener('click', () => {
   if (ShaSim.isShown()) stopNight();
   else runNight();
+});
+
+document.querySelector('.sim-wide').addEventListener('click', () => {
+  nightWide = !nightWide;
+  applyNightView();
+});
+
+// A hidden tab draws nothing, so stop the run rather than leave it ticking.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && ShaSim.isShown()) stopNight();
 });
 
 const dropzone = el('dropzone');

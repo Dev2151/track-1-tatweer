@@ -71,9 +71,10 @@ export const NUMBERS = {
     dawnPct: 15,
     mixed: [15, 30],
     costNight: 44,
-    yieldKWh: 13.4,
-    wp: 3300,
+    yieldKWh: 13.2,
+    wp: 2640,
     note: 'Fixed at a channel mouth. One pump, four nozzles, mid depth, never at the bed.',
+    foot: 'four panels fit the 4.8 m hull; five do not',
   },
   plant: {
     name: 'PSA plant, walkway',
@@ -127,11 +128,17 @@ export function init(opts) {
   root.add(water);
 
   // the mixed volume: a translucent block that fills across the night
+  const mixedGeo = new THREE.BoxGeometry(CAGE.w * 0.94, CAGE.h * 0.9, CAGE.d * 0.94);
   const mixed = new THREE.Mesh(
-    new THREE.BoxGeometry(CAGE.w * 0.94, CAGE.h * 0.9, CAGE.d * 0.94),
+    mixedGeo,
     new THREE.MeshStandardMaterial({ color: 0x2ee6ff, transparent: true, opacity: 0.0, depthWrite: false, side: THREE.DoubleSide })
   );
   mixed.position.y = -CAGE.h / 2;
+  // A drawn edge, so the dyed volume reads as a block and not as a tint.
+  mixed.add(new THREE.LineSegments(
+    new THREE.EdgesGeometry(mixedGeo),
+    new THREE.LineBasicMaterial({ color: 0x0b6c7a, transparent: true, opacity: 0.7 })
+  ));
   root.add(mixed);
 
   // jet particles
@@ -148,16 +155,20 @@ export function init(opts) {
   // the overlay
   const panel = el('div', 'sim-panel');
   panel.innerHTML =
-    '<div class="sim-head"><span class="label">Night run</span><b class="sim-title"></b><button class="sim-x" type="button" aria-label="Close the run">x</button></div>' +
+    '<div class="sim-head"><span class="label">Night run</span><b class="sim-title"></b>' +
+    '<button class="sim-wide" type="button" aria-pressed="false" title="Switch between the raft and the whole cage">Wide</button>' +
+    '<button class="sim-x" type="button" aria-label="Close the run">x</button></div>' +
     '<div class="sim-clock"><b class="sim-time">22:00</b><span class="sim-sub">ideal conditions: clean panels, no cloud, no current</span></div>' +
-    '<div class="sim-bar"><span class="sim-bar-fill"></span></div>' +
+    '<div class="sim-meter"><div class="sim-bar"><span class="sim-bar-fill"></span></div><b class="sim-share">0% mixed</b></div>' +
     '<dl class="sim-facts"></dl>' +
-    '<p class="sim-note"></p>';
+    '<p class="sim-note"></p>' +
+    '<p class="sim-foot" hidden></p>';
   document.body.appendChild(panel);
   panel.querySelector('.sim-x').addEventListener('click', () => hide());
 
   state = {
     root, cage, water, mixed, pts, pos, MAX, panel,
+    limit: MAX,
     kind: 'farm', jets: [], parts: [], t: 0, speed: 1, scene, invalidate,
   };
   return state;
@@ -174,6 +185,9 @@ export function show(kind, jets) {
   state.panel.hidden = false;
   state.panel.querySelector('.sim-title').textContent = n.name;
   state.panel.querySelector('.sim-note').textContent = n.note + (n.assumed ? ' ' + n.assumed : '');
+  const foot = state.panel.querySelector('.sim-foot');
+  foot.hidden = !n.foot;
+  foot.textContent = n.foot || '';
   paintFacts(n);
   seedParticles();
   if (state.invalidate) state.invalidate();
@@ -192,7 +206,7 @@ export function isShown() {
 
 function seedParticles() {
   state.parts = [];
-  const per = state.jets.length ? Math.floor(state.MAX / state.jets.length) : 0;
+  const per = state.jets.length ? Math.floor((state.limit || state.MAX) / state.jets.length) : 0;
   for (let j = 0; j < state.jets.length; j += 1) {
     const jet = state.jets[j];
     for (let i = 0; i < per; i += 1) {
@@ -240,8 +254,12 @@ export function tick(dt) {
   // the mixed volume grows with the water pumped, and stops at the design share
   const share = n.mixed[1] ? (n.mixed[0] + (n.mixed[1] - n.mixed[0]) * frac) / 100 : 0;
   const mg = state.mixed.material;
-  mg.opacity = share * 0.5;
+  mg.opacity = share ? Math.min(0.55, 0.16 + share * 1.1) : 0;
+  state.mixed.visible = share > 0;
   state.mixed.scale.set(0.35 + share * 0.65, 0.4 + share * 0.6, 0.35 + share * 0.65);
+  state.panel.querySelector('.sim-share').textContent = share
+    ? Math.round(share * 100) + '% mixed'
+    : 'nothing mixed';
 
   // particles travel the jet
   const p = state.pos;
@@ -267,4 +285,12 @@ export function tick(dt) {
 
 export function setSpeed(multiplier) {
   if (state) state.speed = multiplier;
+}
+
+/** Fewer jet particles for the wide view: the raft is small there, so detail is wasted. */
+export function setDensity(fraction) {
+  if (!state) return;
+  state.limit = Math.max(60, Math.floor(state.MAX * fraction));
+  seedParticles();
+  if (state.invalidate) state.invalidate();
 }

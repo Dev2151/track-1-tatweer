@@ -616,6 +616,21 @@
       }
       .sim-x:hover, .sim-x:focus-visible { background: var(--ink); color: var(--paper); outline: none; }
 
+      .sim-wide {
+        flex: none;
+        padding: 0.2rem 0.4rem;
+        background: var(--paper);
+        border: 2px solid var(--ink);
+        font-family: inherit;
+        font-size: 0.55rem;
+        font-weight: 700;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        cursor: pointer;
+      }
+      .sim-wide:hover, .sim-wide:focus-visible { background: var(--bone); outline: none; }
+      .sim-wide[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
       .sim-clock { display: flex; flex-direction: column; gap: 0.15rem; padding-top: 0.45rem; }
       .sim-time {
         font-size: 1.5rem;
@@ -631,14 +646,29 @@
         text-transform: uppercase;
         color: #3b3830;
       }
-      .sim-bar {
-        height: 8px;
+      .sim-meter {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
         margin: 0.5rem 0 0.55rem;
+      }
+      .sim-bar {
+        flex: 1;
+        height: 8px;
         background: var(--bone);
         border: 2px solid var(--ink);
         overflow: hidden;
       }
       .sim-bar-fill { display: block; height: 100%; width: 0; background: var(--ink); }
+      .sim-share {
+        flex: none;
+        min-width: 70px;
+        text-align: right;
+        font-size: 0.62rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        font-variant-numeric: tabular-nums;
+      }
 
       .sim-facts {
         display: grid;
@@ -664,6 +694,14 @@
         line-height: 1.4;
         color: #3b3830;
       }
+      .sim-foot {
+        margin-top: 0.35rem;
+        font-size: 0.58rem;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        line-height: 1.35;
+      }
+      .sim-foot[hidden] { display: none; }
 
       @media (max-width: 900px) {
         .sim-panel { width: 268px; }
