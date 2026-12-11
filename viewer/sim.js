@@ -159,6 +159,9 @@ export function init(opts) {
     '<button class="sim-wide" type="button" aria-pressed="false" title="Switch between the raft and the whole cage">Wide</button>' +
     '<button class="sim-x" type="button" aria-label="Close the run">x</button></div>' +
     '<div class="sim-clock"><b class="sim-time">22:00</b><span class="sim-sub">ideal conditions: clean panels, no cloud, no current</span></div>' +
+    '<div class="sim-zoom"><button class="sim-zout" type="button" aria-label="Zoom out">\u2212</button>' +
+    '<button class="sim-zin" type="button" aria-label="Zoom in">+</button>' +
+    '<button class="sim-fit" type="button">Fit</button></div>' +
     '<div class="sim-meter"><div class="sim-bar"><span class="sim-bar-fill"></span></div><b class="sim-share">0% mixed</b></div>' +
     '<dl class="sim-facts"></dl>' +
     '<p class="sim-note"></p>' +

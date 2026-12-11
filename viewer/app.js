@@ -71,6 +71,8 @@ camera.position.set(2.4, 1.8, 3.2);
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
+controls.enableZoom = true;
+controls.zoomSpeed = 1.1;
 controls.minDistance = 0.35;
 controls.maxDistance = 60;
 controls.maxPolarAngle = Math.PI * 0.92;
@@ -644,6 +646,7 @@ function adopt(object, animations, name) {
 
   box = new THREE.Box3().setFromObject(modelRoot);
   state.modelSize.copy(box.getSize(new THREE.Vector3()));
+  setZoomLimits(box);
   updateContactShadow(box);
 
   prepareMeshes(wrap);
@@ -724,6 +727,44 @@ function disposeModel() {
 /* ------------------------------------------------------------------ */
 /* camera                                                              */
 /* ------------------------------------------------------------------ */
+
+/* ------------------------------------------------------------------ */
+/* zoom                                                                */
+/* ------------------------------------------------------------------ */
+
+/** Close enough to read a nozzle, and never inside the model. */
+function setZoomLimits(box) {
+  const sphere = box.getBoundingSphere(new THREE.Sphere());
+  const r = Math.max(0.2, sphere.radius);
+  controls.minDistance = Math.max(0.25, r * 0.5);
+  controls.maxDistance = Math.max(5, r * 14);
+}
+
+function zoomBy(factor) {
+  const offset = camera.position.clone().sub(controls.target);
+  const len = Math.min(controls.maxDistance, Math.max(controls.minDistance, offset.length() * factor));
+  camera.position.copy(controls.target).add(offset.setLength(len));
+  controls.update();
+  invalidate();
+}
+
+function fitView() {
+  if (ShaSim.isShown()) applyNightView();
+  else frameCamera(CAMERA_DIRS.reset, 650);
+}
+
+/* Wheel and trackpad pinch come from OrbitControls. The keys are here. */
+window.addEventListener('keydown', (e) => {
+  const tag = e.target && e.target.tagName;
+  if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+  if (e.key === '+' || e.key === '=') {
+    zoomBy(0.82);
+    e.preventDefault();
+  } else if (e.key === '-' || e.key === '_') {
+    zoomBy(1 / 0.82);
+    e.preventDefault();
+  }
+});
 
 function frameCamera(dir, duration = 700, boxOverride = null, widthFraction = 0) {
   const box = boxOverride ? boxOverride.clone() : new THREE.Box3().setFromObject(modelRoot);
@@ -1041,11 +1082,13 @@ function applyNightView() {
   const wideBtn = document.querySelector('.sim-wide');
   if (wideBtn) wideBtn.setAttribute('aria-pressed', String(nightWide));
   ShaSim.setDensity(nightWide ? 0.2 : 0.8);
-  controls.maxDistance = nightWide ? 180 : 90;
   if (nightWide) {
+    setZoomLimits(CAGE_BOX);
     frameCamera(CAMERA_DIRS.reset, 900, CAGE_BOX);
   } else {
-    frameCamera(CAMERA_DIRS.reset, 900, raftBox(), 0.32);
+    const raft = raftBox();
+    setZoomLimits(raft);
+    frameCamera(CAMERA_DIRS.reset, 900, raft, 0.32);
   }
   invalidate();
 }
@@ -1086,6 +1129,9 @@ document.querySelector('.sim-wide').addEventListener('click', () => {
   nightWide = !nightWide;
   applyNightView();
 });
+document.querySelector('.sim-zin').addEventListener('click', () => zoomBy(0.8));
+document.querySelector('.sim-zout').addEventListener('click', () => zoomBy(1.25));
+document.querySelector('.sim-fit').addEventListener('click', fitView);
 
 // A hidden tab draws nothing, so stop the run rather than leave it ticking.
 document.addEventListener('visibilitychange', () => {
@@ -1331,10 +1377,13 @@ window.Viewer = {
   scene,
   camera,
   renderer,
+  controls,
   loadBuiltin,
   loadUnit,
   runNight,
   stopNight,
+  zoomBy,
+  fitView,
   ShaSim,
   UNIT_ORDER,
   UNIT_NAMES,

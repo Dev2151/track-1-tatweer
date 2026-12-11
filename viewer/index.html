@@ -631,6 +631,24 @@
       .sim-wide:hover, .sim-wide:focus-visible { background: var(--bone); outline: none; }
       .sim-wide[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 
+      .sim-zoom { display: flex; gap: 0.3rem; margin-top: 0.45rem; }
+      .sim-zoom button {
+        flex: 1;
+        padding: 0.28rem 0.2rem;
+        background: var(--paper);
+        border: 2px solid var(--ink);
+        box-shadow: 2px 2px 0 var(--ink);
+        font-family: inherit;
+        font-size: 0.62rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .sim-zoom button:hover, .sim-zoom button:focus-visible { background: var(--bone); outline: none; }
+      .sim-zoom button:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+
       .sim-clock { display: flex; flex-direction: column; gap: 0.15rem; padding-top: 0.45rem; }
       .sim-time {
         font-size: 1.5rem;
