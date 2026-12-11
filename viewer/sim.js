@@ -92,6 +92,22 @@ export const NUMBERS = {
     oxygen: { made: 7.7, water: [4.6, 6.2], kw: 1.5 },
     note: 'On the walkway, never on the raft. 1 Nm3/h at about 90%, 7.7 kg in six hours.',
   },
+  max: {
+    name: 'Max, oxygen plant',
+    pumps: 'none',
+    flowM3h: 0,
+    m3Night: 0,
+    nightKWh: 53,
+    packKWh: 75,
+    usableKWh: 67,
+    dawnPct: 15,
+    mixed: [0, 0],
+    costNight: 124,
+    yieldKWh: 71,
+    wp: 13000,
+    oxygen: { made: 69, water: [41, 55], kw: 6.6 },
+    note: 'One plant, four cages. 6 Nm3/h at 90% for eight hours, 41 to 55 kg into the water, 3 kWh from the cable and the rest from the array.',
+  },
 };
 
 let state = null;

@@ -376,15 +376,86 @@ function buildPlant() {
   };
 }
 
+/**
+ * The cost-optimised oxygen package: one bigger plant, one bigger array.
+ * Built to make the most oxygen per AED, not the smallest box.
+ */
+function buildMax() {
+  const g = new THREE.Group();
+  const walkY = 0.9;
+  // A wider walkway: four beds, a bigger compressor and a buffer tank.
+  g.add(box(8, 0.12, 1.8, MAT.paint, 0, walkY, 0));
+  const posts = [-3.6, -1.2, 1.2, 3.6];
+  for (let i = 0; i < posts.length; i += 1) {
+    g.add(cyl(0.06, 0.06, walkY, MAT.steelDull, posts[i], walkY / 2, 0.7, 10));
+    g.add(cyl(0.06, 0.06, walkY, MAT.steelDull, posts[i], walkY / 2, -0.7, 10));
+  }
+  g.add(box(0.06, 0.8, 1.8, MAT.steelDull, -4, walkY + 0.4, 0));
+  g.add(box(0.06, 0.8, 1.8, MAT.steelDull, 4, walkY + 0.4, 0));
+
+  // Four adsorber beds, so the output stays steady while one bed purges.
+  for (let i = 0; i < 4; i += 1) {
+    const x = -2.7 + i * 0.9;
+    g.add(cyl(0.22, 0.22, 1.8, MAT.steel, x, walkY + 0.96, -0.4, 18));
+    g.add(cyl(0.24, 0.24, 0.08, MAT.steelDull, x, walkY + 1.9, -0.4, 18));
+    g.add(cyl(0.24, 0.24, 0.08, MAT.steelDull, x, walkY + 0.06, -0.4, 18));
+  }
+  g.add(pipe([[-3.1, walkY + 2.0, -0.4], [2.4, walkY + 2.0, -0.4]], 0.05, MAT.steelDull));
+
+  // Compressor and its fan.
+  g.add(box(1.2, 0.8, 0.8, MAT.paintDark, 1.5, walkY + 0.46, 0.4));
+  g.add(cyl(0.3, 0.3, 0.06, MAT.steelDull, 1.5, walkY + 0.9, 0.4, 20));
+
+  // Oxygen buffer, lying along the walkway.
+  const tank = cyl(0.35, 0.35, 1.6, MAT.steel, -1.4, walkY + 0.5, 0.55, 20);
+  tank.rotation.z = Math.PI / 2;
+  g.add(tank);
+
+  // Control cabinet.
+  g.add(box(0.6, 0.9, 0.4, MAT.paintDark, 3.0, walkY + 0.51, 0.45));
+  g.add(box(0.3, 0.2, 0.02, MAT.yellow, 3.0, walkY + 0.75, 0.66));
+
+  // A canopy of panels over the plant: 12 drawn, the rest of the array is on the shore frame.
+  g.add(panelRow(6, 0, -0.5, walkY + 2.35, TILT));
+  g.add(panelRow(6, 0, 0.5, walkY + 2.35, TILT));
+  const legs = [-3.4, 0, 3.4];
+  for (let i = 0; i < legs.length; i += 1) {
+    g.add(cyl(0.05, 0.05, 1.4, MAT.steelDull, legs[i], walkY + 1.6, 0.7, 8));
+    g.add(cyl(0.05, 0.05, 1.4, MAT.steelDull, legs[i], walkY + 1.6, -0.7, 8));
+  }
+
+  // The oxygen line to the jet rings.
+  g.add(pipe([[3.0, walkY + 0.1, 0.65], [3.7, 0.6, 0.9], [3.7, -1.2, 0.9]], 0.03, MAT.yellow));
+
+  return {
+    object: g,
+    label: 'ShaBot Max, oxygen plant',
+    scale: '8 x 1.8 m walkway',
+    facts: [
+      ['Output', '6 Nm3/h at 90%'],
+      ['Made a night', '69 kg in 8 h'],
+      ['Into the water', '41 to 55 kg'],
+      ['Covers', '4 cages, 10 to 14 kg each'],
+      ['Power', '6.6 kW, 53 kWh a night'],
+      ['Array', '13 kWp, 75 kWh pack'],
+      ['Cable', '3 kWh top-up only'],
+      ['Cost', '141,300 AED, 2.6 AED a kg'],
+    ],
+    assumed: [],
+    jets: [],
+  };
+}
+
 const BUILDERS = {
   scout: buildScout,
   farm: buildFarm,
   industrial: buildIndustrial,
   reserve: buildReserve,
   plant: buildPlant,
+  max: buildMax,
 };
 
-export const UNIT_ORDER = ['scout', 'farm', 'industrial', 'reserve', 'plant'];
+export const UNIT_ORDER = ['scout', 'farm', 'industrial', 'reserve', 'plant', 'max'];
 
 export const UNIT_NAMES = {
   scout: 'Scout',
@@ -392,6 +463,7 @@ export const UNIT_NAMES = {
   industrial: 'Industrial, pumps only',
   reserve: 'Reserve',
   plant: 'PSA plant, walkway',
+  max: 'Max, oxygen plant',
 };
 
 export function buildUnit(kind) {
