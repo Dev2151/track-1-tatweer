@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="A browser 3D model viewer. GLB, GLTF, OBJ, FBX and STL with Draco, PBR textures, animation and a viewport panel." />
+    <title>SHA · Viewer — 3D model inspector</title>
+    <link rel="icon" href="data:," />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #000000;
+        --paper: #ffffff;
+        --bone: #f1eee6;
+        --fog: #d8d4c9;
+        --bw: 3px;
+        --shadow: 4px 4px 0 var(--ink);
+        --shadow-lg: 7px 7px 0 var(--ink);
+      }
+
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+
+      html, body { height: 100%; }
+
+      body {
+        background: var(--bone);
+        color: var(--ink);
+        font-family: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif;
+        font-size: 15px;
+        line-height: 1.45;
+        overflow: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      ::selection { background: var(--ink); color: var(--paper); }
+
+      .display {
+        font-family: 'Archivo Black', 'Space Grotesk', Impact, sans-serif;
+        font-weight: 400;
+        letter-spacing: -0.045em;
+        line-height: 0.94;
+        text-transform: uppercase;
+      }
+
+      .label {
+        display: block;
+        font-size: 0.62rem;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      button { font-family: inherit; color: inherit; }
+
+      /* ---------- top bar ---------- */
+      .topbar {
+        position: relative;
+        z-index: 30;
+        display: flex;
+        align-items: stretch;
+        gap: 0;
+        height: 56px;
+        background: var(--paper);
+        border-bottom: var(--bw) solid var(--ink);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0 0.9rem;
+        font-family: 'Archivo Black', sans-serif;
+        font-size: 0.95rem;
+        letter-spacing: -0.03em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        border-right: var(--bw) solid var(--ink);
+      }
+
+      .brand-mark {
+        display: grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        background: var(--ink);
+        color: var(--paper);
+        font-size: 0.8rem;
+      }
+
+      .model-name {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0 1rem;
+        min-width: 0;
+        flex: 1;
+        font-size: 0.86rem;
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .model-name .dot {
+        width: 8px;
+        height: 8px;
+        background: var(--ink);
+        flex: none;
+      }
+
+      .top-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0 0.7rem;
+        border-left: var(--bw) solid var(--ink);
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.35rem;
+        padding: 0.5rem 0.7rem;
+        background: var(--ink);
+        color: var(--paper);
+        border: 2px solid var(--ink);
+        box-shadow: 3px 3px 0 var(--ink);
+        font-size: 0.62rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        text-decoration: none;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .btn:hover, .btn:focus-visible { background: var(--bone); color: var(--ink); outline: none; }
+      .btn:active { transform: translate(2px, 2px); box-shadow: none; }
+      .btn.ghost { background: var(--bone); color: var(--ink); }
+      .btn.ghost:hover, .btn.ghost:focus-visible { background: var(--ink); color: var(--paper); }
+
+      @media (max-width: 860px) {
+        .model-name { font-size: 0.75rem; padding: 0 0.6rem; }
+        .top-actions .btn span.long { display: none; }
+      }
+
+      /* ---------- stage ---------- */
+      #stage {
+        position: relative;
+        height: calc(100% - 56px);
+        overflow: hidden;
+        background:
+          repeating-linear-gradient(0deg, rgba(0,0,0,0.045) 0 1px, transparent 1px 28px),
+          repeating-linear-gradient(90deg, rgba(0,0,0,0.045) 0 1px, transparent 1px 28px),
+          var(--bone);
+      }
+
+      #view { display: block; width: 100%; height: 100%; touch-action: none; }
+
+      /* ---------- dropzone ---------- */
+      .dropzone {
+        position: absolute;
+        inset: 0;
+        z-index: 25;
+        display: grid;
+        place-items: center;
+        padding: 1.2rem;
+        background: rgba(241, 238, 230, 0.94);
+        backdrop-filter: blur(2px);
+      }
+
+      .dropzone[hidden] { display: none; }
+
+      .dz-card {
+        width: min(560px, 100%);
+        background: var(--paper);
+        border: var(--bw) solid var(--ink);
+        box-shadow: var(--shadow-lg);
+        padding: clamp(1.2rem, 3vw, 2rem);
+      }
+
+      .dz-card h1 { font-size: clamp(2.1rem, 6.5vw, 3.6rem); margin: 0.8rem 0 0; }
+      .dz-card h1 .out { -webkit-text-stroke: 2.5px var(--ink); color: transparent; display: block; }
+      .dz-card p { font-size: 0.92rem; margin-top: 0.9rem; color: #3b3830; max-width: 44ch; }
+      .dz-card .tiny { font-size: 0.72rem; color: #565248; margin-top: 0.7rem; }
+
+      .tag {
+        display: inline-block;
+        padding: 0.3rem 0.6rem;
+        border: 2px solid var(--ink);
+        background: var(--paper);
+        font-size: 0.6rem;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        box-shadow: 3px 3px 0 var(--ink);
+      }
+      .tag.solid { background: var(--ink); color: var(--paper); }
+
+      .dz-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.3rem; }
+      .dz-actions .btn { padding: 0.65rem 0.9rem; font-size: 0.66rem; }
+
+      .dropzone.over .dz-card { background: var(--ink); color: var(--paper); }
+      .dropzone.over .dz-card p, .dropzone.over .dz-card .tiny { color: var(--fog); }
+      .dropzone.over .dz-card h1 .out { -webkit-text-stroke-color: var(--paper); }
+
+      /* ---------- floating panel ---------- */
+      .panel {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        width: 286px;
+        max-height: calc(100% - 32px);
+        display: flex;
+        flex-direction: column;
+        z-index: 20;
+        background: var(--paper);
+        border: var(--bw) solid var(--ink);
+        box-shadow: var(--shadow-lg);
+      }
+
+      .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding: 0.55rem 0.6rem 0.55rem 0.8rem;
+        background: var(--ink);
+        color: var(--paper);
+      }
+
+      .panel-head b {
+        font-family: 'Archivo Black', sans-serif;
+        font-weight: 400;
+        font-size: 0.78rem;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+      }
+
+      .collapse {
+        display: grid;
+        place-items: center;
+        width: 22px;
+        height: 22px;
+        background: transparent;
+        border: 2px solid var(--paper);
+        color: var(--paper);
+        font-size: 0.85rem;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .collapse:hover, .collapse:focus-visible { background: var(--paper); color: var(--ink); outline: none; }
+
+      .panel-body { overflow-y: auto; padding: 0.8rem; }
+      .panel.collapsed .panel-body { display: none; }
+
+      .group { border-top: 2px solid var(--ink); padding-top: 0.7rem; margin-top: 0.7rem; }
+      .group:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
+      .group > .label { margin-bottom: 0.45rem; color: #3b3830; }
+
+      .seg {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+        border: 2px solid var(--ink);
+      }
+      .seg button {
+        padding: 0.45rem 0.2rem;
+        background: var(--paper);
+        border: 0;
+        border-left: 2px solid var(--ink);
+        font-size: 0.58rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        cursor: pointer;
+      }
+      .seg button:first-child { border-left: 0; }
+      .seg button:hover, .seg button:focus-visible { background: var(--fog); outline: none; }
+      .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+      .toggles { display: grid; gap: 0.35rem; }
+      .toggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6rem;
+        padding: 0.42rem 0.55rem;
+        background: var(--paper);
+        border: 2px solid var(--ink);
+        font-size: 0.66rem;
+        font-weight: 700;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        cursor: pointer;
+      }
+      .toggle:hover { background: var(--fog); }
+      .toggle .box {
+        width: 15px; height: 15px; flex: none;
+        border: 2px solid var(--ink); background: var(--paper);
+      }
+      .toggle[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+      .toggle[aria-pressed="true"] .box { background: var(--paper); box-shadow: inset 0 0 0 2px var(--ink); }
+
+      .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; margin-top: 0.45rem; }
+      .swatch {
+        height: 26px;
+        border: 2px solid var(--ink);
+        cursor: pointer;
+        background: var(--bone);
+      }
+      .swatch[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+      input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 12px;
+        background: var(--fog);
+        border: 2px solid var(--ink);
+        cursor: pointer;
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 18px; height: 18px;
+        background: var(--ink);
+        border: 2px solid var(--ink);
+        cursor: pointer;
+      }
+      input[type="range"]::-moz-range-thumb {
+        width: 16px; height: 16px;
+        background: var(--ink);
+        border: 2px solid var(--ink);
+        border-radius: 0;
+        cursor: pointer;
+      }
+
+      .readout {
+        display: flex; justify-content: space-between; align-items: baseline;
+        font-size: 0.62rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+        margin-bottom: 0.3rem;
+      }
+      .readout b { font-variant-numeric: tabular-nums; }
+
+      /* ---------- stats ---------- */
+      .stats {
+        position: absolute;
+        top: 16px;
+        left: 16px;
+        z-index: 15;
+        display: grid;
+        gap: 0;
+        background: var(--paper);
+        border: 2px solid var(--ink);
+        box-shadow: var(--shadow);
+        font-size: 0.62rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        min-width: 186px;
+      }
+
+      .stats div {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.6rem;
+        padding: 0.32rem 0.5rem;
+        border-top: 2px solid var(--ink);
+      }
+      .stats div:first-child { border-top: 0; }
+      .stats b { font-variant-numeric: tabular-nums; }
+
+      /* ---------- animation bar ---------- */
+      .anim {
+        position: absolute;
+        left: 50%;
+        bottom: 16px;
+        transform: translateX(-50%);
+        width: min(700px, calc(100% - 32px));
+        z-index: 18;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.55rem 0.7rem;
+        background: var(--paper);
+        border: var(--bw) solid var(--ink);
+        box-shadow: var(--shadow);
+      }
+      .anim[hidden] { display: none; }
+
+      .anim .play {
+        display: grid;
+        place-items: center;
+        width: 34px; height: 34px;
+        flex: none;
+        background: var(--ink);
+        color: var(--paper);
+        border: 2px solid var(--ink);
+        font-size: 0.8rem;
+        cursor: pointer;
+      }
+      .anim .play:hover, .anim .play:focus-visible { background: var(--paper); color: var(--ink); outline: none; }
+      .anim .play[aria-pressed="true"] { background: var(--paper); color: var(--ink); }
+
+      .anim select {
+        flex: 0 1 150px;
+        padding: 0.42rem 0.5rem;
+        border: 2px solid var(--ink);
+        background: var(--paper);
+        font-family: inherit;
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        border-radius: 0;
+        -webkit-appearance: none;
+        appearance: none;
+        cursor: pointer;
+      }
+
+      .anim .time {
+        flex: none;
+        font-size: 0.64rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.06em;
+        min-width: 74px;
+        text-align: right;
+      }
+
+      .anim input[type="range"] { flex: 1; height: 10px; }
+
+      /* ---------- toast ---------- */
+      .toasts {
+        position: absolute;
+        left: 16px;
+        bottom: 16px;
+        z-index: 40;
+        display: grid;
+        gap: 0.5rem;
+        width: min(420px, calc(100% - 32px));
+      }
+
+      .toast {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 0.6rem;
+        align-items: start;
+        padding: 0.65rem 0.7rem;
+        background: var(--paper);
+        border: 2px solid var(--ink);
+        border-left-width: 10px;
+        box-shadow: var(--shadow);
+        font-size: 0.78rem;
+        font-weight: 500;
+      }
+      .toast.error { border-left-color: var(--ink); background: var(--ink); color: var(--paper); }
+      .toast b {
+        display: block;
+        font-size: 0.6rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        margin-bottom: 0.15rem;
+      }
+      .toast .x {
+        width: 20px; height: 20px;
+        border: 2px solid currentColor;
+        background: transparent;
+        color: inherit;
+        font-size: 0.7rem;
+        line-height: 1;
+        cursor: pointer;
+      }
+
+      /* ---------- loading ---------- */
+      .loading {
+        position: absolute;
+        inset: 0;
+        z-index: 45;
+        display: grid;
+        place-items: center;
+        background: rgba(241, 238, 230, 0.9);
+      }
+      .loading[hidden] { display: none; }
+
+      .load-card {
+        width: min(420px, calc(100% - 2rem));
+        background: var(--paper);
+        border: var(--bw) solid var(--ink);
+        box-shadow: var(--shadow-lg);
+        padding: 1.2rem;
+      }
+      .load-card .pct {
+        font-family: 'Archivo Black', sans-serif;
+        font-size: 2.6rem;
+        letter-spacing: -0.05em;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+      .bar {
+        height: 14px;
+        border: 2px solid var(--ink);
+        background: var(--bone);
+        margin-top: 0.7rem;
+        overflow: hidden;
+      }
+      .bar > i { display: block; height: 100%; width: 0%; background: var(--ink); transition: width 0.12s linear; }
+      .load-card .phase {
+        margin-top: 0.6rem;
+        font-size: 0.64rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #3b3830;
+      }
+
+      @media (max-width: 780px) {
+        .panel {
+          top: auto;
+          bottom: 12px;
+          right: 12px;
+          left: 12px;
+          width: auto;
+          max-height: 52%;
+        }
+        .stats { display: none; }
+        .anim { bottom: auto; top: 64px; width: calc(100% - 24px); }
+        .toasts { bottom: auto; top: 12px; left: 12px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">S</span> Viewer</div>
+      <div class="model-name" id="modelName"><span class="dot"></span><span id="modelNameText">No model loaded</span></div>
+      <div class="top-actions">
+        <button class="btn" id="openBtn" type="button">Open<span class="long"> model</span></button>
+        <button class="btn ghost" id="psaBtn" type="button">PSA</button>
+      </div>
+    </header>
+
+    <main id="stage">
+      <canvas id="view"></canvas>
+
+      <div class="stats" id="stats" aria-live="off">
+        <div><span>FPS</span><b id="sFps">–</b></div>
+        <div><span>Render scale</span><b id="sScale">–</b></div>
+        <div><span>Triangles</span><b id="sTris">–</b></div>
+        <div><span>Draw calls</span><b id="sCalls">–</b></div>
+        <div><span>Meshes</span><b id="sMeshes">–</b></div>
+        <div><span>Size</span><b id="sSize">–</b></div>
+      </div>
+
+      <div class="dropzone" id="dropzone">
+        <div class="dz-card">
+          <span class="tag solid">3D viewer</span>
+          <h1>Drop a model<span class="out">(or pick one)</span></h1>
+          <p>GLB, GLTF, OBJ, FBX and STL. Draco meshes and embedded PBR textures load as they are.</p>
+          <p class="tiny">For a .gltf with loose files, drop the .gltf, its .bin and its textures together.</p>
+          <div class="dz-actions">
+            <button class="btn" id="browseBtn" type="button">Choose files</button>
+            <button class="btn ghost" id="psaBtn2" type="button">Load the PSA plant (built in code)</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="panel" id="panel" aria-label="Viewport tools">
+        <div class="panel-head">
+          <b>Viewport</b>
+          <button class="collapse" id="collapseBtn" type="button" aria-expanded="true" aria-controls="panelBody" title="Collapse panel">-</button>
+        </div>
+        <div class="panel-body" id="panelBody">
+          <div class="group">
+            <span class="label">Camera</span>
+            <div class="seg" role="group" aria-label="Camera presets">
+              <button type="button" data-cam="front">Front</button>
+              <button type="button" data-cam="side">Side</button>
+              <button type="button" data-cam="top">Top</button>
+              <button type="button" data-cam="reset">Reset</button>
+            </div>
+          </div>
+
+          <div class="group">
+            <span class="label">Environment</span>
+            <div class="seg" role="group" aria-label="Environment preset">
+              <button type="button" data-env="studio" aria-pressed="true">Studio</button>
+              <button type="button" data-env="outdoor">Outdoor</button>
+              <button type="button" data-env="night">Night</button>
+            </div>
+          </div>
+
+          <div class="group">
+            <span class="label">Background</span>
+            <div class="seg" role="group" aria-label="Background">
+              <button type="button" data-bg="env" aria-pressed="true">Scene</button>
+              <button type="button" data-bg="solid">Flat</button>
+            </div>
+            <div class="swatches" id="swatches" aria-label="Background colour">
+              <button class="swatch" type="button" data-colour="#f1eee6" style="background:#f1eee6" aria-label="Bone" aria-pressed="true"></button>
+              <button class="swatch" type="button" data-colour="#ffffff" style="background:#ffffff" aria-label="White"></button>
+              <button class="swatch" type="button" data-colour="#1b1b1b" style="background:#1b1b1b" aria-label="Near black"></button>
+              <button class="swatch" type="button" data-colour="#7d8b92" style="background:#7d8b92" aria-label="Slate"></button>
+            </div>
+          </div>
+
+          <div class="group">
+            <span class="label">Shading</span>
+            <div class="toggles">
+              <button class="toggle" type="button" id="tWire" aria-pressed="false"><span>Wireframe</span><span class="box"></span></button>
+              <button class="toggle" type="button" id="tClay" aria-pressed="false"><span>Clay override</span><span class="box"></span></button>
+              <button class="toggle" type="button" id="tGrid" aria-pressed="true"><span>Grid</span><span class="box"></span></button>
+              <button class="toggle" type="button" id="tShadow" aria-pressed="true"><span>Shadows</span><span class="box"></span></button>
+              <button class="toggle" type="button" id="tSpin" aria-pressed="false"><span>Auto rotate</span><span class="box"></span></button>
+            </div>
+          </div>
+
+          <div class="group">
+            <div class="readout"><span>Exposure</span><b id="exposureOut">1.00</b></div>
+            <input id="exposure" type="range" min="0.2" max="2.5" step="0.05" value="1" aria-label="Exposure" />
+          </div>
+
+          <div class="group">
+            <div class="readout"><span>Environment light</span><b id="envOut">1.00</b></div>
+            <input id="envIntensity" type="range" min="0" max="2.5" step="0.05" value="1" aria-label="Environment light intensity" />
+          </div>
+        </div>
+      </aside>
+
+      <div class="anim" id="animBar" hidden>
+        <button class="play" id="playBtn" type="button" aria-pressed="true" title="Play or pause">❚❚</button>
+        <select id="clipSelect" aria-label="Animation clip"></select>
+        <input id="scrub" type="range" min="0" max="1" step="0.001" value="0" aria-label="Timeline" />
+        <span class="time" id="timeOut">0.00 / 0.00 s</span>
+      </div>
+
+      <div class="toasts" id="toasts" aria-live="polite"></div>
+
+      <div class="loading" id="loading" hidden>
+        <div class="load-card">
+          <span class="label" id="loadTitle">Loading model</span>
+          <div class="pct" id="loadPct">0%</div>
+          <div class="bar"><i id="loadBar"></i></div>
+          <div class="phase" id="loadPhase">Reading file</div>
+        </div>
+      </div>
+
+      <input id="fileInput" type="file" accept=".glb,.gltf,.obj,.fbx,.stl,.bin,.png,.jpg,.jpeg,.webp,.ktx2" multiple hidden />
+    </main>
+
+    <script>
+      // Collect boot errors so a broken module still says why, even before app.js runs.
+      window.__errs = [];
+      window.addEventListener('error', (e) => {
+        const msg = (e && (e.message || (e.error && e.error.message))) || 'Script error';
+        window.__errs.push(msg);
+        const box = document.getElementById('toasts');
+        if (box) {
+          const n = document.createElement('div');
+          n.className = 'toast error';
+          n.innerHTML = '<div><b>Viewer failed to start</b>' + String(msg).replace(/[<>&]/g, '') + '</div>';
+          box.appendChild(n);
+        }
+      });
+      window.addEventListener('unhandledrejection', (e) => {
+        window.__errs.push('promise: ' + (e.reason && (e.reason.message || e.reason)));
+      });
+    </script>
+    <script type="importmap">
+      { "imports": { "three": "./vendor/build/three.module.js" } }
+    </script>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
