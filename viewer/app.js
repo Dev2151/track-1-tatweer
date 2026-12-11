@@ -17,6 +17,8 @@ import { MTLLoader } from './vendor/loaders/MTLLoader.js';
 import { FBXLoader } from './vendor/loaders/FBXLoader.js';
 import { STLLoader } from './vendor/loaders/STLLoader.js';
 import { createPSAPlant } from './models/psa.js';
+import { buildUnit, UNIT_ORDER, UNIT_NAMES } from './models/units.js';
+import * as ShaSim from './sim.js';
 
 const UNIT_SIZE = 2;
 const ACCEPTED = ['glb', 'gltf', 'obj', 'fbx', 'stl'];
@@ -334,6 +336,11 @@ function invalidate() {
 
 let clayMaterial = null;
 
+/* night run: one cage, one unit, one night */
+ShaSim.init({ scene, invalidate });
+const unitState = { kind: 'plant', jets: [] };
+const CAGE_BOX = new THREE.Box3(new THREE.Vector3(-11, -5.6, -11), new THREE.Vector3(11, 2.2, 11));
+
 /* ------------------------------------------------------------------ */
 /* UI helpers                                                          */
 /* ------------------------------------------------------------------ */
@@ -597,6 +604,10 @@ function loadBuiltin(kind) {
 /* ------------------------------------------------------------------ */
 
 function adopt(object, animations, name) {
+  // A new model ends the night run: the cage belongs to the unit that was running.
+  ShaSim.hide();
+  setNightButton(false);
+  controls.maxDistance = 60;
   disposeModel();
 
   const wrap = object;
@@ -710,8 +721,8 @@ function disposeModel() {
 /* camera                                                              */
 /* ------------------------------------------------------------------ */
 
-function frameCamera(dir, duration = 700) {
-  const box = new THREE.Box3().setFromObject(modelRoot);
+function frameCamera(dir, duration = 700, boxOverride = null) {
+  const box = boxOverride ? boxOverride.clone() : new THREE.Box3().setFromObject(modelRoot);
   if (box.isEmpty()) {
     box.setFromCenterAndSize(new THREE.Vector3(0, 1, 0), new THREE.Vector3(2, 2, 2));
   }
@@ -972,6 +983,55 @@ el('fileInput').addEventListener('change', (e) => {
 el('psaBtn').addEventListener('click', () => loadBuiltin('psa'));
 el('psaBtn2').addEventListener('click', () => loadBuiltin('psa'));
 
+/* ------------------------------------------------------------------ */
+/* the ShaBot family and the night run                                 */
+/* ------------------------------------------------------------------ */
+
+function loadUnit(kind) {
+  let built;
+  try {
+    built = buildUnit(kind);
+  } catch (err) {
+    reportLoadError(err, kind);
+    return;
+  }
+  unitState.kind = kind;
+  unitState.jets = built.jets || [];
+  adopt(built.object, [], built.label);
+  el('unitSelect').value = kind;
+}
+
+function setNightButton(on) {
+  const button = el('runBtn');
+  if (!button) return;
+  button.setAttribute('aria-pressed', String(on));
+  button.textContent = on ? 'Stop the night' : 'Run the night';
+}
+
+function runNight() {
+  if (!state.model) return;
+  ShaSim.show(unitState.kind, unitState.jets);
+  setNightButton(true);
+  // The cage is 20 m wide, so the camera must back off well past the raft.
+  controls.maxDistance = 180;
+  frameCamera(CAMERA_DIRS.reset, 900, CAGE_BOX);
+  invalidate();
+}
+
+function stopNight() {
+  ShaSim.hide();
+  setNightButton(false);
+  controls.maxDistance = 60;
+  if (state.model) frameCamera(CAMERA_DIRS.reset, 700);
+  invalidate();
+}
+
+el('unitSelect').addEventListener('change', (e) => loadUnit(e.target.value));
+el('runBtn').addEventListener('click', () => {
+  if (ShaSim.isShown()) stopNight();
+  else runNight();
+});
+
 const dropzone = el('dropzone');
 let dragDepth = 0;
 
@@ -1153,6 +1213,8 @@ function tick() {
     work = true;
   }
 
+  if (ShaSim.isShown() && ShaSim.tick(dt)) work = true;
+
   if (state.tween) {
     stepTween(now);
     work = true;
@@ -1196,8 +1258,8 @@ applyEnvIntensity(1);
 applyShadows();
 requestAnimationFrame(tick);
 
-// The page always opens on the PSA plant. Drop a file or press Open for another model.
-loadBuiltin('psa');
+// The page always opens on the PSA plant. Drop a file, pick another unit or press Open for another model.
+loadUnit('plant');
 
 window.addEventListener('error', (e) => {
   if (e && e.message) toast('error', 'Viewer error', e.message, 9000);
@@ -1210,6 +1272,12 @@ window.Viewer = {
   camera,
   renderer,
   loadBuiltin,
+  loadUnit,
+  runNight,
+  stopNight,
+  ShaSim,
+  UNIT_ORDER,
+  UNIT_NAMES,
   loadFiles,
   frameCamera,
   applyEnvironment,

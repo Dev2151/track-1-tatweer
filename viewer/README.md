@@ -93,6 +93,16 @@ The parts are merged by material after they are built: 91 small meshes become
 The page opens on this plant. Press **Open model**, drop a file, or use the
 **PSA** button to come back to it. From the console: `Viewer.loadBuiltin('psa')`.
 
+## The unit dropdown and the night run
+
+The **Unit** dropdown near the Open button loads any of the five family units,
+built in code at real size in metres: Scout, Farm towed, Industrial pumps only,
+Reserve and the PSA plant on its walkway. Press **Run the night** to drop that
+unit into a 20 x 20 x 5 m cage and run one night from 22:00 to 06:00. A panel at
+the bottom left shows the clock, the mixed share of the cage, the jet particles
+and the numbers for that unit. Every number comes from `ShaBot.md`; they are a
+design model, not measurements.
+
 ## Checks
 
 Open the browser console:

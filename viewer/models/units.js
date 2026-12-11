@@ -1,0 +1,401 @@
+/**
+ * The ShaBot family, built in code.
+ *
+ * Every unit is drawn at real size in metres, so the viewer's normalise step is
+ * the only scaling. Parts meet: a deck sits on the pontoon top face, a panel
+ * sits on its rails, a pump hangs on the deck underside, a nozzle pipe starts
+ * at the pump outlet.
+ *
+ * Numbers are from ShaBot.md, sections 3, 6, 7, 10 and Appendix A. Where a
+ * dimension is a design assumption and not a quoted figure, `assumed` says so.
+ *
+ * buildUnit(kind) returns { object, label, scale, facts, assumed, jets }.
+ */
+
+import * as THREE from '../vendor/build/three.module.js';
+
+const MAT = {
+  paint: new THREE.MeshStandardMaterial({ color: 0xe9e5db, metalness: 0.12, roughness: 0.52 }),
+  paintDark: new THREE.MeshStandardMaterial({ color: 0x3c4046, metalness: 0.25, roughness: 0.55 }),
+  hdpe: new THREE.MeshStandardMaterial({ color: 0x22282c, metalness: 0.05, roughness: 0.78 }),
+  steel: new THREE.MeshStandardMaterial({ color: 0xc7cbd1, metalness: 0.92, roughness: 0.26 }),
+  steelDull: new THREE.MeshStandardMaterial({ color: 0x9aa0a6, metalness: 0.75, roughness: 0.45 }),
+  glass: new THREE.MeshStandardMaterial({ color: 0x14202b, metalness: 0.62, roughness: 0.14, emissive: 0x081018, emissiveIntensity: 0.5 }),
+  panelBack: new THREE.MeshStandardMaterial({ color: 0xd8d4c9, metalness: 0.1, roughness: 0.6 }),
+  yellow: new THREE.MeshStandardMaterial({ color: 0xf2b544, metalness: 0.2, roughness: 0.45 }),
+  rubber: new THREE.MeshStandardMaterial({ color: 0x1a1c1f, metalness: 0.05, roughness: 0.9 }),
+};
+
+const PANEL_W = 1.134;
+const PANEL_L = 2.278;
+const TILT = THREE.MathUtils.degToRad(15);
+
+function box(w, h, d, mat, x, y, z) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x || 0, y || 0, z || 0);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  return m;
+}
+
+function cyl(rTop, rBottom, h, mat, x, y, z, segments) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBottom, h, segments || 20), mat);
+  m.position.set(x || 0, y || 0, z || 0);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  return m;
+}
+
+function pipe(points, radius, mat) {
+  const curve = new THREE.CatmullRomCurve3(points.map(function (p) { return new THREE.Vector3(p[0], p[1], p[2]); }));
+  const geo = new THREE.TubeGeometry(curve, Math.max(12, points.length * 8), radius, 12, false);
+  const m = new THREE.Mesh(geo, mat);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  return m;
+}
+
+function torus(r, tube, mat, x, y, z) {
+  const m = new THREE.Mesh(new THREE.TorusGeometry(r, tube, 10, 24), mat);
+  m.position.set(x, y, z);
+  return m;
+}
+
+function panelRow(count, x0, z, y, tilt, rot) {
+  const g = new THREE.Group();
+  const width = count * PANEL_W + (count - 1) * 0.02;
+  const railFront = -(PANEL_L / 2) * Math.cos(tilt);
+  const railBack = (PANEL_L / 2) * Math.cos(tilt);
+  g.add(box(width + 0.1, 0.06, 0.08, MAT.steelDull, 0, 0.03, railFront));
+  g.add(box(width + 0.1, 0.06, 0.08, MAT.steelDull, 0, 0.03 + PANEL_L * Math.sin(tilt), railBack));
+  for (let i = 0; i < count; i += 1) {
+    const px = -width / 2 + PANEL_W / 2 + i * (PANEL_W + 0.02);
+    const panel = new THREE.Group();
+    panel.add(box(PANEL_W, 0.035, PANEL_L, MAT.panelBack, 0, 0, 0));
+    panel.add(box(PANEL_W - 0.03, 0.012, PANEL_L - 0.03, MAT.glass, 0, 0.024, 0));
+    panel.add(new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(PANEL_W, 0.036, PANEL_L)),
+      new THREE.LineBasicMaterial({ color: 0x9aa0a6 })
+    ));
+    panel.position.set(px, 0.08, 0);
+    panel.rotation.x = -tilt;
+    g.add(panel);
+  }
+  g.position.set(x0, y, z);
+  if (rot) g.rotation.y = Math.PI / 2;
+  return g;
+}
+
+function pontoon(length, width, height, x, z) {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(width / 2, Math.max(0.1, length - width), 6, 16), MAT.hdpe);
+  body.rotation.z = Math.PI / 2;
+  body.scale.y = height / width;
+  body.position.set(0, height / 2, 0);
+  body.castShadow = true;
+  body.receiveShadow = true;
+  g.add(body);
+  g.position.set(x, 0, z);
+  return g;
+}
+
+function deckPlates(length, width, y, thick) {
+  const t = thick || 0.06;
+  const g = new THREE.Group();
+  g.add(box(length, t, width, MAT.paint, 0, y - t / 2, 0));
+  g.add(box(length + 0.04, 0.04, width + 0.04, MAT.steelDull, 0, y - t - 0.02, 0));
+  return g;
+}
+
+function pumpShroud(x, z, deckY, watt) {
+  const g = new THREE.Group();
+  g.add(cyl(0.15, 0.15, 0.5, MAT.steelDull, 0, deckY - 0.28, 0, 16));
+  g.add(cyl(0.09, 0.09, 0.42, MAT.paintDark, 0, deckY - 0.28, 0, 16));
+  g.add(box(0.06, 0.12, 0.06, MAT.steel, -0.1, deckY - 0.06, 0));
+  g.add(box(0.06, 0.12, 0.06, MAT.steel, 0.1, deckY - 0.06, 0));
+  g.position.set(x, 0, z);
+  g.userData.watt = watt;
+  return g;
+}
+
+function nozzle(from, to, bore) {
+  const g = new THREE.Group();
+  g.add(pipe([from, [from[0], from[1] - 0.18, from[2]], to], Math.max(0.045, bore / 2 + 0.02), MAT.paintDark));
+  const bell = cyl(bore / 2, bore / 2 + 0.02, 0.12, MAT.steelDull, to[0], to[1], to[2], 18);
+  bell.rotation.z = Math.PI / 2;
+  g.add(bell);
+  const side = Math.sign(to[0] - from[0]) || 1;
+  const ring = torus(bore / 2 + 0.075, 0.018, MAT.yellow, to[0] + 0.06 * side, to[1], to[2]);
+  ring.rotation.y = Math.PI / 2;
+  g.add(ring);
+  return g;
+}
+
+function groundScrew(x, z, topY) {
+  const g = new THREE.Group();
+  g.add(cyl(0.03, 0.03, 0.9, MAT.steelDull, 0, -0.45, 0, 10));
+  g.add(cyl(0.09, 0.09, 0.05, MAT.yellow, 0, topY || 0.05, 0, 14));
+  g.position.set(x, 0, z);
+  return g;
+}
+
+function controls(x, z, deckY, mastHeight) {
+  const h = mastHeight || 0.9;
+  const g = new THREE.Group();
+  g.add(box(0.42, 0.22, 0.3, MAT.paintDark, 0, deckY + 0.11, 0));
+  g.add(box(0.2, 0.02, 0.12, MAT.yellow, 0, deckY + 0.225, 0));
+  g.add(cyl(0.018, 0.022, h, MAT.steel, 0.16, deckY + 0.22 + h / 2, -0.1, 10));
+  g.add(cyl(0.006, 0.006, 0.5, MAT.steel, 0.16, deckY + 0.22 + h + 0.25, -0.1, 8));
+  g.position.set(x, 0, z);
+  return g;
+}
+
+function batteryBox(x, z, deckY, w, h, d) {
+  const g = new THREE.Group();
+  g.add(box(w, h, d, MAT.paintDark, 0, deckY - 0.06 - h / 2, 0));
+  g.add(box(w + 0.04, 0.03, d + 0.04, MAT.steelDull, 0, deckY - 0.06 - h, 0));
+  g.position.set(x, 0, z);
+  return g;
+}
+
+function buildFarm() {
+  const L = 5.2;
+  const W = 2.6;
+  const g = new THREE.Group();
+  const deckY = 0.4;
+  g.add(pontoon(L, 0.55, 0.4, 0, -(W / 2 - 0.275)));
+  g.add(pontoon(L, 0.55, 0.4, 0, W / 2 - 0.275));
+  g.add(deckPlates(L, W, deckY));
+  g.add(panelRow(4, 0, 0, deckY, TILT));
+  g.add(controls(-2.2, 0.9, deckY));
+  g.add(batteryBox(2.0, 0.85, deckY, 0.6, 0.35, 0.45));
+  const jets = [];
+  const spec = [[-2.3, 1], [2.3, -1]];
+  for (let i = 0; i < spec.length; i += 1) {
+    const sx = spec[i][0];
+    const sign = spec[i][1];
+    g.add(pumpShroud(sx, 0, deckY, 300));
+    const start = [sx, deckY - 0.5, 0];
+    const end = [sx + sign * 0.55, 1.4, 0];
+    g.add(nozzle(start, end, 0.08));
+    jets.push({ pos: end, dir: [sign, 0, 0], speed: 0.72, bore: 0.08 });
+  }
+  return {
+    object: g,
+    label: 'ShaBot Farm, towed',
+    scale: L + ' x ' + W + ' m deck',
+    facts: [
+      ['Pumps', '2 x 300 W'],
+      ['Flow', '26 m3/h, 208 m3 a night'],
+      ['Jets', '2 x 80 mm at 0.72 m/s'],
+      ['Panels', '4 x 600 W at 15 deg, 2,400 Wp'],
+      ['Battery', '48 V 160 Ah, 4.95 kWh a night'],
+      ['Mixed', '15 to 30% of a cage'],
+      ['Cost', '37 AED a night, 820 a season'],
+      ['Price', '32,000 AED, build 26,300'],
+    ],
+    assumed: [],
+    jets: jets,
+  };
+}
+
+function buildIndustrial() {
+  const L = 5.6;
+  const W = 3.6;
+  const g = new THREE.Group();
+  const deckY = 0.5;
+  g.add(pontoon(L, 0.7, 0.5, 0, -(W / 2 - 0.35)));
+  g.add(pontoon(L, 0.7, 0.5, 0, W / 2 - 0.35));
+  g.add(deckPlates(L, W, deckY));
+  g.add(panelRow(3, -1.54, 0, deckY, TILT, true));
+  g.add(panelRow(3, 1.54, 0, deckY, TILT, true));
+  g.add(controls(-2.4, 1.4, deckY, 1.1));
+  g.add(batteryBox(2.3, 1.4, deckY, 0.7, 0.45, 0.55));
+  g.add(pipe([[-2.8, deckY + 0.1, 1.6], [-3.6, 0.55, 1.85]], 0.035, MAT.rubber));
+  const jets = [];
+  const spec = [
+    { x: -2.5, z: -1.1, w: 800, sign: 1, bore: 0.11, speed: 1.0, cross: false },
+    { x: 2.5, z: -1.1, w: 800, sign: -1, bore: 0.11, speed: 1.0, cross: false },
+    { x: -2.5, z: 1.1, w: 300, sign: 1, bore: 0.07, speed: 0.94, cross: true },
+    { x: 2.5, z: 1.1, w: 300, sign: -1, bore: 0.07, speed: 0.94, cross: true }
+  ];
+  for (let i = 0; i < spec.length; i += 1) {
+    const p = spec[i];
+    g.add(pumpShroud(p.x, p.z, deckY, p.w));
+    const start = [p.x, deckY - 0.5, p.z];
+    const end = p.cross ? [p.x + p.sign * 0.55, 2.0, p.z - p.sign * 0.4] : [p.x + p.sign * 0.55, 1.4, p.z];
+    g.add(nozzle(start, end, p.bore));
+    jets.push({ pos: end, dir: [p.sign, 0, p.cross ? -p.sign * 0.4 : 0], speed: p.speed, bore: p.bore });
+  }
+  const screws = [-(L / 2) - 0.3, L / 2 + 0.3];
+  const screwZ = [-(W / 2) + 0.2, W / 2 - 0.2];
+  for (let i = 0; i < screws.length; i += 1) {
+    for (let j = 0; j < screwZ.length; j += 1) g.add(groundScrew(screws[i], screwZ[j]));
+  }
+  return {
+    object: g,
+    label: 'ShaBot Industrial, pumps only',
+    scale: L + ' x ' + W + ' m deck',
+    facts: [
+      ['Pumps', '2 x 800 W and 2 x 300 W'],
+      ['Flow', '94 m3/h, 752 m3 a night'],
+      ['Jets', '2 x 110 mm at 1.00 m/s, 2 x 70 mm at 0.94'],
+      ['Panels', '6 x 600 W, two rows, 3,600 Wp'],
+      ['Battery', '48 V 300 Ah, 17.6 to 26.6 kWh'],
+      ['Cable', '5 kW shore, 1.5 to 5 AED a night'],
+      ['Mixed', '25 to 40% of a cage'],
+      ['Cost', '71 AED a night, 64,000 to buy'],
+    ],
+    assumed: [],
+    jets: jets,
+  };
+}
+
+function buildReserve() {
+  const L = 4.8;
+  const W = 3.0;
+  const g = new THREE.Group();
+  const deckY = 0.44;
+  g.add(pontoon(L, 0.65, 0.44, 0, -(W / 2 - 0.325)));
+  g.add(pontoon(L, 0.65, 0.44, 0, W / 2 - 0.325));
+  g.add(deckPlates(L, W, deckY));
+  const T20 = THREE.MathUtils.degToRad(20);
+  g.add(panelRow(4, 0, 0, deckY, T20));
+  g.add(controls(-1.9, 1.15, deckY, 1.2));
+  g.add(batteryBox(1.9, 1.15, deckY, 0.65, 0.4, 0.5));
+  g.add(pumpShroud(0, 0, deckY, 800));
+  const jets = [];
+  const spots = [[-0.85, -1.35], [0.85, -1.35], [-0.85, 1.35], [0.85, 1.35]];
+  for (let i = 0; i < spots.length; i += 1) {
+    const start = [0, deckY - 0.5, 0];
+    const end = [spots[i][0], 1.7, spots[i][1]];
+    g.add(nozzle(start, end, 0.075));
+    jets.push({ pos: end, dir: [Math.sign(spots[i][0]) || 1, 0, Math.sign(spots[i][1]) * 0.35], speed: 0.52, bore: 0.075 });
+  }
+  const screws = [-(L / 2) - 0.25, L / 2 + 0.25];
+  const screwZ = [-(W / 2) + 0.15, W / 2 - 0.15];
+  for (let i = 0; i < screws.length; i += 1) {
+    for (let j = 0; j < screwZ.length; j += 1) g.add(groundScrew(screws[i], screwZ[j]));
+  }
+  return {
+    object: g,
+    label: 'ShaBot Reserve, channel mouth',
+    scale: L + ' x ' + W + ' m hull',
+    facts: [
+      ['Pump', '1 x 800 W'],
+      ['Flow', '34 m3/h, 274 m3 a night'],
+      ['Jets', '4 x 75 mm at 0.52 m/s, mid depth'],
+      ['Panels', '4 of the 5 drawn, 660 W at 20 deg'],
+      ['Battery', '48 V 200 Ah, 6.52 kWh a night'],
+      ['Holding', '4 ground screws, 2,400 kg'],
+      ['Cost', '44 AED a night, 900 a season'],
+      ['Build', '31,550 AED, partnership'],
+    ],
+    assumed: [
+      'Hull and panel positions are a design layout, not a drawing.',
+      'ShaBot.md asks for five 660 W panels on this hull. Only four fit. Either the hull grows about 0.9 m in width, or the panels get smaller.',
+    ],
+    jets: jets,
+  };
+}
+
+function buildScout() {
+  const L = 1.5;
+  const W = 1.0;
+  const g = new THREE.Group();
+  const deckY = 0.24;
+  g.add(pontoon(L, 0.34, 0.24, 0, -(W / 2 - 0.17)));
+  g.add(pontoon(L, 0.34, 0.24, 0, W / 2 - 0.17));
+  g.add(deckPlates(L, W, deckY, 0.04));
+  const p = panelRow(1, 0, 0, deckY, TILT);
+  p.scale.setScalar(0.42);
+  g.add(p);
+  g.add(cyl(0.02, 0.024, 0.75, MAT.steel, -0.5, deckY + 0.37, 0.3, 10));
+  g.add(box(0.2, 0.16, 0.14, MAT.paintDark, -0.5, deckY + 0.79, 0.3));
+  g.add(batteryBox(0.3, 0.15, deckY, 0.3, 0.18, 0.24));
+  // probe at 3 m in the design; drawn shorter so the float stays readable
+  g.add(pipe([[0.5, deckY, -0.15], [0.55, 0.9, -0.2], [0.55, -1.4, -0.2]], 0.012, MAT.rubber));
+  g.add(cyl(0.035, 0.03, 0.16, MAT.steel, 0.55, -1.45, -0.2, 12));
+  g.add(cyl(0.09, 0.09, 0.1, MAT.paintDark, -0.55, deckY + 0.05, -0.3, 14));
+  g.add(pipe([[-0.55, deckY + 0.1, -0.3], [-0.62, 0.9, -0.4], [-0.62, -0.9, -0.4]], 0.008, MAT.rubber));
+  g.add(box(0.07, 0.07, 0.11, MAT.paintDark, -0.62, -0.95, -0.4));
+  return {
+    object: g,
+    label: 'ShaBot Scout, watch one cage',
+    scale: L + ' x ' + W + ' m float',
+    facts: [
+      ['Job', 'Oxygen, temperature, net photos'],
+      ['Controller', 'ESP32, 400 AED'],
+      ['Sensors', 'Optical DO probe at 3 m, 1,400 AED'],
+      ['Camera', 'Drop camera on a hand reel'],
+      ['Cost', '6 AED a night, 300 a season'],
+      ['Price', '4,800 AED, build 3,970'],
+      ['No pumps', 'It watches. It does not mix.'],
+    ],
+    assumed: [
+      'Scout size and layout are a design assumption. ShaBot.md gives no drawing.',
+      'The probe works at 3 m. It is drawn shorter here so the float stays readable.',
+    ],
+    jets: [],
+  };
+}
+
+function buildPlant() {
+  const g = new THREE.Group();
+  const walkY = 0.9;
+  g.add(box(6, 0.12, 1.2, MAT.paint, 0, walkY, 0));
+  const posts = [-2.7, -0.9, 0.9, 2.7];
+  for (let i = 0; i < posts.length; i += 1) {
+    g.add(cyl(0.06, 0.06, walkY, MAT.steelDull, posts[i], walkY / 2, 0.45, 10));
+    g.add(cyl(0.06, 0.06, walkY, MAT.steelDull, posts[i], walkY / 2, -0.45, 10));
+  }
+  g.add(box(0.06, 0.7, 1.2, MAT.steelDull, -3, walkY + 0.35, 0));
+  g.add(box(0.06, 0.7, 1.2, MAT.steelDull, 3, walkY + 0.35, 0));
+  g.add(box(1.6, 1.4, 0.9, MAT.paint, 0, walkY + 0.06 + 0.7, 0));
+  g.add(box(1.62, 0.06, 0.92, MAT.paintDark, 0, walkY + 0.09, 0));
+  g.add(box(0.5, 0.3, 0.02, MAT.yellow, 0, walkY + 1.11, 0.46));
+  g.add(cyl(0.16, 0.16, 0.55, MAT.steelDull, -0.62, walkY + 1.73, 0, 16));
+  g.add(cyl(0.12, 0.12, 0.4, MAT.steel, 0.62, walkY + 1.66, 0, 16));
+  g.add(pipe([[0.62, walkY + 1.96, 0], [1.5, walkY + 0.1, 0.3], [2.2, 0.6, 0.45], [2.2, -1.2, 0.45]], 0.03, MAT.yellow));
+  return {
+    object: g,
+    label: 'PSA oxygen plant, on the walkway',
+    scale: '1.6 x 0.9 m skid',
+    facts: [
+      ['Output', '1 Nm3/h, about 90% oxygen'],
+      ['Made in 6 h', '7.7 kg'],
+      ['Into the water', '4.6 to 6.2 kg'],
+      ['Power', '1.5 kW, 9.0 kWh a night'],
+      ['Where', 'On the walkway, never on the raft'],
+      ['Cost', '26,000 AED, 1,600 a season'],
+      ['Shared', '6,500 AED a cage over four cages'],
+      ['Buy it if', 'Dawn losses, over 15 kg/m3, cage over 200,000 AED'],
+    ],
+    assumed: [],
+    jets: [],
+  };
+}
+
+const BUILDERS = {
+  scout: buildScout,
+  farm: buildFarm,
+  industrial: buildIndustrial,
+  reserve: buildReserve,
+  plant: buildPlant,
+};
+
+export const UNIT_ORDER = ['scout', 'farm', 'industrial', 'reserve', 'plant'];
+
+export const UNIT_NAMES = {
+  scout: 'Scout',
+  farm: 'Farm, towed',
+  industrial: 'Industrial, pumps only',
+  reserve: 'Reserve',
+  plant: 'PSA plant, walkway',
+};
+
+export function buildUnit(kind) {
+  const make = BUILDERS[kind];
+  if (!make) throw new Error('No unit called ' + kind);
+  return make();
+}
