@@ -101,7 +101,9 @@ Reserve, the PSA plant on its walkway, and Max, the cost-optimised oxygen
 package with a 6 Nm3/h plant and a 13 kWp array. Press **Run the night** to drop that
 unit into a 20 x 20 x 5 m cage and run one night from 22:00 to 06:00. A panel at
 the bottom left shows the clock, the mixed share of the cage, the jet particles
-and the numbers for that unit. Every number comes from `ShaBot.md`; they are a
+and the numbers for that unit. The Max plant mixes nothing, so its run opens on
+the whole cage and the green oxygen layer fills it from the floor up while the
+kilogram count rises. Every number comes from `ShaBot.md`; they are a
 design model, not measurements.
 
 ## Checks

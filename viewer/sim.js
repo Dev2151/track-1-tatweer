@@ -202,7 +202,23 @@ export function show(kind, jets) {
   state.t = 0;
   state.root.visible = true;
   state.panel.hidden = false;
+  const gas = isGas(n);
+  state.gas = gas;
+  if (gas) {
+    state.mixed.material.color.set(0x8fd05e);
+    state.mixed.children[0].material.color.set(0x3f7a26);
+    if (!state.jets.length) {
+      // Two diffusers on the oxygen line, on the cage floor.
+      state.jets = [
+        { pos: [-5, -4.7, -3], dir: [0.06, 1, 0.02], speed: 0.5, bore: 0.06 },
+        { pos: [4, -4.7, 2], dir: [0, 1, 0], speed: 0.55, bore: 0.06 },
+      ];
+    }
+  }
   state.panel.querySelector('.sim-title').textContent = n.name;
+  state.panel.querySelector('.sim-share').textContent = gas
+    ? '0 of ' + n.oxygen.made + ' kg made'
+    : '0% mixed';
   state.panel.querySelector('.sim-note').textContent = n.note + (n.assumed ? ' ' + n.assumed : '');
   const foot = state.panel.querySelector('.sim-foot');
   foot.hidden = !n.foot;
@@ -238,17 +254,26 @@ function seedParticles() {
   }
 }
 
+function isGas(n) {
+  return !n.mixed[1] && !!n.oxygen;
+}
+
 function paintFacts(n) {
+  const gas = isGas(n);
   const rows = [
-    ['Pumps', n.pumps],
-    ['Flow', n.flowM3h ? n.flowM3h + ' m3/h, ' + n.m3Night + ' m3 a night' : 'none'],
-    ['Mixed', n.mixed[1] ? n.mixed[0] + ' to ' + n.mixed[1] + '% of the cage' : 'nothing is mixed'],
+    gas ? ['Plant', '6 m3/h at 90%, eight hours'] : ['Pumps', n.pumps],
+    gas
+      ? ['Cages', 'four, 41 to 55 kg into the water']
+      : ['Flow', n.flowM3h ? n.flowM3h + ' m3/h, ' + n.m3Night + ' m3 a night' : 'none'],
+    gas
+      ? ['Mixed', 'not mixed, oxygen added']
+      : ['Mixed', n.mixed[1] ? n.mixed[0] + ' to ' + n.mixed[1] + '% of the cage' : 'nothing is mixed'],
     ['Energy', n.nightKWh + ' kWh a night'],
     ['Battery', n.packKWh ? n.packKWh + ' kWh pack, ' + n.dawnPct + '% at dawn' : 'no pack, cable fed'],
     ['Solar', n.wp ? n.wp + ' Wp, ' + n.yieldKWh + ' kWh clean' : 'none'],
     ['Cost', n.costNight + ' AED a night'],
   ];
-  if (n.oxygen) rows.push(['Oxygen', n.oxygen.made + ' kg made, ' + n.oxygen.water[0] + ' to ' + n.oxygen.water[1] + ' kg in the water']);
+  if (n.oxygen && !gas) rows.push(['Oxygen', n.oxygen.made + ' kg made, ' + n.oxygen.water[0] + ' to ' + n.oxygen.water[1] + ' kg in the water']);
   const dl = state.panel.querySelector('.sim-facts');
   dl.innerHTML = '';
   rows.forEach(function (r) {
@@ -270,15 +295,25 @@ export function tick(dt) {
   state.panel.querySelector('.sim-time').textContent = hh + ':' + mm;
   state.panel.querySelector('.sim-bar-fill').style.width = (frac * 100).toFixed(1) + '%';
 
-  // the mixed volume grows with the water pumped, and stops at the design share
-  const share = n.mixed[1] ? (n.mixed[0] + (n.mixed[1] - n.mixed[0]) * frac) / 100 : 0;
+  // the mixed volume grows with the water pumped, and stops at the design share.
+  // An oxygen plant mixes nothing: its gas fills the cage from the floor up.
+  const gas = !!state.gas;
+  const share = gas ? frac : n.mixed[1] ? (n.mixed[0] + (n.mixed[1] - n.mixed[0]) * frac) / 100 : 0;
   const mg = state.mixed.material;
   mg.opacity = share ? Math.min(0.55, 0.16 + share * 1.1) : 0;
   state.mixed.visible = share > 0;
-  state.mixed.scale.set(0.35 + share * 0.65, 0.4 + share * 0.6, 0.35 + share * 0.65);
-  state.panel.querySelector('.sim-share').textContent = share
-    ? Math.round(share * 100) + '% mixed'
-    : 'nothing mixed';
+  if (gas) {
+    const sy = 0.12 + share * 0.88;
+    state.mixed.scale.set(0.94, sy, 0.94);
+    state.mixed.position.y = -CAGE.h + (CAGE.h * 0.9 * sy) / 2;
+  } else {
+    state.mixed.scale.set(0.35 + share * 0.65, 0.4 + share * 0.6, 0.35 + share * 0.65);
+  }
+  state.panel.querySelector('.sim-share').textContent = gas
+    ? Math.round(n.oxygen.made * frac) + ' of ' + n.oxygen.made + ' kg made'
+    : share
+      ? Math.round(share * 100) + '% mixed'
+      : 'nothing mixed';
 
   // particles travel the jet
   const p = state.pos;

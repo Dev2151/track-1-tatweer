@@ -1100,7 +1100,9 @@ function runNight() {
     state.model.position.set(0, 0, 0);
     state.model.updateMatrixWorld(true);
   }
-  nightWide = false;
+  // The Max plant mixes nothing: its oxygen fills the cage from the floor up,
+  // so open the run on the whole cage and not on the plant alone.
+  nightWide = unitState.kind === 'max';
   ShaSim.show(unitState.kind, unitState.jets);
   setNightButton(true);
   applyNightView();
