@@ -357,7 +357,7 @@ let clayMaterial = null;
 
 /* night run: one cage, one unit, one night */
 ShaSim.init({ scene, invalidate });
-const unitState = { kind: 'plant', jets: [], fitScale: 0, fitPos: null, floats: false, draft: 0 };
+const unitState = { kind: 'plant', jets: [], intakes: [], fitScale: 0, fitPos: null, floats: false, draft: 0 };
 const CAGE_BOX = new THREE.Box3(new THREE.Vector3(-11, -5.6, -11), new THREE.Vector3(11, 2.2, 11));
 
 /* ------------------------------------------------------------------ */
@@ -859,6 +859,7 @@ function loadUnit(kind) {
   const real = new THREE.Box3().setFromObject(built.object).getSize(new THREE.Vector3());
   unitState.kind = kind;
   unitState.jets = built.jets || [];
+  unitState.intakes = built.intakes || [];
   adopt(built.object, [], built.label);
   unitState.floats = !!built.floats;
   unitState.draft = built.draft || 0;
@@ -934,7 +935,7 @@ function runNight() {
   }
   // Open on the whole cage, so the jets, the depth and the reach all show.
   nightWide = true;
-  ShaSim.show(unitState.kind, unitState.jets);
+  ShaSim.show(unitState.kind, unitState.jets, unitState.intakes);
   setNightButton(true);
   scaleRoot.visible = false;
   // The chart and the run panel share the left side; the run wins.

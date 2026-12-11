@@ -147,6 +147,31 @@ function nozzle(from, to, bore, mat) {
   return g;
 }
 
+/** A suction strainer: a short barrel with three guard rings, so it reads as an intake. */
+function intakeHead(x, y, z, r) {
+  const R = r || 0.16;
+  const g = new THREE.Group();
+  g.add(cyl(R, R, 0.36, MAT.steelDull, 0, 0, 0, 16));
+  for (let i = 0; i < 3; i += 1) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(R + 0.012, 0.012, 6, 18), MAT.yellow);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = -0.1 + i * 0.1;
+    g.add(ring);
+  }
+  g.add(cyl(R * 0.5, R * 0.5, 0.08, MAT.steel, 0, 0.17, 0, 12));
+  g.position.set(x, y, z);
+  return g;
+}
+
+/** The suction line from a pump down to its strainer. Bubbles go in here. */
+function intakeLine(from, to, bore) {
+  const g = new THREE.Group();
+  const r = Math.max(0.05, bore / 2 + 0.012);
+  g.add(pipe([from, [from[0], from[1] - 0.2, from[2]], [to[0], to[1] + 0.4, to[2]], to], r, MAT.rubber));
+  g.add(intakeHead(to[0], to[1], to[2], r * 2.3));
+  return g;
+}
+
 function groundScrew(x, z, topY) {
   const g = new THREE.Group();
   g.add(cyl(0.03, 0.03, 0.9, MAT.steelDull, 0, -0.45, 0, 10));
@@ -196,6 +221,7 @@ function buildFarm() {
   g.add(controls(-2.2, 0.9, deckY));
   g.add(batteryBox(2.0, 0.85, deckY, 0.6, 0.35, 0.45));
   const jets = [];
+  const intakes = [];
   const spec = [[-2.3, 1], [2.3, -1]];
   for (let i = 0; i < spec.length; i += 1) {
     const sx = spec[i][0];
@@ -204,8 +230,12 @@ function buildFarm() {
     const start = [sx, deckY - 0.5, 0];
     // The jet exits 2.2 m under the waterline, in the cage, past the hull.
     const end = [sx + sign * 1.9, -2.2, 0];
-    g.add(nozzle(start, end, 0.08));
+    g.add(nozzle(start, end, 0.08, MAT.yellow));
     jets.push({ pos: end, dir: [sign * 0.75, 0.2, 0], speed: 0.72, bore: 0.08 });
+    // The intake pulls water back: a strainer under the hull, at 1.2 m.
+    const suck = [sx, -1.2, 1.0];
+    g.add(intakeLine(start, suck, 0.09));
+    intakes.push({ pos: suck, dir: [0, -0.4, 1] });
   }
   g.add(mooring(L / 2, -0.7, 2.0));
   return {
@@ -224,7 +254,8 @@ function buildFarm() {
       ['Cost', '37 AED a night, 820 a season'],
       ['Price', '32,000 AED, build 26,300'],
     ],
-    assumed: ['The 2.2 m nozzle depth is a design layout. ShaBot.md gives no depth for the farm jets.'],
+    assumed: ['The 2.2 m nozzle depth and the 1.2 m intake depth are a design layout. ShaBot.md gives no depth for the farm jets.'],
+    intakes: intakes,
     jets: jets,
   };
 }
@@ -243,6 +274,7 @@ function buildIndustrial() {
   g.add(batteryBox(2.3, 1.4, deckY, 0.7, 0.45, 0.55));
   g.add(pipe([[-2.8, deckY + 0.1, 1.6], [-3.6, 0.55, 1.85]], 0.035, MAT.rubber));
   const jets = [];
+  const intakes = [];
   const spec = [
     { x: -2.5, z: -1.1, w: 800, sign: 1, bore: 0.11, speed: 1.0, cross: false, depth: -2.8 },
     { x: 2.5, z: -1.1, w: 800, sign: -1, bore: 0.11, speed: 1.0, cross: false, depth: -2.8 },
@@ -256,8 +288,12 @@ function buildIndustrial() {
     const end = p.cross
       ? [p.x + p.sign * 1.6, p.depth, p.z - p.sign * 1.0]
       : [p.x + p.sign * 2.2, p.depth, p.z];
-    g.add(nozzle(start, end, p.bore));
+    g.add(nozzle(start, end, p.bore, MAT.yellow));
     jets.push({ pos: end, dir: [p.sign * 0.8, 0.2, p.cross ? -p.sign * 0.4 : 0], speed: p.speed, bore: p.bore });
+    // One intake per pump, under the deck.
+    const suck = [p.x, -1.5, p.z];
+    g.add(intakeLine(start, suck, 0.09));
+    intakes.push({ pos: suck, dir: [0, -0.5, 0] });
   }
   const screws = [-(L / 2) - 0.3, L / 2 + 0.3];
   const screwZ = [-(W / 2) + 0.2, W / 2 - 0.2];
@@ -281,7 +317,8 @@ function buildIndustrial() {
       ['Mixed', '25 to 40% of a cage'],
       ['Cost', '71 AED a night, 64,000 to buy'],
     ],
-    assumed: ['Jet depths of 2.8 m and 1.7 m are a design layout, not a quoted figure.'],
+    assumed: ['Jet depths of 2.8 m and 1.7 m, and the 1.5 m intakes, are a design layout, not a quoted figure.'],
+    intakes: intakes,
     jets: jets,
   };
 }
@@ -299,12 +336,17 @@ function buildReserve() {
   g.add(controls(-1.9, 1.15, deckY, 1.2));
   g.add(batteryBox(1.9, 1.15, deckY, 0.65, 0.4, 0.5));
   g.add(pumpShroud(0, 0, deckY, 800));
+  const intakes = [];
+  // One intake, under the hull: four nozzles push, one strainer pulls.
+  const suck = [0, -1.4, 0.4];
+  g.add(intakeLine([0, deckY - 0.5, 0], suck, 0.1));
+  intakes.push({ pos: suck, dir: [0, -0.5, 0.5] });
   const jets = [];
   const spots = [[-0.85, -1.35], [0.85, -1.35], [-0.85, 1.35], [0.85, 1.35]];
   for (let i = 0; i < spots.length; i += 1) {
     const start = [0, deckY - 0.5, 0];
     const end = [spots[i][0] * 2.2, -2.4, spots[i][1] * 1.25];
-    g.add(nozzle(start, end, 0.075));
+    g.add(nozzle(start, end, 0.075, MAT.yellow));
     jets.push({ pos: end, dir: [Math.sign(spots[i][0]) * 0.8, 0.2, Math.sign(spots[i][1]) * 0.35], speed: 0.52, bore: 0.075 });
   }
   const screws = [-(L / 2) - 0.25, L / 2 + 0.25];
@@ -331,9 +373,10 @@ function buildReserve() {
     ],
     assumed: [
       'Hull and panel positions are a design layout, not a drawing.',
-      'The 2.4 m jet depth is a design layout.',
+      'The 2.4 m jet depth and the 1.4 m intake are a design layout.',
       'ShaBot.md asks for five 660 W panels on this hull. Only four fit. Either the hull grows about 0.9 m in width, or the panels get smaller.',
     ],
+    intakes: intakes,
     jets: jets,
   };
 }
@@ -377,6 +420,7 @@ function buildScout() {
     assumed: [
       'Scout size and layout are a design assumption. ShaBot.md gives no drawing.',
     ],
+    intakes: [],
     jets: [],
   };
 }
@@ -407,6 +451,16 @@ function buildPlant() {
   g.add(box(5.2, 0.05, 0.05, MAT.steelDull, -0.2, deckY + 0.9, 1.05));
   g.add(controls(1.6, 0.35, deckY));
 
+  // Air intake: a filter with a grille, on the deck beside the skid.
+  g.add(cyl(0.17, 0.17, 0.55, MAT.steelDull, 1.3, deckY + 0.6, -0.55, 14));
+  for (let i = 0; i < 3; i += 1) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.015, 6, 18), MAT.yellow);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.set(1.3, deckY + 0.45 + i * 0.14, -0.55);
+    g.add(ring);
+  }
+  g.add(pipe([[1.3, deckY + 0.9, -0.55], [0.7, deckY + 1.5, -0.2]], 0.04, MAT.paintDark));
+
   // Oxygen line: down the post, over the side, to the diffuser at 1.8 m.
   const head = [2.1, -1.8, 0.8];
   g.add(pipe([[0.12, deckY + 1.92, 0], [1.2, deckY + 0.3, 0.4], [2.1, 0.3, 0.8]], 0.03, MAT.yellow));
@@ -429,7 +483,8 @@ function buildPlant() {
       ['Shared', '6,500 AED a cage over four cages'],
       ['Buy it if', 'Dawn losses, over 15 kg/m3, cage over 200,000 AED'],
     ],
-    assumed: ['The 1.8 m diffuser depth is a design layout.'],
+    assumed: ['The 1.8 m diffuser depth is a design layout. Air comes in above the deck, so there is no water intake.'],
+    intakes: [],
     jets: [{ pos: head, dir: [0.15, 0.4, 0.1], speed: 0.45, bore: 0.1 }],
   };
 }
@@ -495,6 +550,15 @@ function buildMax() {
     g.add(nozzle([hx, deckY - 0.1, hz * 0.45], end, 0.12, MAT.yellow));
     jets.push({ pos: end, dir: [Math.sign(hx) * 0.35, 0.35, Math.sign(hz) * 0.3], speed: 0.5, bore: 0.12 });
   }
+  // Air intake: a filter with a grille, beside the compressor.
+  g.add(cyl(0.2, 0.2, 0.6, MAT.steelDull, 2.5, deckY + 0.9, -0.3, 16));
+  for (let i = 0; i < 3; i += 1) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.016, 6, 18), MAT.yellow);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.set(2.5, deckY + 0.75 + i * 0.15, -0.3);
+    g.add(ring);
+  }
+  g.add(pipe([[2.5, deckY + 1.22, -0.3], [1.9, deckY + 0.9, 0.1]], 0.05, MAT.paintDark));
   g.add(mooring(L / 2, -1.0, 2.4));
 
   return {
@@ -513,7 +577,8 @@ function buildMax() {
       ['Cable', '3 kWh top-up only'],
       ['Cost', '141,300 AED, 2.6 AED a kg'],
     ],
-    assumed: ['The 2.6 m diffuser depth is a design layout.'],
+    assumed: ['The 2.6 m diffuser depth is a design layout. Air comes in above the deck, so there is no water intake.'],
+    intakes: [],
     jets: jets,
   };
 }

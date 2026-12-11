@@ -34,6 +34,7 @@ export const NUMBERS = {
     wp: 60,
     spread: 2,
     area: 13,
+    intake: 'no intake, one probe',
     note: 'Senses only. It has no jets, so the cage fills with one flat line and one probe trace.',
   },
   farm: {
@@ -51,6 +52,7 @@ export const NUMBERS = {
     wp: 2400,
     spread: 6,
     area: 120,
+    intake: '2 x 120 mm strainers, 1.2 m deep',
     note: 'Solar only. 4.95 kWh of a 6.14 kWh usable pack, so it reaches dawn at 15%.',
   },
   industrial: {
@@ -68,6 +70,7 @@ export const NUMBERS = {
     wp: 3600,
     spread: 7,
     area: 160,
+    intake: '4 x 130 mm strainers, 1.5 m deep',
     note: 'Panels plus a 5 kW cable. The cable carries the last hours, so the pack empties and the grid pays 1.5 to 5 AED.',
   },
   reserve: {
@@ -85,6 +88,7 @@ export const NUMBERS = {
     wp: 2640,
     spread: 6.5,
     area: 130,
+    intake: '1 x 140 mm strainer, 1.4 m deep',
     note: 'Fixed at a channel mouth. One pump, four nozzles, mid depth, never at the bed.',
     foot: 'four panels fit the 4.8 m hull; five do not',
   },
@@ -103,6 +107,7 @@ export const NUMBERS = {
     wp: 0,
     spread: 11,
     area: 380,
+    intake: 'air intake on the deck',
     oxygen: { made: 7.7, water: [4.6, 6.2], kw: 1.5, flow: '1 Nm3/h at 90%, six hours', covers: 'one cage, 4.6 to 6.2 kg' },
     note: 'On its own raft, moored beside the cages. 1 Nm3/h at about 90%, 7.7 kg in six hours.',
   },
@@ -121,6 +126,7 @@ export const NUMBERS = {
     wp: 13000,
     spread: 22,
     area: 1500,
+    intake: 'air intake on the deck',
     oxygen: { made: 69, water: [41, 55], kw: 6.6, flow: '6 Nm3/h at 90%, eight hours', covers: 'four cages, 41 to 55 kg' },
     note: 'One plant, four cages. 6 Nm3/h at 90% for eight hours, 41 to 55 kg into the water, 3 kWh from the cable and the rest from the array.',
   },
@@ -245,18 +251,19 @@ export function init(opts) {
   state = {
     root, cage, water, mixed, reach, pts, pos, MAX, panel,
     limit: MAX,
-    kind: 'farm', jets: [], parts: [], t: 0, speed: 1, scene, invalidate,
+    kind: 'farm', jets: [], intakes: [], parts: [], t: 0, speed: 1, scene, invalidate,
     spread: 6, area: 120, gas: false,
   };
   return state;
 }
 
-export function show(kind, jets) {
+export function show(kind, jets, intakes) {
   if (!state) return;
   const n = NUMBERS[kind];
   if (!n) return;
   state.kind = kind;
   state.jets = jets || [];
+  state.intakes = intakes || [];
   state.t = 0;
   state.root.visible = true;
   state.panel.hidden = false;
@@ -310,12 +317,29 @@ export function isShown() {
 
 function seedParticles() {
   state.parts = [];
-  const per = state.jets.length ? Math.floor((state.limit || state.MAX) / state.jets.length) : 0;
+  const total = state.limit || state.MAX;
+  const ins = state.intakes || [];
+  // A third of the particles feed the intakes, so the flow in is visible too.
+  const inShare = ins.length ? 0.34 : 0;
+  const perOut = state.jets.length ? Math.floor((total * (1 - inShare)) / state.jets.length) : 0;
   for (let j = 0; j < state.jets.length; j += 1) {
     const jet = state.jets[j];
-    for (let i = 0; i < per; i += 1) {
+    for (let i = 0; i < perOut; i += 1) {
       state.parts.push({
         jet,
+        mode: 'out',
+        life: Math.random(),
+        spread: [Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5],
+      });
+    }
+  }
+  const perIn = ins.length ? Math.floor((total * inShare) / ins.length) : 0;
+  for (let j = 0; j < ins.length; j += 1) {
+    const jet = ins[j];
+    for (let i = 0; i < perIn; i += 1) {
+      state.parts.push({
+        jet,
+        mode: 'in',
         life: Math.random(),
         spread: [Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5],
       });
@@ -336,6 +360,7 @@ function paintFacts(n) {
     gas
       ? ['Mixed', 'not mixed, oxygen added']
       : ['Mixed', n.mixed[1] ? n.mixed[0] + ' to ' + n.mixed[1] + '% of the cage' : 'nothing is mixed'],
+    ['Intake', n.intake || 'none'],
     ['Spread', n.spread + ' m reach, ' + n.area + ' m2'],
     ['Energy', n.nightKWh + ' kWh a night'],
     ['Battery', n.packKWh ? n.packKWh + ' kWh pack, ' + n.dawnPct + '% at dawn' : 'no pack, cable fed'],
@@ -395,10 +420,18 @@ export function tick(dt) {
   const spread = state.spread || 2;
   for (let i = 0; i < state.parts.length; i += 1) {
     const part = state.parts[i];
-    part.life += dt * (0.7 + part.jet.speed * 0.5);
+    part.life += dt * (0.7 + (part.jet.speed || 0.5) * 0.5);
     if (part.life > 1) part.life -= 1;
     const d = part.jet.dir;
     const len = Math.hypot(d[0], d[1], d[2]) || 1;
+    if (part.mode === 'in') {
+      // Bubbles drift in from the outside and end at the strainer mouth.
+      const away = (1 - part.life) * 2.2;
+      p[i * 3] = part.jet.pos[0] + (d[0] / len) * away + part.spread[0] * away * 1.3;
+      p[i * 3 + 1] = part.jet.pos[1] + (d[1] / len) * away + part.spread[1] * away * 0.9;
+      p[i * 3 + 2] = part.jet.pos[2] + (d[2] / len) * away + part.spread[2] * away * 1.3;
+      continue;
+    }
     const travel = part.life * 3.4;
     // The plume widens with height, and stops at the unit's spread radius.
     const radius = spread * 0.45 * part.life;
