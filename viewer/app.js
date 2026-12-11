@@ -1364,8 +1364,13 @@ applyEnvIntensity(1);
 applyShadows();
 requestAnimationFrame(tick);
 
-// The page always opens on the PSA plant. Drop a file, pick another unit or press Open for another model.
-loadUnit('plant');
+// The page opens on the PSA plant. Drop a file, pick another unit or press Open
+// for another model. A link can ask for a unit: viewer/?unit=max.
+const viewerParams = new URLSearchParams(location.search);
+const wantedUnit = viewerParams.get('unit');
+// viewer/?unit=max&embed=1 hides the side panels, for a page that frames it.
+if (viewerParams.get('embed') === '1') document.body.classList.add('embed');
+loadUnit(UNIT_ORDER.includes(wantedUnit) ? wantedUnit : 'plant');
 
 window.addEventListener('error', (e) => {
   if (e && e.message) toast('error', 'Viewer error', e.message, 9000);

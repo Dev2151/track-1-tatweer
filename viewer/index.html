@@ -721,6 +721,9 @@
       }
       .sim-foot[hidden] { display: none; }
 
+      /* Embedded in another page: the model and the run button, nothing else. */
+      body.embed .stats, body.embed .panel, body.embed .unit-pick, body.embed #openBtn { display: none !important; }
+
       @media (max-width: 900px) {
         .sim-panel { width: 268px; }
       }

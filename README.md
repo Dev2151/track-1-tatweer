@@ -18,6 +18,7 @@ A sea cage stops mixing at night. The water at 3 m goes still, and the fish use 
 | **Farm** | Mixes four cages in rotation | 32,000 AED |
 | **Industrial** | Mixes hard, adds oxygen, runs on solar and a cable | 64,000 AED |
 | **Reserve** | Holds one mangrove channel mouth | Partnership |
+| **Max** | Oxygen plant for four cages: 6 Nm3/h, 13 kWp, 72 kWh | 165,000 AED |
 
 ## The numbers that matter
 
@@ -32,6 +33,13 @@ A sea cage stops mixing at night. The water at 3 m goes still, and the fish use 
 | Upkeep a season | 820 AED | 1,300 AED |
 
 No subscription. No licence fee.
+
+## The Max oxygen package
+
+One plant, four cages, the whole night. 41 to 55 kg of oxygen into the water for 2.6 AED a kilogram, against 8 to 12 for the standard plant. A 6 Nm3/h custom skid, a 13 kWp array and a 72 kWh pack. The shore cable adds 3 kWh and no more.
+
+Live model: https://dev2151.github.io/track-1-tatweer/viewer/?unit=max
+Section 25 of the site has the parts list and the same model embedded.
 
 ## What it is not
 
@@ -60,7 +68,7 @@ Sections you will want first:
 
 The proposal page is served from this repository by GitHub Actions, which joins `parts/*.html` into one page and adds `assets/`. To change the page, edit the part that holds the section, not a built file.
 
-The repository also holds a browser 3D model viewer at `viewer/`. It opens on a PSA oxygen plant built in code, and it can load a `.glb`, `.obj`, `.fbx` or `.stl` model by drag and drop. It needs WebGL 2.
+The repository also holds a browser 3D model viewer at `viewer/`. It opens on a PSA oxygen plant built in code, and it can load a `.glb`, `.obj`, `.fbx` or `.stl` model by drag and drop. It needs WebGL 2. Add `?unit=max` to the link to open it on the Max plant; the unit dropdown has all six.
 
 The long version of everything is `ShaBot.md`.
 

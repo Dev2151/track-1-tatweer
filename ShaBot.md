@@ -37,6 +37,7 @@ Licence: Apache 2.0. Copyright 2026 Dev2151, contributors Dev2151 and ehenyi-cpu
 25. Scope: what is built, and what is refused
 26. Schematic, industrial unit
 27. Why this works
+28. The Max oxygen package
 
 Appendix A. The reserve unit, in full
 Appendix B. The PSA oxygen plant, in detail
@@ -105,6 +106,7 @@ All prices in AED, VAT excluded. Build includes parts, assembly, transport to si
 | Industrial and blower into the jets | 1,100 W, no porous part | 3 to 4 kg | 56,300 | 69,000 |
 | Industrial and deep blower | 1,500 W, 5 m hose | 4 to 6 kg | 56,800 | 69,500 |
 | Industrial and PSA, shared | 90% oxygen plant on the walkway | 4.6 to 6.2 kg per cage | 78,200 | 96,000 |
+| Industrial and Max, shared | 6 Nm3/h plant, 13 kWp array, four cages | 41 to 55 kg | 193,500 | 229,000 |
 
 ### 3.3 What a site actually buys
 
@@ -114,6 +116,7 @@ All prices in AED, VAT excluded. Build includes parts, assembly, transport to si
 | Mix on four cages | 1 raft towed, 2 scouts | 34,240 | 41,500 |
 | Full site | 1 raft towed, 2 scouts, 1 industrial with standard blower | 89,490 | 108,000 |
 | Full site with oxygen plant | the above, plus one PSA shared over the farm | 115,490 | 139,000 |
+| Oxygen site, Max | 1 raft towed, 2 scouts, 1 industrial without its own power, 1 Max plant | 198,440 | 234,600 |
 
 ### 3.4 Running cost
 
@@ -125,6 +128,7 @@ All prices in AED, VAT excluded. Build includes parts, assembly, transport to si
 | Industrial, pumps only | 1,100 | 71 AED |
 | Industrial, with standard blower | 1,300 | 75 AED |
 | Industrial, with PSA | 1,600 | 103 AED |
+| Industrial, with Max plant | 2,400 | 124 AED |
 
 No software fee, no licence, no subscription, on any unit.
 
@@ -370,6 +374,8 @@ A pressure swing adsorption unit splits oxygen from compressed air. 1 Nm3/h at 9
 
 Buy it only if the site has lost fish at dawn, stocking is above 15 kg per cubic metre, and a cage is worth more than 200,000 AED. Full detail in Appendix B.
 
+The same plant built at 6 Nm3/h makes 41 to 55 kg a night for 2.6 AED a kilogram. That is the Max package, and section 28 has its parts list.
+
 ---
 
 ## 10. The mixing numbers
@@ -569,6 +575,26 @@ Budget build: 16,500, with cheap pumps, two panels, an 80 Ah battery and the sam
 
 Industrial with plant, all in: **78,200 build, 96,000 to a farm.** Shared over four cages: 6,500 a cage.
 
+### 18.4 The Max oxygen package
+
+Bulk and custom prices, not retail. Build includes assembly, transport to site and installation.
+
+| Part | Specification | AED |
+| --- | --- | --- |
+| PSA generator | 6 Nm3/h, 90%, four beds, custom skid | 55,000 |
+| Oil-free compressor | 4 kW, 10 bar, dry air | 12,000 |
+| Panels | 22 x 600 W bifacial, 13.2 kWp, bulk at 1.1 AED/W | 14,500 |
+| MPPT controllers | 22 x 30 A, bulk | 5,500 |
+| Hybrid inverter | 6 kW, charger included | 4,500 |
+| Battery | LiFePO4 48 V 1,500 Ah, 72 kWh, cells at 480 AED/kWh | 34,600 |
+| Walkway and frame | 8 x 1.8 m, four ground screws, floats | 6,200 |
+| Oxygen line | Venturi injectors, oxygen-rated hose, fittings | 3,000 |
+| Cable top-up | 3 kWh, RCD, isolator, IP68 | 1,500 |
+| Installation | Assembly, commissioning, oxygen safety kit | 4,500 |
+| **Total** | | **141,300** |
+
+Price to a farm: **165,000 AED.** A site that buys Max does not need the power kit in the industrial unit: buy that unit without its panels, controllers, inverter and battery, 29,300 less.
+
 ---
 
 ## 19. Permits, safety and certification
@@ -752,6 +778,53 @@ No unit claims to make oxygen it cannot. Every claim here is small enough to pro
 
 ---
 
+## 28. The Max oxygen package
+
+**The most oxygen for the least money per kilogram.** Not the smallest box and not the lightest unit. One plant, four cages, and the whole night covered.
+
+The standard plant makes 7.7 kg a night for 26,000 AED, at 8 to 12 AED a kilogram. This one makes 41 to 55 kg into the water for 141,300 AED, at 2.6 AED a kilogram. The parts are a custom skid and bulk cells, not catalogue units.
+
+| Item | Value |
+| --- | --- |
+| Output | 6 Nm3/h at 90%, four beds |
+| Hours | 8, 22:00 to 06:00 |
+| Oxygen made | 69 kg |
+| Into the water | 41 to 55 kg, at 60 to 80% absorption |
+| Per cage, four cages | 10 to 14 kg |
+| Energy, plant | 53 kWh |
+| Energy, site pumps | 18 kWh |
+| Array and pack | 13 kWp, 72 kWh, 15% at dawn |
+| From the cable | 3 kWh, a top-up |
+| Build | 141,300 AED |
+| Price to a farm | 165,000 AED |
+| Cost per night | 124 AED |
+| Cost per kilogram | 2.6 AED |
+
+### 28.1 Against the standard plant
+
+| | PSA now | Max |
+| --- | --- | --- |
+| Output | 1 Nm3/h | 6 Nm3/h |
+| Made a night | 7.7 kg | 69 kg |
+| Into the water | 4.6 to 6.2 kg | 41 to 55 kg |
+| Cages | one at a time | four at once |
+| Night energy | 9 kWh | 71 kWh |
+| Cable | 1.5 to 5 kW | 3 kWh, top-up only |
+| Build | 26,000 | 141,300 |
+| Cost a kilogram, shared | 8 to 12 AED | 2.6 AED |
+
+### 28.2 Buy it if
+
+The farm has four cages, a walkway that reaches them, and has lost fish at dawn. At 2.6 AED a kilogram it pays for itself in one bad night. A farm with one cage and no history still buys the blower at 3,050 AED.
+
+### 28.3 The caveat, in the open
+
+The 141,300 AED and the 1.1 kWh per Nm3 are design estimates, not supplier quotes. The absorption of 60 to 80% depends on injection at depth. If the plant uses 1.4 kWh per Nm3, the array grows by 4 kWp and the build by about 6,000 AED. The cost per kilogram stays under 3 AED.
+
+A live model of the package is in section 25 of the site, and in the viewer as **Max, oxygen plant**.
+
+---
+
 ## Appendix A. The reserve unit, in full
 
 Fixed at a channel mouth, because it cannot move to a problem. 800 W pump, 34 m3/h, 274 m3 a night, 6.52 kWh, 44 AED a night, 31,550 AED build.
@@ -805,3 +878,5 @@ Supply: 5 x 660 W bifacial = 3,300 Wp at 20 degrees, 13.4 kWh clean, 12.7 after 
 **Shared, it is cheap insurance.** One plant over four cages is 6,500 a cage, against a cage worth 125,000.
 
 **Rules that come with it:** oil-free compressor only, no grease on any fitting, a vented box with a sign, a smoking ban, and injection cut at 95% saturation so the fish do not get gas bubble disease.
+
+**The bigger plant.** The same design at 6 Nm3/h, on four beds, with a 13 kWp array and a 72 kWh pack, makes 41 to 55 kg a night for 2.6 AED a kilogram. That is the Max package in section 28. The 3 kWh from the cable is a top-up: the array carries the night.
