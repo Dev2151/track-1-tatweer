@@ -89,7 +89,7 @@ export const NUMBERS = {
     foot: 'four panels fit the 4.8 m hull; five do not',
   },
   plant: {
-    name: 'PSA plant, walkway',
+    name: 'PSA plant, raft',
     pumps: 'none',
     flowM3h: 0,
     m3Night: 0,
@@ -104,7 +104,7 @@ export const NUMBERS = {
     spread: 11,
     area: 380,
     oxygen: { made: 7.7, water: [4.6, 6.2], kw: 1.5, flow: '1 Nm3/h at 90%, six hours', covers: 'one cage, 4.6 to 6.2 kg' },
-    note: 'On the walkway, never on the raft. 1 Nm3/h at about 90%, 7.7 kg in six hours.',
+    note: 'On its own raft, moored beside the cages. 1 Nm3/h at about 90%, 7.7 kg in six hours.',
   },
   max: {
     name: 'Max, oxygen plant',

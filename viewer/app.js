@@ -12,6 +12,7 @@ import { OrbitControls } from './vendor/controls/OrbitControls.js';
 import { RoomEnvironment } from './vendor/environments/RoomEnvironment.js';
 import { createPSAPlant } from './models/psa.js';
 import { buildUnit, UNIT_ORDER, UNIT_NAMES } from './models/units.js';
+import { buildScaleRefs } from './models/scale.js';
 import * as ShaSim from './sim.js';
 
 const UNIT_SIZE = 2;
@@ -164,6 +165,11 @@ scene.add(waterPlane);
 /* model root */
 const modelRoot = new THREE.Group();
 scene.add(modelRoot);
+
+/* scale references: a 1.75 m person and a 0.2 m banana, on a small float */
+const scaleRoot = buildScaleRefs();
+scaleRoot.visible = false;
+scene.add(scaleRoot);
 
 /* ------------------------------------------------------------------ */
 /* environments                                                        */
@@ -327,6 +333,7 @@ const state = {
   showGrid: true,
   shadows: true,
   spin: false,
+  showScale: true,
   bgMode: 'env',
   bgColour: '#f1eee6',
   env: 'studio',
@@ -418,6 +425,7 @@ function loadBuiltin(kind) {
 
 function adopt(object, animations, name) {
   waterPlane.visible = false;
+  scaleRoot.visible = false;
   // A new model ends the night run: the cage belongs to the unit that was running.
   ShaSim.hide();
   setNightButton(false);
@@ -860,6 +868,9 @@ function loadUnit(kind) {
   built.object.updateMatrixWorld(true);
   frameCamera(CAMERA_DIRS.reset, 650);
   waterPlane.visible = true;
+  placeScaleRefs();
+  const view = new THREE.Box3().setFromObject(state.model).union(new THREE.Box3().setFromObject(scaleRoot));
+  frameCamera(CAMERA_DIRS.reset, 650, view);
   // Keep the framed transform, so the night run can put the unit back on its
   // real metre scale: the cage and the jets are in metres, not in viewer units.
   unitState.fitScale = built.object.scale.x;
@@ -869,6 +880,18 @@ function loadUnit(kind) {
   setName(`${built.label} · ${real.x.toFixed(1)} × ${real.y.toFixed(1)} × ${real.z.toFixed(1)} m`);
   updateStatsText();
   el('unitSelect').value = kind;
+}
+
+/** Put the person and the banana on a float at the left side of the model. */
+function placeScaleRefs() {
+  if (!state.model) return;
+  const box = new THREE.Box3().setFromObject(state.model);
+  const centre = box.getCenter(new THREE.Vector3());
+  const s = state.model.scale.x || 1;
+  scaleRoot.scale.setScalar(s);
+  scaleRoot.position.set(box.min.x - 0.95 * s, 0, centre.z);
+  scaleRoot.visible = state.showScale;
+  scaleRoot.updateMatrixWorld(true);
 }
 
 function setNightButton(on) {
@@ -913,6 +936,7 @@ function runNight() {
   nightWide = true;
   ShaSim.show(unitState.kind, unitState.jets);
   setNightButton(true);
+  scaleRoot.visible = false;
   // The chart and the run panel share the left side; the run wins.
   el('covPanel').hidden = true;
   el('covBtn').setAttribute('aria-pressed', 'false');
@@ -922,6 +946,7 @@ function runNight() {
 function stopNight() {
   ShaSim.hide();
   setNightButton(false);
+  scaleRoot.visible = state.showScale;
   controls.maxDistance = 60;
   if (state.model && unitState.fitScale) {
     state.model.scale.setScalar(unitState.fitScale);
@@ -1033,6 +1058,17 @@ el('tShadow').addEventListener('click', () => {
   state.shadows = !state.shadows;
   setToggle(el('tShadow'), state.shadows);
   applyShadows();
+});
+
+el('tScale').addEventListener('click', () => {
+  state.showScale = !state.showScale;
+  setToggle(el('tScale'), state.showScale);
+  placeScaleRefs();
+  if (state.showScale && state.model) {
+    const view = new THREE.Box3().setFromObject(state.model).union(new THREE.Box3().setFromObject(scaleRoot));
+    frameCamera(CAMERA_DIRS.reset, 600, view);
+  }
+  invalidate();
 });
 
 el('tSpin').addEventListener('click', () => {

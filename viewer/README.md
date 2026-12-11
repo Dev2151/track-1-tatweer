@@ -1,7 +1,7 @@
 # ShaBot 3D Viewer
 
 A browser 3D model viewer for the ShaBot family. It opens on a unit built in
-code at real size, floats it in the water or stands it on its walkway, and runs
+code at real size, floats it on the water, and runs
 one night of work in a 20 x 20 x 5 m cage. It uses three.js with WebGL2 and
 needs no build step and no network at runtime: three is copied into `vendor/`.
 
@@ -29,8 +29,8 @@ panels, for a page that frames the viewer in an iframe.
 ## What the viewer does
 
 - **Normalise and frame.** The model is scaled to 2 units on its longest side
-  and centred on the origin. y = 0 is the waterline, so a hull sits in the water
-  and a walkway stands over it. The camera eases to fit.
+  and centred on the origin. y = 0 is the waterline, so every hull sits in the
+  water. The camera eases to fit.
 - **Lighting.** ACES Filmic tone mapping, soft PCF shadows, a ground shadow, a
   contact shadow, a grid and a water surface.
 - **Environments.** Studio (RoomEnvironment), Outdoor (sky, sun, ground) and
@@ -88,14 +88,19 @@ The **PSA** button loads this plant. From the console:
 
 The **Unit** dropdown loads any of the six family units, built in code at real
 size in metres: Scout, Farm towed, Industrial pumps only, Reserve, the PSA plant
-on its walkway, and Max, the cost-optimised oxygen package with a 6 Nm3/h plant
-and a 13 kWp array. A floating unit sits in the water at 0.18 to 0.22 m of
-draft. The two walkway units stand over the water.
+on its own raft, and Max, the cost-optimised oxygen package with a 6 Nm3/h
+plant and a 13 kWp array. All six float: the four small rafts sit at 0.11 to
+0.22 m of draft, the PSA plant and Max on bigger rafts at 0.22 and 0.28 m. Each
+raft has a mooring line to a small buoy, with an anchor line below it.
 
 Every unit carries its underwater parts: a nozzle from each pump, a hose down
 to a diffuser head, the Scout probe at 3 m, and the oxygen line from each plant.
 The depth and the heads are drawn, so the reach is in view and not only in the
 numbers.
+
+The **Human + banana** toggle in the viewport panel puts a 1.75 m person and a
+0.2 m banana on a small float at the left side of the unit, so the eye can read
+the real size. It is on by default and it hides during the night run.
 
 Press **Run the night** to drop that unit into a 20 x 20 x 5 m cage and run one
 night from 22:00 to 06:00. A panel at the bottom left shows the clock, the mixed
@@ -137,5 +142,6 @@ Viewer.stopNight()               // stop it
 | `app.js` | Renderer, normalisation, animations, panel wiring. |
 | `sim.js` | The night run: cage, water, particles, reach ring, panel. |
 | `models/units.js` | The six family units, built as geometry in code. |
+| `models/scale.js` | The person and the banana, built as geometry in code. |
 | `models/psa.js` | The PSA oxygen plant, built as geometry in code. |
 | `vendor/` | three.js r169 and the loaders it needs, plus Draco. |

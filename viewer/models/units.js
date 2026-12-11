@@ -174,6 +174,16 @@ function batteryBox(x, z, deckY, w, h, d) {
   return g;
 }
 
+/** A mooring line from the hull to a small buoy, with an anchor line below. */
+function mooring(x, z, reach) {
+  const g = new THREE.Group();
+  const r = reach || 1.9;
+  g.add(pipe([[x, 0.5, z], [x + r * 0.55, 0.24, z + 0.3], [x + r, 0.09, z + 0.5]], 0.016, MAT.rubber));
+  g.add(cyl(0.15, 0.2, 0.22, MAT.yellow, x + r, 0.06, z + 0.5, 14));
+  g.add(cyl(0.012, 0.012, 1.1, MAT.rubber, x + r, -0.6, z + 0.5, 6));
+  return g;
+}
+
 function buildFarm() {
   const L = 5.2;
   const W = 2.6;
@@ -197,6 +207,7 @@ function buildFarm() {
     g.add(nozzle(start, end, 0.08));
     jets.push({ pos: end, dir: [sign * 0.75, 0.2, 0], speed: 0.72, bore: 0.08 });
   }
+  g.add(mooring(L / 2, -0.7, 2.0));
   return {
     object: g,
     label: 'ShaBot Farm, towed',
@@ -253,6 +264,7 @@ function buildIndustrial() {
   for (let i = 0; i < screws.length; i += 1) {
     for (let j = 0; j < screwZ.length; j += 1) g.add(groundScrew(screws[i], screwZ[j]));
   }
+  g.add(mooring(L / 2, -0.6, 2.2));
   return {
     object: g,
     label: 'ShaBot Industrial, pumps only',
@@ -300,6 +312,7 @@ function buildReserve() {
   for (let i = 0; i < screws.length; i += 1) {
     for (let j = 0; j < screwZ.length; j += 1) g.add(groundScrew(screws[i], screwZ[j]));
   }
+  g.add(mooring(L / 2, -0.5, 1.8));
   return {
     object: g,
     label: 'ShaBot Reserve, channel mouth',
@@ -345,6 +358,7 @@ function buildScout() {
   g.add(cyl(0.09, 0.09, 0.1, MAT.paintDark, -0.55, deckY + 0.05, -0.3, 14));
   g.add(pipe([[-0.55, deckY + 0.1, -0.3], [-0.62, 0.5, -0.4], [-0.62, -1.4, -0.4]], 0.008, MAT.rubber));
   g.add(box(0.07, 0.07, 0.11, MAT.paintDark, -0.62, -1.45, -0.4));
+  g.add(mooring(L / 2, 0.2, 1.6));
   return {
     object: g,
     label: 'ShaBot Scout, watch one cage',
@@ -368,37 +382,49 @@ function buildScout() {
 }
 
 function buildPlant() {
+  const L = 6;
+  const W = 2.4;
+  const deckY = 0.5;
   const g = new THREE.Group();
-  const walkY = 0.9;
-  g.add(box(6, 0.12, 1.2, MAT.paint, 0, walkY, 0));
-  const posts = [-2.7, -0.9, 0.9, 2.7];
-  for (let i = 0; i < posts.length; i += 1) {
-    g.add(cyl(0.06, 0.06, walkY, MAT.steelDull, posts[i], walkY / 2, 0.45, 10));
-    g.add(cyl(0.06, 0.06, walkY, MAT.steelDull, posts[i], walkY / 2, -0.45, 10));
+  // Its own raft: two pontoons and a deck, instead of a walkway.
+  g.add(pontoon(L, 0.55, 0.5, 0, -(W / 2 - 0.275)));
+  g.add(pontoon(L, 0.55, 0.5, 0, W / 2 - 0.275));
+  g.add(deckPlates(L, W, deckY));
+
+  // The skid sits on the deck.
+  g.add(box(1.7, 0.12, 0.95, MAT.steelDull, -0.5, deckY + 0.06, 0));
+  g.add(box(1.6, 1.4, 0.9, MAT.paint, -0.5, deckY + 0.82, 0));
+  g.add(box(1.62, 0.06, 0.92, MAT.paintDark, -0.5, deckY + 1.53, 0));
+  g.add(box(0.5, 0.3, 0.02, MAT.yellow, -0.5, deckY + 1.31, 0.46));
+  g.add(cyl(0.16, 0.16, 0.55, MAT.steelDull, -1.12, deckY + 1.75, 0, 16));
+  g.add(cyl(0.12, 0.12, 0.4, MAT.steel, 0.12, deckY + 1.68, 0, 16));
+
+  // A rail on the working side and a small console.
+  const rails = [-2.6, -0.2, 2.2];
+  for (let i = 0; i < rails.length; i += 1) {
+    g.add(cyl(0.03, 0.03, 0.9, MAT.steelDull, rails[i], deckY + 0.45, 1.05, 8));
   }
-  g.add(box(0.06, 0.7, 1.2, MAT.steelDull, -3, walkY + 0.35, 0));
-  g.add(box(0.06, 0.7, 1.2, MAT.steelDull, 3, walkY + 0.35, 0));
-  g.add(box(1.6, 1.4, 0.9, MAT.paint, 0, walkY + 0.06 + 0.7, 0));
-  g.add(box(1.62, 0.06, 0.92, MAT.paintDark, 0, walkY + 0.09, 0));
-  g.add(box(0.5, 0.3, 0.02, MAT.yellow, 0, walkY + 1.11, 0.46));
-  g.add(cyl(0.16, 0.16, 0.55, MAT.steelDull, -0.62, walkY + 1.73, 0, 16));
-  g.add(cyl(0.12, 0.12, 0.4, MAT.steel, 0.62, walkY + 1.66, 0, 16));
-  // Oxygen line: down the post, into the water, to the diffuser at 1.8 m.
-  const head = [2.4, -1.8, 0.5];
-  g.add(pipe([[0.62, walkY + 1.96, 0], [1.7, walkY + 0.2, 0.35], [2.4, 0.35, 0.5]], 0.03, MAT.yellow));
-  g.add(nozzle([2.4, 0.35, 0.5], head, 0.1, MAT.yellow));
+  g.add(box(5.2, 0.05, 0.05, MAT.steelDull, -0.2, deckY + 0.9, 1.05));
+  g.add(controls(1.6, 0.35, deckY));
+
+  // Oxygen line: down the post, over the side, to the diffuser at 1.8 m.
+  const head = [2.1, -1.8, 0.8];
+  g.add(pipe([[0.12, deckY + 1.92, 0], [1.2, deckY + 0.3, 0.4], [2.1, 0.3, 0.8]], 0.03, MAT.yellow));
+  g.add(nozzle([2.1, 0.3, 0.8], head, 0.1, MAT.yellow));
+  g.add(mooring(L / 2, -0.7, 2.0));
+
   return {
     object: g,
-    label: 'PSA oxygen plant, on the walkway',
-    scale: '1.6 x 0.9 m skid',
-    floats: false,
-    draft: 0,
+    label: 'PSA oxygen plant, on its raft',
+    scale: L + ' x ' + W + ' m raft',
+    floats: true,
+    draft: 0.22,
     facts: [
       ['Output', '1 Nm3/h, about 90% oxygen'],
       ['Made in 6 h', '7.7 kg'],
       ['Into the water', '4.6 to 6.2 kg'],
       ['Power', '1.5 kW, 9.0 kWh a night'],
-      ['Where', 'On the walkway, never on the raft'],
+      ['Where', 'On its own raft, moored by the cages'],
       ['Cost', '26,000 AED, 1,600 a season'],
       ['Shared', '6,500 AED a cage over four cages'],
       ['Buy it if', 'Dawn losses, over 15 kg/m3, cage over 200,000 AED'],
@@ -413,75 +439,70 @@ function buildPlant() {
  * Built to make the most oxygen per AED, not the smallest box.
  */
 function buildMax() {
+  const L = 8;
+  const W = 3.4;
+  const deckY = 0.6;
   const g = new THREE.Group();
-  const walkY = 0.9;
-  // A wider walkway: four beds, a bigger compressor and a buffer tank.
-  g.add(box(8, 0.12, 1.8, MAT.paint, 0, walkY, 0));
-  const posts = [-3.6, -1.2, 1.2, 3.6];
-  for (let i = 0; i < posts.length; i += 1) {
-    g.add(cyl(0.06, 0.06, walkY, MAT.steelDull, posts[i], walkY / 2, 0.7, 10));
-    g.add(cyl(0.06, 0.06, walkY, MAT.steelDull, posts[i], walkY / 2, -0.7, 10));
-  }
-  g.add(box(0.06, 0.8, 1.8, MAT.steelDull, -4, walkY + 0.4, 0));
-  g.add(box(0.06, 0.8, 1.8, MAT.steelDull, 4, walkY + 0.4, 0));
+  // Its own raft: two wide pontoons and a deck.
+  g.add(pontoon(L, 0.7, 0.6, 0, -(W / 2 - 0.35)));
+  g.add(pontoon(L, 0.7, 0.6, 0, W / 2 - 0.35));
+  g.add(deckPlates(L, W, deckY));
 
   // Four adsorber beds, so the output stays steady while one bed purges.
   for (let i = 0; i < 4; i += 1) {
-    const x = -2.7 + i * 0.9;
-    g.add(cyl(0.22, 0.22, 1.8, MAT.steel, x, walkY + 0.96, -0.4, 18));
-    g.add(cyl(0.24, 0.24, 0.08, MAT.steelDull, x, walkY + 1.9, -0.4, 18));
-    g.add(cyl(0.24, 0.24, 0.08, MAT.steelDull, x, walkY + 0.06, -0.4, 18));
+    const x = -2.8 + i * 0.95;
+    g.add(cyl(0.22, 0.22, 1.8, MAT.steel, x, deckY + 0.96, -0.6, 18));
+    g.add(cyl(0.24, 0.24, 0.08, MAT.steelDull, x, deckY + 1.9, -0.6, 18));
+    g.add(cyl(0.24, 0.24, 0.08, MAT.steelDull, x, deckY + 0.06, -0.6, 18));
   }
-  g.add(pipe([[-3.1, walkY + 2.0, -0.4], [2.4, walkY + 2.0, -0.4]], 0.05, MAT.steelDull));
+  g.add(pipe([[-3.2, deckY + 2.0, -0.6], [2.2, deckY + 2.0, -0.6]], 0.05, MAT.steelDull));
 
   // Compressor and its fan.
-  g.add(box(1.2, 0.8, 0.8, MAT.paintDark, 1.5, walkY + 0.46, 0.4));
-  g.add(cyl(0.3, 0.3, 0.06, MAT.steelDull, 1.5, walkY + 0.9, 0.4, 20));
+  g.add(box(1.2, 0.8, 0.8, MAT.paintDark, 1.5, deckY + 0.46, 0.5));
+  g.add(cyl(0.3, 0.3, 0.06, MAT.steelDull, 1.5, deckY + 0.9, 0.5, 20));
 
-  // Oxygen buffer, lying along the walkway.
-  const tank = cyl(0.35, 0.35, 1.6, MAT.steel, -1.4, walkY + 0.5, 0.55, 20);
+  // Oxygen buffer, lying along the deck.
+  const tank = cyl(0.35, 0.35, 1.6, MAT.steel, -1.4, deckY + 0.5, 1.0, 20);
   tank.rotation.z = Math.PI / 2;
   g.add(tank);
 
   // Control cabinet.
-  g.add(box(0.6, 0.9, 0.4, MAT.paintDark, 3.0, walkY + 0.51, 0.45));
-  g.add(box(0.3, 0.2, 0.02, MAT.yellow, 3.0, walkY + 0.75, 0.66));
+  g.add(box(0.6, 0.9, 0.4, MAT.paintDark, 3.0, deckY + 0.51, 0.9));
+  g.add(box(0.3, 0.2, 0.02, MAT.yellow, 3.0, deckY + 0.75, 1.11));
 
-  // A canopy over the plant. Two rows of six, 0.4 m apart in depth, and the
+  // A canopy over the deck. Two rows of six, 0.4 m apart in depth, and the
   // back row is 0.62 m higher, so no row shades the one in front of it.
-  const canopyY = walkY + 2.1;
+  const canopyY = deckY + 1.9;
   g.add(panelRow(6, 0, 1.3, canopyY, TILT));
   g.add(panelRow(6, 0, -1.3, canopyY + 0.62, TILT));
   const legs = [-3.4, 0, 3.4];
   for (let i = 0; i < legs.length; i += 1) {
-    // Front row, lower.
-    g.add(cyl(0.05, 0.05, canopyY - walkY, MAT.steelDull, legs[i], (canopyY + walkY) / 2, 1.3, 8));
-    // Back row, taller.
-    g.add(cyl(0.05, 0.05, canopyY + 0.62 - walkY, MAT.steelDull, legs[i], (canopyY + 0.62 + walkY) / 2, -1.3, 8));
+    g.add(cyl(0.05, 0.05, canopyY - deckY, MAT.steelDull, legs[i], (canopyY + deckY) / 2, 1.3, 8));
+    g.add(cyl(0.05, 0.05, canopyY + 0.62 - deckY, MAT.steelDull, legs[i], (canopyY + 0.62 + deckY) / 2, -1.3, 8));
   }
-  // Cross beams tie the two rows to the walkway frame.
   [-1.3, 1.3].forEach(function (z) {
     g.add(box(8, 0.08, 0.08, MAT.steelDull, 0, canopyY - 0.14 + (z < 0 ? 0.62 : 0), z));
   });
 
   // Oxygen line to four diffuser heads, one per cage side.
-  g.add(pipe([[-4, walkY - 0.06, 0], [4, walkY - 0.06, 0]], 0.05, MAT.yellow));
-  const heads = [[4.6, 2.0], [4.6, -2.0], [-4.6, 2.0], [-4.6, -2.0]];
+  g.add(pipe([[-4, deckY - 0.06, 0], [4, deckY - 0.06, 0]], 0.05, MAT.yellow));
+  const heads = [[4.7, 2.4], [4.7, -2.4], [-4.7, 2.4], [-4.7, -2.4]];
   const jets = [];
   for (let i = 0; i < heads.length; i += 1) {
     const hx = heads[i][0];
     const hz = heads[i][1];
-    const end = [hx * 1.25, -2.6, hz * 1.7];
-    g.add(nozzle([hx, walkY - 0.1, hz * 0.5], end, 0.12, MAT.yellow));
+    const end = [hx * 1.25, -2.6, hz * 1.4];
+    g.add(nozzle([hx, deckY - 0.1, hz * 0.45], end, 0.12, MAT.yellow));
     jets.push({ pos: end, dir: [Math.sign(hx) * 0.35, 0.35, Math.sign(hz) * 0.3], speed: 0.5, bore: 0.12 });
   }
+  g.add(mooring(L / 2, -1.0, 2.4));
 
   return {
     object: g,
     label: 'ShaBot Max, oxygen plant',
-    scale: '8 x 1.8 m walkway',
-    floats: false,
-    draft: 0,
+    scale: L + ' x ' + W + ' m raft',
+    floats: true,
+    draft: 0.28,
     facts: [
       ['Output', '6 Nm3/h at 90%'],
       ['Made a night', '69 kg in 8 h'],
@@ -513,7 +534,7 @@ export const UNIT_NAMES = {
   farm: 'Farm, towed',
   industrial: 'Industrial, pumps only',
   reserve: 'Reserve',
-  plant: 'PSA plant, walkway',
+  plant: 'PSA plant, raft',
   max: 'Max, oxygen plant',
 };
 
