@@ -196,53 +196,6 @@
 
       #view { display: block; width: 100%; height: 100%; touch-action: none; }
 
-      /* ---------- dropzone ---------- */
-      .dropzone {
-        position: absolute;
-        inset: 0;
-        z-index: 25;
-        display: grid;
-        place-items: center;
-        padding: 1.2rem;
-        background: rgba(241, 238, 230, 0.94);
-        backdrop-filter: blur(2px);
-      }
-
-      .dropzone[hidden] { display: none; }
-
-      .dz-card {
-        width: min(560px, 100%);
-        background: var(--paper);
-        border: var(--bw) solid var(--ink);
-        box-shadow: var(--shadow-lg);
-        padding: clamp(1.2rem, 3vw, 2rem);
-      }
-
-      .dz-card h1 { font-size: clamp(2.1rem, 6.5vw, 3.6rem); margin: 0.8rem 0 0; }
-      .dz-card h1 .out { -webkit-text-stroke: 2.5px var(--ink); color: transparent; display: block; }
-      .dz-card p { font-size: 0.92rem; margin-top: 0.9rem; color: #3b3830; max-width: 44ch; }
-      .dz-card .tiny { font-size: 0.72rem; color: #565248; margin-top: 0.7rem; }
-
-      .tag {
-        display: inline-block;
-        padding: 0.3rem 0.6rem;
-        border: 2px solid var(--ink);
-        background: var(--paper);
-        font-size: 0.6rem;
-        font-weight: 700;
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
-        box-shadow: 3px 3px 0 var(--ink);
-      }
-      .tag.solid { background: var(--ink); color: var(--paper); }
-
-      .dz-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.3rem; }
-      .dz-actions .btn { padding: 0.65rem 0.9rem; font-size: 0.66rem; }
-
-      .dropzone.over .dz-card { background: var(--ink); color: var(--paper); }
-      .dropzone.over .dz-card p, .dropzone.over .dz-card .tiny { color: var(--fog); }
-      .dropzone.over .dz-card h1 .out { -webkit-text-stroke-color: var(--paper); }
-
       /* ---------- floating panel ---------- */
       .panel {
         position: absolute;
@@ -563,9 +516,79 @@
           width: auto;
           max-height: 52%;
         }
-        .stats { display: none; }
+        .stats, .cov { display: none; }
         .anim { bottom: auto; top: 64px; width: calc(100% - 24px); }
         .toasts { bottom: auto; top: 12px; left: 12px; }
+      }
+
+      /* ---------- area chart ---------- */
+      .cov {
+        position: absolute;
+        top: 208px;
+        left: 16px;
+        z-index: 19;
+        width: 330px;
+        padding: 0.7rem 0.75rem;
+        background: var(--paper);
+        border: var(--bw) solid var(--ink);
+        box-shadow: var(--shadow);
+        font-size: 0.68rem;
+      }
+      .cov[hidden] { display: none; }
+
+      .cov-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding-bottom: 0.45rem;
+        border-bottom: 2px solid var(--ink);
+      }
+      .cov-head b {
+        font-family: 'Archivo Black', 'Space Grotesk', sans-serif;
+        font-weight: 400;
+        font-size: 0.68rem;
+        letter-spacing: 0.01em;
+        text-transform: uppercase;
+      }
+      .cov-head .label { color: #3b3830; }
+
+      .cov-bars { display: grid; gap: 0.3rem; padding: 0.55rem 0 0.1rem; }
+      .cov-row {
+        display: grid;
+        grid-template-columns: 92px 1fr 62px;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.58rem;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+      }
+      .cov-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .cov-track {
+        display: block;
+        height: 10px;
+        background: var(--bone);
+        border: 2px solid var(--ink);
+      }
+      .cov-track i {
+        display: block;
+        height: 100%;
+        background: var(--ink);
+        font-style: normal;
+      }
+      .cov-val { text-align: right; font-variant-numeric: tabular-nums; }
+
+      .cov-note {
+        margin-top: 0.5rem;
+        padding-top: 0.45rem;
+        border-top: 2px solid var(--ink);
+        font-size: 0.58rem;
+        line-height: 1.4;
+        color: #3b3830;
+        text-transform: none;
+        letter-spacing: 0;
+        font-weight: 500;
       }
 
       /* ---------- night run ---------- */
@@ -722,7 +745,7 @@
       .sim-foot[hidden] { display: none; }
 
       /* Embedded in another page: the model and the run button, nothing else. */
-      body.embed .stats, body.embed .panel, body.embed .unit-pick, body.embed #openBtn { display: none !important; }
+      body.embed .stats, body.embed .panel, body.embed .unit-pick, body.embed #covBtn, body.embed .cov { display: none !important; }
 
       @media (max-width: 900px) {
         .sim-panel { width: 268px; }
@@ -746,7 +769,7 @@
           </select>
         </div>
         <button class="btn" id="runBtn" type="button" aria-pressed="false">Run the night</button>
-        <button class="btn ghost" id="openBtn" type="button">Open<span class="long"> model</span></button>
+        <button class="btn ghost" id="covBtn" type="button" aria-pressed="false">Area</button>
         <button class="btn ghost" id="psaBtn" type="button">PSA</button>
       </div>
     </header>
@@ -763,18 +786,11 @@
         <div><span>Size</span><b id="sSize">–</b></div>
       </div>
 
-      <div class="dropzone" id="dropzone">
-        <div class="dz-card">
-          <span class="tag solid">3D viewer</span>
-          <h1>Drop a model<span class="out">(or pick one)</span></h1>
-          <p>GLB, GLTF, OBJ, FBX and STL. Draco meshes and embedded PBR textures load as they are.</p>
-          <p class="tiny">For a .gltf with loose files, drop the .gltf, its .bin and its textures together.</p>
-          <div class="dz-actions">
-            <button class="btn" id="browseBtn" type="button">Choose files</button>
-            <button class="btn ghost" id="psaBtn2" type="button">Load the PSA plant (built in code)</button>
-          </div>
-        </div>
-      </div>
+      <section class="cov" id="covPanel" hidden aria-label="Area each model can cover">
+        <div class="cov-head"><b>Area one unit can cover</b><span class="label">one night</span></div>
+        <div class="cov-bars" id="covBars"></div>
+        <p class="cov-note">A cage is 20 x 20 m, so 400 m2. The bar is the open water one unit reaches in a night. The night run draws the same reach as a ring on the water.</p>
+      </section>
 
       <aside class="panel" id="panel" aria-label="Viewport tools">
         <div class="panel-head">
@@ -847,16 +863,6 @@
 
       <div class="toasts" id="toasts" aria-live="polite"></div>
 
-      <div class="loading" id="loading" hidden>
-        <div class="load-card">
-          <span class="label" id="loadTitle">Loading model</span>
-          <div class="pct" id="loadPct">0%</div>
-          <div class="bar"><i id="loadBar"></i></div>
-          <div class="phase" id="loadPhase">Reading file</div>
-        </div>
-      </div>
-
-      <input id="fileInput" type="file" accept=".glb,.gltf,.obj,.fbx,.stl,.bin,.png,.jpg,.jpeg,.webp,.ktx2" multiple hidden />
     </main>
 
     <script>

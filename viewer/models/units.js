@@ -4,12 +4,14 @@
  * Every unit is drawn at real size in metres, so the viewer's normalise step is
  * the only scaling. Parts meet: a deck sits on the pontoon top face, a panel
  * sits on its rails, a pump hangs on the deck underside, a nozzle pipe starts
- * at the pump outlet.
+ * at the pump outlet and ends in the water with a diffuser head.
  *
  * Numbers are from ShaBot.md, sections 3, 6, 7, 10 and Appendix A. Where a
  * dimension is a design assumption and not a quoted figure, `assumed` says so.
  *
- * buildUnit(kind) returns { object, label, scale, facts, assumed, jets }.
+ * buildUnit(kind) returns { object, label, scale, facts, assumed, jets,
+ * floats, draft }. `floats` puts the hull in the water; `draft` is the depth
+ * of the waterline, in metres, below the hull bottom.
  */
 
 import * as THREE from '../vendor/build/three.module.js';
@@ -118,16 +120,30 @@ function pumpShroud(x, z, deckY, watt) {
   return g;
 }
 
-function nozzle(from, to, bore) {
+/**
+ * A nozzle line that goes from a pump on the deck, under the waterline and down
+ * to a diffuser head. The head has a ring of holes, so the bubbles start there
+ * and not at the deck.
+ */
+function nozzle(from, to, bore, mat) {
   const g = new THREE.Group();
-  g.add(pipe([from, [from[0], from[1] - 0.18, from[2]], to], Math.max(0.045, bore / 2 + 0.02), MAT.paintDark));
-  const bell = cyl(bore / 2, bore / 2 + 0.02, 0.12, MAT.steelDull, to[0], to[1], to[2], 18);
-  bell.rotation.z = Math.PI / 2;
-  g.add(bell);
-  const side = Math.sign(to[0] - from[0]) || 1;
-  const ring = torus(bore / 2 + 0.075, 0.018, MAT.yellow, to[0] + 0.06 * side, to[1], to[2]);
-  ring.rotation.y = Math.PI / 2;
-  g.add(ring);
+  const drop = [
+    from[0] + (to[0] - from[0]) * 0.25,
+    Math.min(from[1] - 0.35, to[1] + 0.5),
+    from[2] + (to[2] - from[2]) * 0.25,
+  ];
+  g.add(pipe([from, [from[0], from[1] - 0.22, from[2]], drop, to], Math.max(0.04, bore / 2 + 0.015), mat || MAT.paintDark));
+
+  const head = new THREE.Group();
+  head.add(cyl(bore / 2 + 0.02, bore / 2 + 0.05, 0.18, MAT.steelDull, 0, 0, 0, 18));
+  const holes = new THREE.Group();
+  for (let i = 0; i < 8; i += 1) {
+    const a = (i / 8) * Math.PI * 2;
+    holes.add(cyl(0.014, 0.014, 0.06, MAT.yellow, Math.cos(a) * (bore / 2 - 0.005), 0.1, Math.sin(a) * (bore / 2 - 0.005), 8));
+  }
+  head.add(holes);
+  head.position.set(to[0], to[1], to[2]);
+  g.add(head);
   return g;
 }
 
@@ -176,25 +192,28 @@ function buildFarm() {
     const sign = spec[i][1];
     g.add(pumpShroud(sx, 0, deckY, 300));
     const start = [sx, deckY - 0.5, 0];
-    const end = [sx + sign * 0.55, 1.4, 0];
+    // The jet exits 2.2 m under the waterline, in the cage, past the hull.
+    const end = [sx + sign * 1.9, -2.2, 0];
     g.add(nozzle(start, end, 0.08));
-    jets.push({ pos: end, dir: [sign, 0, 0], speed: 0.72, bore: 0.08 });
+    jets.push({ pos: end, dir: [sign * 0.75, 0.2, 0], speed: 0.72, bore: 0.08 });
   }
   return {
     object: g,
     label: 'ShaBot Farm, towed',
     scale: L + ' x ' + W + ' m deck',
+    floats: true,
+    draft: 0.18,
     facts: [
       ['Pumps', '2 x 300 W'],
       ['Flow', '26 m3/h, 208 m3 a night'],
-      ['Jets', '2 x 80 mm at 0.72 m/s'],
+      ['Jets', '2 x 80 mm at 0.72 m/s, 2.2 m deep'],
       ['Panels', '4 x 600 W at 15 deg, 2,400 Wp'],
       ['Battery', '48 V 160 Ah, 4.95 kWh a night'],
       ['Mixed', '15 to 30% of a cage'],
       ['Cost', '37 AED a night, 820 a season'],
       ['Price', '32,000 AED, build 26,300'],
     ],
-    assumed: [],
+    assumed: ['The 2.2 m nozzle depth is a design layout. ShaBot.md gives no depth for the farm jets.'],
     jets: jets,
   };
 }
@@ -214,18 +233,20 @@ function buildIndustrial() {
   g.add(pipe([[-2.8, deckY + 0.1, 1.6], [-3.6, 0.55, 1.85]], 0.035, MAT.rubber));
   const jets = [];
   const spec = [
-    { x: -2.5, z: -1.1, w: 800, sign: 1, bore: 0.11, speed: 1.0, cross: false },
-    { x: 2.5, z: -1.1, w: 800, sign: -1, bore: 0.11, speed: 1.0, cross: false },
-    { x: -2.5, z: 1.1, w: 300, sign: 1, bore: 0.07, speed: 0.94, cross: true },
-    { x: 2.5, z: 1.1, w: 300, sign: -1, bore: 0.07, speed: 0.94, cross: true }
+    { x: -2.5, z: -1.1, w: 800, sign: 1, bore: 0.11, speed: 1.0, cross: false, depth: -2.8 },
+    { x: 2.5, z: -1.1, w: 800, sign: -1, bore: 0.11, speed: 1.0, cross: false, depth: -2.8 },
+    { x: -2.5, z: 1.1, w: 300, sign: 1, bore: 0.07, speed: 0.94, cross: true, depth: -1.7 },
+    { x: 2.5, z: 1.1, w: 300, sign: -1, bore: 0.07, speed: 0.94, cross: true, depth: -1.7 }
   ];
   for (let i = 0; i < spec.length; i += 1) {
     const p = spec[i];
     g.add(pumpShroud(p.x, p.z, deckY, p.w));
     const start = [p.x, deckY - 0.5, p.z];
-    const end = p.cross ? [p.x + p.sign * 0.55, 2.0, p.z - p.sign * 0.4] : [p.x + p.sign * 0.55, 1.4, p.z];
+    const end = p.cross
+      ? [p.x + p.sign * 1.6, p.depth, p.z - p.sign * 1.0]
+      : [p.x + p.sign * 2.2, p.depth, p.z];
     g.add(nozzle(start, end, p.bore));
-    jets.push({ pos: end, dir: [p.sign, 0, p.cross ? -p.sign * 0.4 : 0], speed: p.speed, bore: p.bore });
+    jets.push({ pos: end, dir: [p.sign * 0.8, 0.2, p.cross ? -p.sign * 0.4 : 0], speed: p.speed, bore: p.bore });
   }
   const screws = [-(L / 2) - 0.3, L / 2 + 0.3];
   const screwZ = [-(W / 2) + 0.2, W / 2 - 0.2];
@@ -236,6 +257,8 @@ function buildIndustrial() {
     object: g,
     label: 'ShaBot Industrial, pumps only',
     scale: L + ' x ' + W + ' m deck',
+    floats: true,
+    draft: 0.22,
     facts: [
       ['Pumps', '2 x 800 W and 2 x 300 W'],
       ['Flow', '94 m3/h, 752 m3 a night'],
@@ -246,7 +269,7 @@ function buildIndustrial() {
       ['Mixed', '25 to 40% of a cage'],
       ['Cost', '71 AED a night, 64,000 to buy'],
     ],
-    assumed: [],
+    assumed: ['Jet depths of 2.8 m and 1.7 m are a design layout, not a quoted figure.'],
     jets: jets,
   };
 }
@@ -268,9 +291,9 @@ function buildReserve() {
   const spots = [[-0.85, -1.35], [0.85, -1.35], [-0.85, 1.35], [0.85, 1.35]];
   for (let i = 0; i < spots.length; i += 1) {
     const start = [0, deckY - 0.5, 0];
-    const end = [spots[i][0], 1.7, spots[i][1]];
+    const end = [spots[i][0] * 2.2, -2.4, spots[i][1] * 1.25];
     g.add(nozzle(start, end, 0.075));
-    jets.push({ pos: end, dir: [Math.sign(spots[i][0]) || 1, 0, Math.sign(spots[i][1]) * 0.35], speed: 0.52, bore: 0.075 });
+    jets.push({ pos: end, dir: [Math.sign(spots[i][0]) * 0.8, 0.2, Math.sign(spots[i][1]) * 0.35], speed: 0.52, bore: 0.075 });
   }
   const screws = [-(L / 2) - 0.25, L / 2 + 0.25];
   const screwZ = [-(W / 2) + 0.15, W / 2 - 0.15];
@@ -281,10 +304,12 @@ function buildReserve() {
     object: g,
     label: 'ShaBot Reserve, channel mouth',
     scale: L + ' x ' + W + ' m hull',
+    floats: true,
+    draft: 0.2,
     facts: [
       ['Pump', '1 x 800 W'],
       ['Flow', '34 m3/h, 274 m3 a night'],
-      ['Jets', '4 x 75 mm at 0.52 m/s, mid depth'],
+      ['Jets', '4 x 75 mm at 0.52 m/s, 2.4 m deep'],
       ['Panels', '4 of the 5 drawn, 660 W at 20 deg'],
       ['Battery', '48 V 200 Ah, 6.52 kWh a night'],
       ['Holding', '4 ground screws, 2,400 kg'],
@@ -293,6 +318,7 @@ function buildReserve() {
     ],
     assumed: [
       'Hull and panel positions are a design layout, not a drawing.',
+      'The 2.4 m jet depth is a design layout.',
       'ShaBot.md asks for five 660 W panels on this hull. Only four fit. Either the hull grows about 0.9 m in width, or the panels get smaller.',
     ],
     jets: jets,
@@ -313,16 +339,18 @@ function buildScout() {
   g.add(cyl(0.02, 0.024, 0.75, MAT.steel, -0.5, deckY + 0.37, 0.3, 10));
   g.add(box(0.2, 0.16, 0.14, MAT.paintDark, -0.5, deckY + 0.79, 0.3));
   g.add(batteryBox(0.3, 0.15, deckY, 0.3, 0.18, 0.24));
-  // probe at 3 m in the design; drawn shorter so the float stays readable
-  g.add(pipe([[0.5, deckY, -0.15], [0.55, 0.9, -0.2], [0.55, -1.4, -0.2]], 0.012, MAT.rubber));
-  g.add(cyl(0.035, 0.03, 0.16, MAT.steel, 0.55, -1.45, -0.2, 12));
+  // The oxygen probe works at 3 m, drawn to that depth.
+  g.add(pipe([[0.5, deckY, -0.15], [0.55, 0.5, -0.2], [0.55, -3.0, -0.2]], 0.012, MAT.rubber));
+  g.add(cyl(0.035, 0.03, 0.16, MAT.steel, 0.55, -3.05, -0.2, 12));
   g.add(cyl(0.09, 0.09, 0.1, MAT.paintDark, -0.55, deckY + 0.05, -0.3, 14));
-  g.add(pipe([[-0.55, deckY + 0.1, -0.3], [-0.62, 0.9, -0.4], [-0.62, -0.9, -0.4]], 0.008, MAT.rubber));
-  g.add(box(0.07, 0.07, 0.11, MAT.paintDark, -0.62, -0.95, -0.4));
+  g.add(pipe([[-0.55, deckY + 0.1, -0.3], [-0.62, 0.5, -0.4], [-0.62, -1.4, -0.4]], 0.008, MAT.rubber));
+  g.add(box(0.07, 0.07, 0.11, MAT.paintDark, -0.62, -1.45, -0.4));
   return {
     object: g,
     label: 'ShaBot Scout, watch one cage',
     scale: L + ' x ' + W + ' m float',
+    floats: true,
+    draft: 0.11,
     facts: [
       ['Job', 'Oxygen, temperature, net photos'],
       ['Controller', 'ESP32, 400 AED'],
@@ -334,7 +362,6 @@ function buildScout() {
     ],
     assumed: [
       'Scout size and layout are a design assumption. ShaBot.md gives no drawing.',
-      'The probe works at 3 m. It is drawn shorter here so the float stays readable.',
     ],
     jets: [],
   };
@@ -356,11 +383,16 @@ function buildPlant() {
   g.add(box(0.5, 0.3, 0.02, MAT.yellow, 0, walkY + 1.11, 0.46));
   g.add(cyl(0.16, 0.16, 0.55, MAT.steelDull, -0.62, walkY + 1.73, 0, 16));
   g.add(cyl(0.12, 0.12, 0.4, MAT.steel, 0.62, walkY + 1.66, 0, 16));
-  g.add(pipe([[0.62, walkY + 1.96, 0], [1.5, walkY + 0.1, 0.3], [2.2, 0.6, 0.45], [2.2, -1.2, 0.45]], 0.03, MAT.yellow));
+  // Oxygen line: down the post, into the water, to the diffuser at 1.8 m.
+  const head = [2.4, -1.8, 0.5];
+  g.add(pipe([[0.62, walkY + 1.96, 0], [1.7, walkY + 0.2, 0.35], [2.4, 0.35, 0.5]], 0.03, MAT.yellow));
+  g.add(nozzle([2.4, 0.35, 0.5], head, 0.1, MAT.yellow));
   return {
     object: g,
     label: 'PSA oxygen plant, on the walkway',
     scale: '1.6 x 0.9 m skid',
+    floats: false,
+    draft: 0,
     facts: [
       ['Output', '1 Nm3/h, about 90% oxygen'],
       ['Made in 6 h', '7.7 kg'],
@@ -371,8 +403,8 @@ function buildPlant() {
       ['Shared', '6,500 AED a cage over four cages'],
       ['Buy it if', 'Dawn losses, over 15 kg/m3, cage over 200,000 AED'],
     ],
-    assumed: [],
-    jets: [],
+    assumed: ['The 1.8 m diffuser depth is a design layout.'],
+    jets: [{ pos: head, dir: [0.15, 0.4, 0.1], speed: 0.45, bore: 0.1 }],
   };
 }
 
@@ -415,22 +447,41 @@ function buildMax() {
   g.add(box(0.6, 0.9, 0.4, MAT.paintDark, 3.0, walkY + 0.51, 0.45));
   g.add(box(0.3, 0.2, 0.02, MAT.yellow, 3.0, walkY + 0.75, 0.66));
 
-  // A canopy of panels over the plant: 12 drawn, the rest of the array is on the shore frame.
-  g.add(panelRow(6, 0, -0.5, walkY + 2.35, TILT));
-  g.add(panelRow(6, 0, 0.5, walkY + 2.35, TILT));
+  // A canopy over the plant. Two rows of six, 0.4 m apart in depth, and the
+  // back row is 0.62 m higher, so no row shades the one in front of it.
+  const canopyY = walkY + 2.1;
+  g.add(panelRow(6, 0, 1.3, canopyY, TILT));
+  g.add(panelRow(6, 0, -1.3, canopyY + 0.62, TILT));
   const legs = [-3.4, 0, 3.4];
   for (let i = 0; i < legs.length; i += 1) {
-    g.add(cyl(0.05, 0.05, 1.4, MAT.steelDull, legs[i], walkY + 1.6, 0.7, 8));
-    g.add(cyl(0.05, 0.05, 1.4, MAT.steelDull, legs[i], walkY + 1.6, -0.7, 8));
+    // Front row, lower.
+    g.add(cyl(0.05, 0.05, canopyY - walkY, MAT.steelDull, legs[i], (canopyY + walkY) / 2, 1.3, 8));
+    // Back row, taller.
+    g.add(cyl(0.05, 0.05, canopyY + 0.62 - walkY, MAT.steelDull, legs[i], (canopyY + 0.62 + walkY) / 2, -1.3, 8));
   }
+  // Cross beams tie the two rows to the walkway frame.
+  [-1.3, 1.3].forEach(function (z) {
+    g.add(box(8, 0.08, 0.08, MAT.steelDull, 0, canopyY - 0.14 + (z < 0 ? 0.62 : 0), z));
+  });
 
-  // The oxygen line to the jet rings.
-  g.add(pipe([[3.0, walkY + 0.1, 0.65], [3.7, 0.6, 0.9], [3.7, -1.2, 0.9]], 0.03, MAT.yellow));
+  // Oxygen line to four diffuser heads, one per cage side.
+  g.add(pipe([[-4, walkY - 0.06, 0], [4, walkY - 0.06, 0]], 0.05, MAT.yellow));
+  const heads = [[4.6, 2.0], [4.6, -2.0], [-4.6, 2.0], [-4.6, -2.0]];
+  const jets = [];
+  for (let i = 0; i < heads.length; i += 1) {
+    const hx = heads[i][0];
+    const hz = heads[i][1];
+    const end = [hx * 1.25, -2.6, hz * 1.7];
+    g.add(nozzle([hx, walkY - 0.1, hz * 0.5], end, 0.12, MAT.yellow));
+    jets.push({ pos: end, dir: [Math.sign(hx) * 0.35, 0.35, Math.sign(hz) * 0.3], speed: 0.5, bore: 0.12 });
+  }
 
   return {
     object: g,
     label: 'ShaBot Max, oxygen plant',
     scale: '8 x 1.8 m walkway',
+    floats: false,
+    draft: 0,
     facts: [
       ['Output', '6 Nm3/h at 90%'],
       ['Made a night', '69 kg in 8 h'],
@@ -441,8 +492,8 @@ function buildMax() {
       ['Cable', '3 kWh top-up only'],
       ['Cost', '141,300 AED, 2.6 AED a kg'],
     ],
-    assumed: [],
-    jets: [],
+    assumed: ['The 2.6 m diffuser depth is a design layout.'],
+    jets: jets,
   };
 }
 

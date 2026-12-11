@@ -10,21 +10,11 @@
 import * as THREE from './vendor/build/three.module.js';
 import { OrbitControls } from './vendor/controls/OrbitControls.js';
 import { RoomEnvironment } from './vendor/environments/RoomEnvironment.js';
-import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
-import { DRACOLoader } from './vendor/loaders/DRACOLoader.js';
-import { OBJLoader } from './vendor/loaders/OBJLoader.js';
-import { MTLLoader } from './vendor/loaders/MTLLoader.js';
-import { FBXLoader } from './vendor/loaders/FBXLoader.js';
-import { STLLoader } from './vendor/loaders/STLLoader.js';
 import { createPSAPlant } from './models/psa.js';
 import { buildUnit, UNIT_ORDER, UNIT_NAMES } from './models/units.js';
 import * as ShaSim from './sim.js';
 
 const UNIT_SIZE = 2;
-const ACCEPTED = ['glb', 'gltf', 'obj', 'fbx', 'stl'];
-const COMPANION = ['bin', 'mtl', 'png', 'jpg', 'jpeg', 'webp', 'ktx2', 'dds', 'tga', 'bmp'];
-const FALLBACK_PIXEL =
-  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
 const CAMERA_DIRS = {
   front: new THREE.Vector3(0, 0.18, 1),
@@ -47,7 +37,7 @@ try {
   // MSAA costs a lot on a high density screen, where the extra pixels already smooth the edges.
   renderer = new THREE.WebGLRenderer({ canvas, antialias: baseDpr <= 1.5, powerPreference: 'high-performance' });
 } catch (err) {
-  el('dropzone').innerHTML =
+  document.body.innerHTML =
     '<div class="dz-card"><span class="tag solid">No WebGL</span><h1>WebGL 2 is off</h1><p>The viewer needs WebGL 2. Turn on hardware acceleration in the browser, then reload.</p></div>';
   throw err;
 }
@@ -151,6 +141,25 @@ grid.material.transparent = true;
 grid.material.opacity = 0.28;
 grid.material.depthWrite = false;
 scene.add(grid);
+
+/* water: the hull sits in this, so a floating unit reads as floating */
+const waterPlane = new THREE.Mesh(
+  new THREE.PlaneGeometry(60, 60),
+  new THREE.MeshStandardMaterial({
+    color: 0x2b6a76,
+    transparent: true,
+    opacity: 0.26,
+    roughness: 0.14,
+    metalness: 0.28,
+    depthWrite: false,
+  })
+);
+waterPlane.rotation.x = -Math.PI / 2;
+waterPlane.position.y = 0;
+waterPlane.receiveShadow = true;
+waterPlane.visible = false;
+waterPlane.renderOrder = 0;
+scene.add(waterPlane);
 
 /* model root */
 const modelRoot = new THREE.Group();
@@ -341,7 +350,7 @@ let clayMaterial = null;
 
 /* night run: one cage, one unit, one night */
 ShaSim.init({ scene, invalidate });
-const unitState = { kind: 'plant', jets: [], fitScale: 0, fitPos: null };
+const unitState = { kind: 'plant', jets: [], fitScale: 0, fitPos: null, floats: false, draft: 0 };
 const CAGE_BOX = new THREE.Box3(new THREE.Vector3(-11, -5.6, -11), new THREE.Vector3(11, 2.2, 11));
 
 /* ------------------------------------------------------------------ */
@@ -362,208 +371,9 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 }
 
-function showLoading(title) {
-  el('loadTitle').textContent = title;
-  el('loading').hidden = false;
-  setProgress(0, 'Reading file');
-}
-
-function hideLoading() {
-  el('loading').hidden = true;
-}
-
-function setProgress(fraction, phase) {
-  const pct = Math.max(0, Math.min(100, Math.round(fraction * 100)));
-  el('loadPct').textContent = `${pct}%`;
-  el('loadBar').style.width = `${pct}%`;
-  if (phase) el('loadPhase').textContent = phase;
-}
-
 function setName(name) {
   state.fileName = name;
   el('modelNameText').textContent = name;
-}
-
-/* ------------------------------------------------------------------ */
-/* loading pipeline                                                    */
-/* ------------------------------------------------------------------ */
-
-const dracoLoader = new DRACOLoader();
-dracoLoader.setDecoderPath('./vendor/libs/draco/');
-// The wasm decoder is several times faster than the JavaScript one.
-dracoLoader.setDecoderConfig({ type: 'wasm' });
-
-function makeManager(onProgress, resolver) {
-  const manager = new THREE.LoadingManager();
-  if (resolver) manager.setURLModifier(resolver);
-  manager.onProgress = (_url, loaded, total) => onProgress && onProgress(loaded, total);
-  return manager;
-}
-
-function extOf(name) {
-  const m = /\.([a-z0-9]+)$/i.exec(name || '');
-  return m ? m[1].toLowerCase() : '';
-}
-
-function readFileWithProgress(file, onProgress) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onprogress = (e) => {
-      if (e.lengthComputable) onProgress(e.loaded, e.total);
-    };
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = () => reject(new Error(`Could not read ${file.name}`));
-    reader.readAsArrayBuffer(file);
-  });
-}
-
-async function loadFiles(fileList) {
-  const files = Array.from(fileList || []);
-  if (!files.length) return;
-
-  const mains = files.filter((f) => ACCEPTED.includes(extOf(f.name)));
-  if (!mains.length) {
-    toast(
-      'error',
-      'Unsupported file',
-      `${files.map((f) => f.name).join(', ')}. Use .glb, .gltf, .obj, .fbx or .stl.`
-    );
-    return;
-  }
-
-  const main = mains[0];
-  const mainExt = extOf(main.name);
-  const companions = files.filter((f) => f !== main && (COMPANION.includes(extOf(f.name)) || ACCEPTED.includes(extOf(f.name))));
-
-  showLoading(`Loading ${main.name}`);
-  state.blobUrls.forEach((u) => URL.revokeObjectURL(u));
-  state.blobUrls = [];
-
-  try {
-    const buffers = new Map();
-    const totalBytes = files.reduce((a, f) => a + (f.size || 1), 0);
-    let doneBytes = 0;
-
-    for (const f of files) {
-      const before = doneBytes;
-      // eslint-disable-next-line no-await-in-loop
-      const buf = await readFileWithProgress(f, (loaded) => {
-        setProgress(((before + loaded) / totalBytes) * 0.6, 'Reading file');
-      });
-      buffers.set(f.name, buf);
-      doneBytes = before + (f.size || 1);
-      setProgress((doneBytes / totalBytes) * 0.6, 'Reading file');
-    }
-
-    // blob URLs for every loose file, so a .gltf can find its .bin and textures
-    const urlMap = new Map();
-    for (const f of files) {
-      const url = URL.createObjectURL(new Blob([buffers.get(f.name)]));
-      state.blobUrls.push(url);
-      urlMap.set(f.name.toLowerCase(), url);
-    }
-
-    const missing = new Set();
-    const resolver = (url) => {
-      if (!url || url.startsWith('blob:') || url.startsWith('data:')) return url;
-      const clean = decodeURIComponent(url).split('?')[0].split('#')[0];
-      const base = clean.split('/').pop().toLowerCase();
-      if (urlMap.has(base)) return urlMap.get(base);
-      if (urlMap.has(clean.toLowerCase())) return urlMap.get(clean.toLowerCase());
-      missing.add(clean.split('/').pop());
-      return FALLBACK_PIXEL;
-    };
-
-    const { object, animations } = await parseModel(main, mainExt, buffers, urlMap, resolver, companions);
-
-    if (missing.size) {
-      const names = [...missing].slice(0, 5).join(', ');
-      toast('error', 'Texture or buffer missing', `${names}${missing.size > 5 ? ` and ${missing.size - 5} more` : ''}. The model loaded with a placeholder. Drop the loose files with the model.`, 12000);
-    }
-
-    adopt(object, animations, main.name);
-  } catch (err) {
-    hideLoading();
-    reportLoadError(err, main.name);
-    return;
-  }
-
-  hideLoading();
-}
-
-async function parseModel(main, mainExt, buffers, urlMap, resolver, companions) {
-  const buffer = buffers.get(main.name);
-
-  const mapToTextureProgress = (from, to) => (loaded, total) =>
-    setProgress(total > 0 ? from + (loaded / total) * (to - from) : Math.min(to, from + 0.05), 'Parsing textures');
-
-  if (mainExt === 'glb' || mainExt === 'gltf') {
-    setProgress(0.62, 'Parsing geometry');
-    const manager = makeManager(mapToTextureProgress(0.62, 0.95), resolver);
-    const loader = new GLTFLoader(manager);
-    loader.setDRACOLoader(dracoLoader);
-
-    const payload = mainExt === 'glb' ? buffer : new TextDecoder().decode(buffer);
-    const gltf = await new Promise((resolve, reject) => {
-      loader.parse(payload, '', resolve, reject);
-    });
-    if (!gltf || !gltf.scene) throw new Error('The file parsed, but it holds no scene.');
-
-    const animations = (gltf.animations || []).map((clip) => {
-      // FBX and some exporters name every clip "mixamo.com"; keep the file name useful.
-      if (!clip.name || clip.name === 'mixamo.com') clip.name = `${main.name.replace(/\.[^.]+$/, '')} clip`;
-      return clip;
-    });
-    return { object: gltf.scene, animations };
-  }
-
-  if (mainExt === 'fbx') {
-    setProgress(0.7, 'Parsing FBX');
-    const manager = makeManager(mapToTextureProgress(0.7, 0.95), resolver);
-    const loader = new FBXLoader(manager);
-    const fbx = loader.parse(buffer, '');
-    return { object: fbx, animations: fbx.animations || [] };
-  }
-
-  if (mainExt === 'obj') {
-    setProgress(0.7, 'Parsing OBJ');
-    const manager = makeManager(mapToTextureProgress(0.7, 0.95), resolver);
-    const loader = new OBJLoader(manager);
-    const mtlFile = companions.find((f) => extOf(f.name) === 'mtl');
-    if (mtlFile) {
-      const mtlManager = makeManager(null, resolver);
-      const mtlLoader = new MTLLoader(mtlManager);
-      const text = new TextDecoder().decode(buffers.get(mtlFile.name));
-      try {
-        const materials = mtlLoader.parse(text, '');
-        materials.preload();
-        loader.setMaterials(materials);
-      } catch (err) {
-        toast('warn', 'Material file ignored', `${mtlFile.name} could not be read. The model loads with a plain clay surface.`);
-      }
-    } else {
-      toast('warn', 'OBJ has no material', 'Only geometry is in an .obj. Drop the .mtl beside it, or use a GLB for PBR textures.', 9000);
-    }
-    const obj = loader.parse(new TextDecoder().decode(buffer));
-    return { object: obj, animations: [] };
-  }
-
-  if (mainExt === 'stl') {
-    setProgress(0.7, 'Parsing STL');
-    const loader = new STLLoader();
-    const geometry = loader.parse(buffer);
-    geometry.computeVertexNormals();
-    geometry.computeBoundingBox();
-    const mesh = new THREE.Mesh(
-      geometry,
-      new THREE.MeshStandardMaterial({ color: 0xcfcabc, metalness: 0.08, roughness: 0.62 })
-    );
-    const group = new THREE.Group();
-    group.add(mesh);
-    return { object: group, animations: [] };
-  }
-
-  throw new Error(`.${mainExt} is not supported.`);
 }
 
 function reportLoadError(err, fileName) {
@@ -607,6 +417,7 @@ function loadBuiltin(kind) {
 /* ------------------------------------------------------------------ */
 
 function adopt(object, animations, name) {
+  waterPlane.visible = false;
   // A new model ends the night run: the cage belongs to the unit that was running.
   ShaSim.hide();
   setNightButton(false);
@@ -659,12 +470,10 @@ function adopt(object, animations, name) {
   setupAnimations(wrap, state.clips);
   frameCamera(CAMERA_DIRS.reset, 700);
   updateStatsText();
-  el('dropzone').hidden = true;
   renderer.shadowMap.needsUpdate = true;
   samples = 0;
   frameMs = 0;
   invalidate();
-  setProgress(1, 'Ready');
 }
 
 function updateContactShadow(box) {
@@ -1024,15 +833,7 @@ function updateStatsText() {
 /* pickers, wiring                                                     */
 /* ------------------------------------------------------------------ */
 
-el('openBtn').addEventListener('click', () => el('fileInput').click());
-el('browseBtn').addEventListener('click', () => el('fileInput').click());
-el('fileInput').addEventListener('change', (e) => {
-  loadFiles(e.target.files);
-  e.target.value = '';
-});
-
 el('psaBtn').addEventListener('click', () => loadBuiltin('psa'));
-el('psaBtn2').addEventListener('click', () => loadBuiltin('psa'));
 
 /* ------------------------------------------------------------------ */
 /* the ShaBot family and the night run                                 */
@@ -1051,6 +852,14 @@ function loadUnit(kind) {
   unitState.kind = kind;
   unitState.jets = built.jets || [];
   adopt(built.object, [], built.label);
+  unitState.floats = !!built.floats;
+  unitState.draft = built.draft || 0;
+  // The builders use y = 0 as the waterline, so keep that origin: the hull sits
+  // in the water, and the walkway posts meet the water surface.
+  built.object.position.y = 0;
+  built.object.updateMatrixWorld(true);
+  frameCamera(CAMERA_DIRS.reset, 650);
+  waterPlane.visible = true;
   // Keep the framed transform, so the night run can put the unit back on its
   // real metre scale: the cage and the jets are in metres, not in viewer units.
   unitState.fitScale = built.object.scale.x;
@@ -1081,7 +890,7 @@ function raftBox() {
 function applyNightView() {
   const wideBtn = document.querySelector('.sim-wide');
   if (wideBtn) wideBtn.setAttribute('aria-pressed', String(nightWide));
-  ShaSim.setDensity(nightWide ? 0.2 : 0.8);
+  ShaSim.setDensity(nightWide ? 0.5 : 0.9);
   if (nightWide) {
     setZoomLimits(CAGE_BOX);
     frameCamera(CAMERA_DIRS.reset, 900, CAGE_BOX);
@@ -1100,11 +909,13 @@ function runNight() {
     state.model.position.set(0, 0, 0);
     state.model.updateMatrixWorld(true);
   }
-  // The Max plant mixes nothing: its oxygen fills the cage from the floor up,
-  // so open the run on the whole cage and not on the plant alone.
-  nightWide = unitState.kind === 'max';
+  // Open on the whole cage, so the jets, the depth and the reach all show.
+  nightWide = true;
   ShaSim.show(unitState.kind, unitState.jets);
   setNightButton(true);
+  // The chart and the run panel share the left side; the run wins.
+  el('covPanel').hidden = true;
+  el('covBtn').setAttribute('aria-pressed', 'false');
   applyNightView();
 }
 
@@ -1127,6 +938,38 @@ el('runBtn').addEventListener('click', () => {
   else runNight();
 });
 
+/* The area chart: how much open water each unit can reach in one night. */
+const SHORT_NAMES = { scout: 'Scout', farm: 'Farm', industrial: 'Industrial', reserve: 'Reserve', plant: 'PSA plant', max: 'Max O2' };
+
+function fillCoverage() {
+  const wrap = el('covBars');
+  if (!wrap) return;
+  const top = UNIT_ORDER.reduce((m, kind) => Math.max(m, ShaSim.NUMBERS[kind].area), 1);
+  wrap.innerHTML = '';
+  UNIT_ORDER.forEach((kind) => {
+    const n = ShaSim.NUMBERS[kind];
+    const row = document.createElement('div');
+    row.className = 'cov-row';
+    const pct = Math.max(2, (n.area / top) * 100);
+    row.innerHTML =
+      '<span class="cov-name">' +
+      (SHORT_NAMES[kind] || UNIT_NAMES[kind]) +
+      '</span><span class="cov-track"><i style="width:' +
+      pct.toFixed(1) +
+      '%"></i></span><span class="cov-val">' +
+      n.area.toLocaleString('en-US') +
+      ' m2</span>';
+    wrap.appendChild(row);
+  });
+}
+
+el('covBtn').addEventListener('click', () => {
+  const p = el('covPanel');
+  p.hidden = !p.hidden;
+  el('covBtn').setAttribute('aria-pressed', String(!p.hidden));
+});
+fillCoverage();
+
 document.querySelector('.sim-wide').addEventListener('click', () => {
   nightWide = !nightWide;
   applyNightView();
@@ -1138,34 +981,6 @@ document.querySelector('.sim-fit').addEventListener('click', fitView);
 // A hidden tab draws nothing, so stop the run rather than leave it ticking.
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && ShaSim.isShown()) stopNight();
-});
-
-const dropzone = el('dropzone');
-let dragDepth = 0;
-
-['dragenter', 'dragover'].forEach((type) => {
-  window.addEventListener(type, (e) => {
-    e.preventDefault();
-    if (type === 'dragenter') dragDepth += 1;
-    dropzone.hidden = false;
-    dropzone.classList.add('over');
-  });
-});
-
-window.addEventListener('dragleave', (e) => {
-  if (e.relatedTarget) return;
-  dragDepth = Math.max(0, dragDepth - 1);
-  if (!dragDepth) dropzone.classList.remove('over');
-});
-
-window.addEventListener('drop', (e) => {
-  e.preventDefault();
-  dragDepth = 0;
-  dropzone.classList.remove('over');
-  if (state.model) dropzone.hidden = true;
-  if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
-    loadFiles(e.dataTransfer.files);
-  }
 });
 
 document.querySelectorAll('[data-cam]').forEach((btn) => {
@@ -1394,7 +1209,6 @@ window.Viewer = {
   ShaSim,
   UNIT_ORDER,
   UNIT_NAMES,
-  loadFiles,
   frameCamera,
   applyEnvironment,
   applyBackground,

@@ -7,6 +7,10 @@
  *
  * Numbers are from ShaBot.md. Nothing here is measured: it is a design model
  * with the assumptions written on the panel.
+ *
+ * Each unit also carries a `spread` (metres) and an `area` (square metres). The
+ * area is the open water one unit can reach in a night, about pi x spread x
+ * spread. A ring on the water draws that reach as the night runs.
  */
 
 import * as THREE from './vendor/build/three.module.js';
@@ -28,6 +32,8 @@ export const NUMBERS = {
     costNight: 6,
     yieldKWh: 0.9,
     wp: 60,
+    spread: 2,
+    area: 13,
     note: 'Senses only. It has no jets, so the cage fills with one flat line and one probe trace.',
   },
   farm: {
@@ -43,6 +49,8 @@ export const NUMBERS = {
     costNight: 37,
     yieldKWh: 9.24,
     wp: 2400,
+    spread: 6,
+    area: 120,
     note: 'Solar only. 4.95 kWh of a 6.14 kWh usable pack, so it reaches dawn at 15%.',
   },
   industrial: {
@@ -58,6 +66,8 @@ export const NUMBERS = {
     costNight: 71,
     yieldKWh: 13.9,
     wp: 3600,
+    spread: 7,
+    area: 160,
     note: 'Panels plus a 5 kW cable. The cable carries the last hours, so the pack empties and the grid pays 1.5 to 5 AED.',
   },
   reserve: {
@@ -73,6 +83,8 @@ export const NUMBERS = {
     costNight: 44,
     yieldKWh: 13.2,
     wp: 2640,
+    spread: 6.5,
+    area: 130,
     note: 'Fixed at a channel mouth. One pump, four nozzles, mid depth, never at the bed.',
     foot: 'four panels fit the 4.8 m hull; five do not',
   },
@@ -89,7 +101,9 @@ export const NUMBERS = {
     costNight: 103,
     yieldKWh: 0,
     wp: 0,
-    oxygen: { made: 7.7, water: [4.6, 6.2], kw: 1.5 },
+    spread: 11,
+    area: 380,
+    oxygen: { made: 7.7, water: [4.6, 6.2], kw: 1.5, flow: '1 Nm3/h at 90%, six hours', covers: 'one cage, 4.6 to 6.2 kg' },
     note: 'On the walkway, never on the raft. 1 Nm3/h at about 90%, 7.7 kg in six hours.',
   },
   max: {
@@ -105,7 +119,9 @@ export const NUMBERS = {
     costNight: 124,
     yieldKWh: 71,
     wp: 13000,
-    oxygen: { made: 69, water: [41, 55], kw: 6.6 },
+    spread: 22,
+    area: 1500,
+    oxygen: { made: 69, water: [41, 55], kw: 6.6, flow: '6 Nm3/h at 90%, eight hours', covers: 'four cages, 41 to 55 kg' },
     note: 'One plant, four cages. 6 Nm3/h at 90% for eight hours, 41 to 55 kg into the water, 3 kWh from the cable and the rest from the array.',
   },
 };
@@ -117,6 +133,23 @@ function el(tag, cls, text) {
   if (cls) n.className = cls;
   if (text) n.textContent = text;
   return n;
+}
+
+/** A soft round sprite, so the jet particles read as bubbles and not as squares. */
+function bubbleTexture() {
+  const size = 64;
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(size / 2, size / 2, 1, size / 2, size / 2, size / 2);
+  grad.addColorStop(0, 'rgba(255,255,255,0.95)');
+  grad.addColorStop(0.45, 'rgba(235,245,255,0.55)');
+  grad.addColorStop(1, 'rgba(235,245,255,0)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, size, size);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
 }
 
 export function init(opts) {
@@ -137,7 +170,7 @@ export function init(opts) {
 
   const water = new THREE.Mesh(
     new THREE.PlaneGeometry(CAGE.w, CAGE.d),
-    new THREE.MeshStandardMaterial({ color: 0x1d3a42, transparent: true, opacity: 0.30, roughness: 0.2, metalness: 0.4, side: THREE.DoubleSide })
+    new THREE.MeshStandardMaterial({ color: 0x1d3a42, transparent: true, opacity: 0.16, roughness: 0.2, metalness: 0.4, side: THREE.DoubleSide })
   );
   water.rotation.x = -Math.PI / 2;
   water.position.y = 0.01;
@@ -157,6 +190,19 @@ export function init(opts) {
   ));
   root.add(mixed);
 
+  // the reach: a ring on the water that grows to the spread of the unit
+  const ringPoints = [];
+  for (let i = 0; i < 72; i += 1) {
+    const a = (i / 72) * Math.PI * 2;
+    ringPoints.push(new THREE.Vector3(Math.cos(a), 0, Math.sin(a)));
+  }
+  const reach = new THREE.LineLoop(
+    new THREE.BufferGeometry().setFromPoints(ringPoints),
+    new THREE.LineBasicMaterial({ color: 0x2ee6ff, transparent: true, opacity: 0.0 })
+  );
+  reach.position.y = 0.06;
+  root.add(reach);
+
   // jet particles
   const MAX = 900;
   const pos = new Float32Array(MAX * 3);
@@ -164,8 +210,19 @@ export function init(opts) {
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   const pts = new THREE.Points(
     geo,
-    new THREE.PointsMaterial({ color: 0xe9e5db, size: 0.16, sizeAttenuation: true, transparent: true, opacity: 0.85, depthWrite: false })
+    new THREE.PointsMaterial({
+      color: 0xe9f4ff,
+      map: bubbleTexture(),
+      size: 1.1,
+      sizeAttenuation: true,
+      transparent: true,
+      opacity: 0.92,
+      depthWrite: false,
+      depthTest: false,
+    })
   );
+  // Bubbles draw over the cage and the water, so the plume is always in view.
+  pts.renderOrder = 3;
   root.add(pts);
 
   // the overlay
@@ -186,9 +243,10 @@ export function init(opts) {
   panel.querySelector('.sim-x').addEventListener('click', () => hide());
 
   state = {
-    root, cage, water, mixed, pts, pos, MAX, panel,
+    root, cage, water, mixed, reach, pts, pos, MAX, panel,
     limit: MAX,
     kind: 'farm', jets: [], parts: [], t: 0, speed: 1, scene, invalidate,
+    spread: 6, area: 120, gas: false,
   };
   return state;
 }
@@ -202,11 +260,15 @@ export function show(kind, jets) {
   state.t = 0;
   state.root.visible = true;
   state.panel.hidden = false;
+  state.spread = n.spread;
+  state.area = n.area;
   const gas = isGas(n);
   state.gas = gas;
   if (gas) {
     state.mixed.material.color.set(0x8fd05e);
     state.mixed.children[0].material.color.set(0x3f7a26);
+    state.pts.material.color.set(0x4f9a2f);
+    state.reach.material.color.set(0x6fbf3e);
     if (!state.jets.length) {
       // Two diffusers on the oxygen line, on the cage floor.
       state.jets = [
@@ -214,7 +276,14 @@ export function show(kind, jets) {
         { pos: [4, -4.7, 2], dir: [0, 1, 0], speed: 0.55, bore: 0.06 },
       ];
     }
+  } else {
+    state.mixed.material.color.set(0x2ee6ff);
+    state.mixed.children[0].material.color.set(0x0b6c7a);
+    state.pts.material.color.set(0x1f7f9c);
+    state.reach.material.color.set(0x2ee6ff);
   }
+  state.reach.scale.setScalar(Math.max(0.4, state.spread * 0.15));
+  state.reach.material.opacity = 0.6;
   state.panel.querySelector('.sim-title').textContent = n.name;
   state.panel.querySelector('.sim-share').textContent = gas
     ? '0 of ' + n.oxygen.made + ' kg made'
@@ -260,20 +329,20 @@ function isGas(n) {
 
 function paintFacts(n) {
   const gas = isGas(n);
+  const o = n.oxygen;
   const rows = [
-    gas ? ['Plant', '6 m3/h at 90%, eight hours'] : ['Pumps', n.pumps],
-    gas
-      ? ['Cages', 'four, 41 to 55 kg into the water']
-      : ['Flow', n.flowM3h ? n.flowM3h + ' m3/h, ' + n.m3Night + ' m3 a night' : 'none'],
+    gas ? ['Plant', o.flow] : ['Pumps', n.pumps],
+    gas ? ['Cages', o.covers] : ['Flow', n.flowM3h ? n.flowM3h + ' m3/h, ' + n.m3Night + ' m3 a night' : 'none'],
     gas
       ? ['Mixed', 'not mixed, oxygen added']
       : ['Mixed', n.mixed[1] ? n.mixed[0] + ' to ' + n.mixed[1] + '% of the cage' : 'nothing is mixed'],
+    ['Spread', n.spread + ' m reach, ' + n.area + ' m2'],
     ['Energy', n.nightKWh + ' kWh a night'],
     ['Battery', n.packKWh ? n.packKWh + ' kWh pack, ' + n.dawnPct + '% at dawn' : 'no pack, cable fed'],
     ['Solar', n.wp ? n.wp + ' Wp, ' + n.yieldKWh + ' kWh clean' : 'none'],
     ['Cost', n.costNight + ' AED a night'],
   ];
-  if (n.oxygen && !gas) rows.push(['Oxygen', n.oxygen.made + ' kg made, ' + n.oxygen.water[0] + ' to ' + n.oxygen.water[1] + ' kg in the water']);
+  if (o && !gas) rows.push(['Oxygen', o.made + ' kg made, ' + o.water[0] + ' to ' + o.water[1] + ' kg in the water']);
   const dl = state.panel.querySelector('.sim-facts');
   dl.innerHTML = '';
   rows.forEach(function (r) {
@@ -300,7 +369,8 @@ export function tick(dt) {
   const gas = !!state.gas;
   const share = gas ? frac : n.mixed[1] ? (n.mixed[0] + (n.mixed[1] - n.mixed[0]) * frac) / 100 : 0;
   const mg = state.mixed.material;
-  mg.opacity = share ? Math.min(0.55, 0.16 + share * 1.1) : 0;
+  // The gas layer stays see-through, so the bubbles inside it still read.
+  mg.opacity = share ? Math.min(gas ? 0.34 : 0.5, 0.14 + share * 1.0) : 0;
   state.mixed.visible = share > 0;
   if (gas) {
     const sy = 0.12 + share * 0.88;
@@ -310,13 +380,19 @@ export function tick(dt) {
     state.mixed.scale.set(0.35 + share * 0.65, 0.4 + share * 0.6, 0.35 + share * 0.65);
   }
   state.panel.querySelector('.sim-share').textContent = gas
-    ? Math.round(n.oxygen.made * frac) + ' of ' + n.oxygen.made + ' kg made'
+    ? Math.min(n.oxygen.made, Math.round(n.oxygen.made * frac)) + ' of ' + n.oxygen.made + ' kg made'
     : share
       ? Math.round(share * 100) + '% mixed'
       : 'nothing mixed';
 
-  // particles travel the jet
+  // the reach ring grows to the full spread of the unit by dawn
+  state.reach.visible = share > 0;
+  state.reach.scale.setScalar(Math.max(0.4, state.spread * (0.15 + 0.85 * frac)));
+  state.reach.material.opacity = 0.25 + 0.4 * frac;
+
+  // particles leave the diffuser, rise and spread out to the reach radius
   const p = state.pos;
+  const spread = state.spread || 2;
   for (let i = 0; i < state.parts.length; i += 1) {
     const part = state.parts[i];
     part.life += dt * (0.7 + part.jet.speed * 0.5);
@@ -324,9 +400,11 @@ export function tick(dt) {
     const d = part.jet.dir;
     const len = Math.hypot(d[0], d[1], d[2]) || 1;
     const travel = part.life * 3.4;
-    p[i * 3] = part.jet.pos[0] + (d[0] / len) * travel + part.spread[0] * part.life * 0.8;
-    p[i * 3 + 1] = part.jet.pos[1] + (d[1] / len) * travel + part.spread[1] * part.life * 0.8 + part.life * 0.35;
-    p[i * 3 + 2] = part.jet.pos[2] + (d[2] / len) * travel + part.spread[2] * part.life * 0.8;
+    // The plume widens with height, and stops at the unit's spread radius.
+    const radius = spread * 0.45 * part.life;
+    p[i * 3] = part.jet.pos[0] + (d[0] / len) * travel + part.spread[0] * radius * 2;
+    p[i * 3 + 1] = part.jet.pos[1] + (d[1] / len) * travel + part.spread[1] * radius * 2 + part.life * 0.9;
+    p[i * 3 + 2] = part.jet.pos[2] + (d[2] / len) * travel + part.spread[2] * radius * 2;
   }
   for (let i = state.parts.length; i < state.MAX; i += 1) {
     p[i * 3] = 0;

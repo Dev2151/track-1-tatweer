@@ -68,7 +68,7 @@ Sections you will want first:
 
 The proposal page is served from this repository by GitHub Actions, which joins `parts/*.html` into one page and adds `assets/`. To change the page, edit the part that holds the section, not a built file.
 
-The repository also holds a browser 3D model viewer at `viewer/`. It opens on a PSA oxygen plant built in code, and it can load a `.glb`, `.obj`, `.fbx` or `.stl` model by drag and drop. It needs WebGL 2. Add `?unit=max` to the link to open it on the Max plant; the unit dropdown has all six.
+The repository also holds a browser 3D model viewer at `viewer/`. It opens on a PSA oxygen plant built in code, and the unit dropdown loads any of the six ShaBot units, built at real size: each one floats on the water or stands on its walkway. It needs WebGL 2. Add `?unit=max` to the link to open it on the Max plant.
 
 The long version of everything is `ShaBot.md`.
 
