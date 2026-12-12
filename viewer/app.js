@@ -1149,14 +1149,9 @@ const partTipText = el('partTipText');
 const hoverRay = new THREE.Raycaster();
 const hoverPoint = new THREE.Vector2();
 
-/** The nearest named part above the mesh under the pointer. */
-function partUnder(event) {
-  if (!state.model) return null;
-  const rect = canvas.getBoundingClientRect();
-  hoverPoint.set(
-    ((event.clientX - rect.left) / rect.width) * 2 - 1,
-    -((event.clientY - rect.top) / rect.height) * 2 + 1
-  );
+/** The nearest named part above the mesh at one screen point. */
+function partAt(x, y, rect) {
+  hoverPoint.set(((x - rect.left) / rect.width) * 2 - 1, -((y - rect.top) / rect.height) * 2 + 1);
   hoverRay.setFromCamera(hoverPoint, camera);
   const hits = hoverRay.intersectObject(state.model, true);
   for (let i = 0; i < hits.length; i += 1) {
@@ -1165,6 +1160,23 @@ function partUnder(event) {
       if (node.userData && node.userData.info) return node.userData.info;
       node = node.parent;
     }
+  }
+  return null;
+}
+
+// A post is only a few pixels wide, so the pointer can be close and still miss
+// it. These offsets, in pixels, give every part a small target around it.
+const PART_PROBE = [[4, 0], [-4, 0], [0, 4], [0, -4], [6, 6], [-6, 6], [6, -6], [-6, -6]];
+
+/** The nearest named part under the pointer, or close to it. */
+function partUnder(event) {
+  if (!state.model) return null;
+  const rect = canvas.getBoundingClientRect();
+  const direct = partAt(event.clientX, event.clientY, rect);
+  if (direct) return direct;
+  for (let i = 0; i < PART_PROBE.length; i += 1) {
+    const near = partAt(event.clientX + PART_PROBE[i][0], event.clientY + PART_PROBE[i][1], rect);
+    if (near) return near;
   }
   return null;
 }

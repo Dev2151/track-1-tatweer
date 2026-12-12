@@ -51,6 +51,15 @@ function pipe(points, radius, mat = MAT.steel) {
   return new THREE.Mesh(geo, mat);
 }
 
+/** Name a part for the hover label. */
+function tag(obj, name, text) {
+  obj.userData.info = { name, text };
+  return obj;
+}
+
+const PIPE_TIP = ['Gas piping', 'Pipe that carries the air and the oxygen.'];
+const GAUGE_TIP = ['Gauge', 'Dial that shows the pressure in the manifold.'];
+
 function signTexture() {
   const c = document.createElement('canvas');
   c.width = 512;
@@ -154,7 +163,7 @@ function compressor() {
   g.add(cyl(0.095, 0.095, 0.03, MAT.paintDark, 0.15, 0.47, -0.06, 20).rotateZ(Math.PI / 2));
 
   // fan on the front face, this is the animated part
-  const fan = new THREE.Group();
+  const fan = tag(new THREE.Group(), 'Compressor fan', 'Fan that cools the compressor.');
   fan.name = 'Fan';
   const hub = cyl(0.028, 0.028, 0.03, MAT.steel, 0, 0, 0, 16);
   hub.rotation.x = Math.PI / 2;
@@ -304,8 +313,19 @@ function bake(root) {
   const fan = root.getObjectByName('Fan');
   root.updateMatrixWorld(true);
 
+  // One bucket for each material and each name, so a merged mesh still answers
+  // the hover label with the name of the part it came from.
   const buckets = new Map();
   const drop = [];
+
+  function infoOf(o) {
+    let node = o;
+    while (node && node !== root) {
+      if (node.userData && node.userData.info) return node.userData.info;
+      node = node.parent;
+    }
+    return null;
+  }
 
   root.traverse((o) => {
     if (!o.isMesh) return;
@@ -314,10 +334,14 @@ function bake(root) {
       if (p === fan) return; // animated, keep it
       p = p.parent;
     }
+    const info = infoOf(o);
+    const key = info ? info.name : 'untagged';
+    if (!buckets.has(o.material)) buckets.set(o.material, new Map());
+    const byName = buckets.get(o.material);
+    if (!byName.has(key)) byName.set(key, { info, geos: [] });
     const geo = o.geometry.clone();
     geo.applyMatrix4(o.matrixWorld);
-    if (!buckets.has(o.material)) buckets.set(o.material, []);
-    buckets.get(o.material).push(geo);
+    byName.get(key).geos.push(geo);
     drop.push(o);
   });
 
@@ -326,15 +350,18 @@ function bake(root) {
     node.geometry.dispose();
   }
 
-  for (const [mat, geos] of buckets) {
-    const merged = mergeGeometries(geos, false);
-    if (merged) {
-      const mesh = new THREE.Mesh(merged, mat);
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      root.add(mesh);
+  for (const [mat, byName] of buckets) {
+    for (const bucket of byName.values()) {
+      const merged = mergeGeometries(bucket.geos, false);
+      if (merged) {
+        const mesh = new THREE.Mesh(merged, mat);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        if (bucket.info) mesh.userData.info = bucket.info;
+        root.add(mesh);
+      }
+      bucket.geos.forEach((g) => g.dispose());
     }
-    geos.forEach((g) => g.dispose());
   }
 
   // The fan turns as one piece.
@@ -374,94 +401,99 @@ export function createPSAPlant() {
   root.name = 'PSA oxygen plant';
 
   // skid
-  root.add(box(1.6, 0.1, 0.9, MAT.paintDark, 0, 0.05, 0));
-  root.add(box(1.54, 0.02, 0.84, MAT.steelDull, 0, 0.11, 0));
+  root.add(tag(box(1.6, 0.1, 0.9, MAT.paintDark, 0, 0.05, 0), 'Skid', 'Steel frame and rubber feet that carry the plant.'));
+  root.add(tag(box(1.54, 0.02, 0.84, MAT.steelDull, 0, 0.11, 0), 'Skid deck', 'Steel plate on the skid that the parts stand on.'));
   for (const [x, z] of [
     [-0.72, -0.38],
     [0.72, -0.38],
     [-0.72, 0.38],
     [0.72, 0.38],
   ]) {
-    root.add(box(0.08, 0.05, 0.08, MAT.rubber, x, 0.025, z));
+    root.add(tag(box(0.08, 0.05, 0.08, MAT.rubber, x, 0.025, z), 'Skid foot', 'Rubber foot that keeps the skid off the deck.'));
   }
   // lifting eyes
   for (const x of [-0.7, 0.7]) {
     const eye = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.008, 8, 18), MAT.yellow);
     eye.position.set(x, 0.13, -0.42);
     eye.rotation.x = Math.PI / 2;
-    root.add(eye);
+    root.add(tag(eye, 'Lifting eye', 'Eye for a crane sling.'));
   }
 
   const deck = 0.12;
 
   // compressor, left
-  const comp = compressor();
+  const comp = tag(compressor(), 'Compressor', 'Oil-free compressor. It feeds air to the beds.');
   comp.position.set(-0.52, deck, 0.02);
   root.add(comp);
 
   // air receiver behind the compressor
-  const rec = receiverTank();
+  const rec = tag(receiverTank(), 'Air receiver', 'Tank that holds the air at pressure for the beds.');
   rec.position.set(-0.52, deck + 0.22, -0.3);
   root.add(rec);
 
   // two adsorbers, centre
-  const colA = adsorber(-0.08, 0.06, 'A');
-  const colB = adsorber(0.16, 0.06, 'B');
+  const bedText = 'Sealed bed of zeolite. It takes the nitrogen out of the air.';
+  const colA = tag(adsorber(-0.08, 0.06, 'A'), 'Adsorber A', bedText);
+  const colB = tag(adsorber(0.16, 0.06, 'B'), 'Adsorber B', bedText);
   colA.position.y = deck;
   colB.position.y = deck;
   root.add(colA);
   root.add(colB);
 
   // oxygen buffer, right
-  const buf = bufferTank();
+  const buf = tag(bufferTank(), 'Oxygen buffer', 'White tank that holds the oxygen at a steady pressure.');
   buf.position.set(0.52, deck, 0.06);
   root.add(buf);
 
   // control cabinet, back right
-  const cab = cabinet();
+  const cab = tag(cabinet(), 'Controls box', 'Controller, screen and breakers for the plant.');
   cab.position.set(0.28, deck, -0.3);
   root.add(cab);
 
   // venturi injector and hose, front right
-  const ven = venturi();
+  const ven = tag(venturi(), 'Venturi injector', 'Mixes the oxygen into the water line.');
   ven.position.set(0.68, deck + 0.3, 0.34);
   root.add(ven);
 
   // oxygen sign on two posts, front left
-  const sign = signPost();
+  const sign = tag(signPost(), 'Oxygen sign', 'Warning sign. No smoking and no grease near the oxygen.');
   sign.position.set(-0.52, deck, 0.36);
   root.add(sign);
 
   // ---- piping -------------------------------------------------------
   const y = deck;
   // compressor out -> receiver
-  root.add(pipe([[ -0.52, y + 0.36, 0.02], [-0.52, y + 0.42, -0.12], [-0.52, y + 0.36, -0.3]], 0.016));
+  root.add(tag(pipe([[ -0.52, y + 0.36, 0.02], [-0.52, y + 0.42, -0.12], [-0.52, y + 0.36, -0.3]], 0.016), ...PIPE_TIP));
   // receiver -> valve manifold
-  root.add(pipe([[-0.34, y + 0.3, -0.3], [-0.2, y + 0.42, -0.2], [-0.08, y + 1.02, -0.02]], 0.014));
-  root.add(pipe([[-0.2, y + 0.42, -0.2], [0.16, y + 1.02, -0.02]], 0.014));
+  root.add(tag(pipe([[-0.34, y + 0.3, -0.3], [-0.2, y + 0.42, -0.2], [-0.08, y + 1.02, -0.02]], 0.014), ...PIPE_TIP));
+  root.add(tag(pipe([[-0.2, y + 0.42, -0.2], [0.16, y + 1.02, -0.02]], 0.014), ...PIPE_TIP));
   // manifold bar across the two columns
   const bar = cyl(0.016, 0.016, 0.34, MAT.steel, 0.04, y + 1.06, -0.02, 14);
   bar.rotation.z = Math.PI / 2;
-  root.add(bar);
+  root.add(tag(bar, 'Gas manifold', 'Bar that links the two beds to the buffer.'));
   // columns -> buffer
-  root.add(pipe([[0.16, y + 1.06, 0.02], [0.34, y + 0.9, 0.06], [0.52, y + 0.74, 0.06]], 0.013));
+  root.add(tag(pipe([[0.16, y + 1.06, 0.02], [0.34, y + 0.9, 0.06], [0.52, y + 0.74, 0.06]], 0.013), ...PIPE_TIP));
   // buffer -> venturi
-  root.add(pipe([[0.52, y + 0.78, 0.06], [0.6, y + 0.62, 0.16], [0.62, y + 0.3, 0.28]], 0.013));
+  root.add(tag(pipe([[0.52, y + 0.78, 0.06], [0.6, y + 0.62, 0.16], [0.62, y + 0.3, 0.28]], 0.013), ...PIPE_TIP));
   // gauges on the manifold
-  root.add(gauge(-0.08, y + 1.16, 0.02));
-  root.add(gauge(0.16, y + 1.16, 0.02));
+  root.add(tag(gauge(-0.08, y + 1.16, 0.02), ...GAUGE_TIP));
+  root.add(tag(gauge(0.16, y + 1.16, 0.02), ...GAUGE_TIP));
 
   // cable from the cabinet to the compressor
   root.add(
-    pipe(
-      [
-        [0.12, y + 0.2, -0.24],
-        [-0.1, y + 0.16, -0.34],
-        [-0.3, y + 0.14, -0.24],
-        [-0.42, y + 0.16, -0.12],
-      ],
-      0.012,
-      MAT.rubber
+    tag(
+      pipe(
+        [
+          [0.12, y + 0.2, -0.24],
+          [-0.1, y + 0.16, -0.34],
+          [-0.3, y + 0.14, -0.24],
+          [-0.42, y + 0.16, -0.12],
+        ],
+        0.012,
+        MAT.rubber
+      ),
+      'Cable',
+      'Cable from the controls box to the compressor.'
     )
   );
 

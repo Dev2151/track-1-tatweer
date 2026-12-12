@@ -211,12 +211,15 @@ function cabinet(w, h, d, x, z, deckY) {
  */
 function addLegs(parent, spots, deckY, h, opts) {
   const o = opts || {};
+  const name = o.name || 'Array post';
+  const text = o.text || 'Steel post that holds the panels above the deck and the boxes.';
   for (let i = 0; i < spots.length; i += 1) {
     const across = o.axis === 'x' ? spots[i][0] : spots[i][1];
     const dz = o.tilt === undefined ? 0 : across - (o.z0 || 0);
     const top = Math.max(0.02, h + 0.005 + dz * Math.sin(o.tilt || 0));
     const leg = cyl(0.045, 0.05, top, MAT.steelDull, spots[i][0], deckY + top / 2, spots[i][1], 8);
     leg.userData.leg = true;
+    tag(leg, name, text);
     parent.add(leg);
   }
 }
@@ -253,9 +256,14 @@ function buildFarm() {
   g.add(tag(pontoon(L, 0.55, 0.4, 0, W / 2 - 0.275), 'Pontoon', pontoonText));
   g.add(tag(deckPlates(L, W, deckY), 'Deck', 'Aluminium plate that carries the array and the boxes.'));
   // The array is the roof. Every other part sits in a sealed box under it.
-  g.add(tag(panelRow(4, 0, 0, deckY + 1.0, TILT), 'Solar array', 'Four 600 W panels. They charge the battery in daylight.'));
-  addLegs(g, [[-2.2, 1.1], [2.2, 1.1], [-2.2, -1.1], [2.2, -1.1]], deckY, 1.0, { tilt: TILT, z0: 0 });
-  g.add(tag(cabinet(1.15, 0.66, 0.7, -1.85, 0.7, deckY), 'Battery box', 'Sealed box with the 48 V 160 Ah battery and its fuses.'));
+  g.add(tag(panelRow(4, 0, 0, deckY + 1.0, TILT), 'Solar array', 'The panels. They charge the battery in daylight.'));
+  addLegs(g, [[-2.2, 1.1], [2.2, 1.1], [-2.2, -1.1], [2.2, -1.1]], deckY, 1.0, {
+    tilt: TILT,
+    z0: 0,
+    name: 'Array post',
+    text: 'Steel post that holds the panel roof above the boxes.',
+  });
+  g.add(tag(cabinet(1.15, 0.66, 0.7, -1.85, 0.7, deckY), 'Battery box', 'Sealed box with the battery and its fuses.'));
   // The 4G mast stands beside the roof, so it clears the panels and still sees the sky.
   g.add(tag(cyl(0.018, 0.018, 1.9, MAT.steel, -1.85, deckY + 0.95, 1.18, 8), '4G mast', 'Antenna that sends the readings to the dashboard.'));
   const jets = [];
@@ -264,11 +272,11 @@ function buildFarm() {
   for (let i = 0; i < spec.length; i += 1) {
     const sx = spec[i][0];
     const sign = spec[i][1];
-    g.add(tag(cabinet(0.62, 0.55, 0.55, sx, 0, deckY), 'Pump box', 'Sealed box with a 300 W pump and the valve for one jet.'));
+    g.add(tag(cabinet(0.62, 0.55, 0.55, sx, 0, deckY), 'Pump box', 'Sealed box with one pump and the valve for one jet.'));
     const start = [sx, deckY - 0.5, 0];
     // The jet exits 2.2 m under the waterline, in the cage, past the hull.
     const end = [sx + sign * 1.9, -2.2, 0];
-    g.add(tag(nozzle(start, end, 0.08, MAT.yellow), 'Jet nozzle', 'Pipe and diffuser head that push water out 2.2 m under the raft.'));
+    g.add(tag(nozzle(start, end, 0.08, MAT.yellow), 'Jet nozzle', 'Pipe and diffuser head. They push water out deep under the raft.'));
     jets.push({ pos: end, dir: [sign * 0.75, 0.2, 0], speed: 0.72, bore: 0.08 });
     // The intake pulls water back: a strainer under the hull, at 1.2 m.
     const suck = [sx, -1.2, 1.0];
@@ -307,15 +315,15 @@ function buildIndustrial() {
   g.add(tag(pontoon(L, 0.7, 0.5, 0, W / 2 - 0.35), 'Pontoon', 'Sealed plastic float. Two floats hold the raft up.'));
   g.add(tag(deckPlates(L, W, deckY), 'Deck', 'Aluminium plate that carries the array and the boxes.'));
   // Two rows as a roof, raised so the boxes stand under them.
-  g.add(tag(panelRow(3, -1.54, 0, deckY + 1.0, TILT, true), 'Solar array', 'Three 600 W panels. Two rows make 3,600 Wp.'));
-  g.add(tag(panelRow(3, 1.54, 0, deckY + 1.0, TILT, true), 'Solar array', 'Three 600 W panels. Two rows make 3,600 Wp.'));
+  g.add(tag(panelRow(3, -1.54, 0, deckY + 1.0, TILT, true), 'Solar array', 'The panels. Two rows, tilted to catch the sun.'));
+  g.add(tag(panelRow(3, 1.54, 0, deckY + 1.0, TILT, true), 'Solar array', 'The panels. Two rows, tilted to catch the sun.'));
   addLegs(g, [[-2.64, 1.5], [-2.64, -1.5], [-0.44, 1.5], [-0.44, -1.5]], deckY, 1.0, { tilt: TILT, z0: -1.54, axis: 'x' });
   addLegs(g, [[0.44, 1.5], [0.44, -1.5], [2.64, 1.5], [2.64, -1.5]], deckY, 1.0, { tilt: TILT, z0: 1.54, axis: 'x' });
-  g.add(tag(cabinet(1.25, 0.62, 0.8, -1.4, 0, deckY), 'Battery and inverter box', 'Sealed box with the 48 V 300 Ah battery and the 5 kW inverter.'));
+  g.add(tag(cabinet(1.25, 0.62, 0.8, -1.4, 0, deckY), 'Battery and inverter box', 'Sealed box with the battery and the inverter.'));
   g.add(tag(cabinet(0.9, 0.62, 0.7, 1.4, 0, deckY), 'Controls box', 'Sealed box with the PLC, the breakers and the 4G link.'));
   // The 4G mast stands in the gap between the two rows, so it clears both.
   g.add(tag(cyl(0.018, 0.018, 1.7, MAT.steel, 0, deckY + 0.85, 0, 8), '4G mast', 'Antenna that sends the readings to the dashboard.'));
-  g.add(tag(pipe([[-2.8, deckY + 0.1, 1.6], [-3.6, 0.55, 1.85]], 0.035, MAT.rubber), 'Shore cable', '5 kW cable to the shore. It tops the battery up when the array cannot.'));
+  g.add(tag(pipe([[-2.8, deckY + 0.1, 1.6], [-3.6, 0.55, 1.85]], 0.035, MAT.rubber), 'Shore cable', 'Cable to the shore. It tops the battery up when the array cannot.'));
   const jets = [];
   const intakes = [];
   const spec = [
@@ -326,7 +334,7 @@ function buildIndustrial() {
   ];
   for (let i = 0; i < spec.length; i += 1) {
     const p = spec[i];
-    g.add(tag(cabinet(0.66, 0.6, 0.6, p.x, p.z, deckY), p.w + ' W pump box', 'Sealed box with one pump and its valve.'));
+    g.add(tag(cabinet(0.66, 0.6, 0.6, p.x, p.z, deckY), 'Pump box', 'Sealed box with one pump and its valve.'));
     const start = [p.x, deckY - 0.5, p.z];
     const end = p.cross
       ? [p.x + p.sign * 1.6, p.depth, p.z - p.sign * 1.0]
@@ -375,11 +383,11 @@ function buildReserve() {
   g.add(tag(pontoon(L, 0.65, 0.44, 0, W / 2 - 0.325), 'Pontoon', 'Sealed plastic float. Two floats hold the raft up.'));
   g.add(tag(deckPlates(L, W, deckY), 'Deck', 'Aluminium plate that carries the array and the boxes.'));
   const T20 = THREE.MathUtils.degToRad(20);
-  g.add(tag(panelRow(4, 0, 0, deckY + 1.0, T20), 'Solar array', 'Four 660 W panels at 20 degrees. A fifth does not fit on this hull.'));
+  g.add(tag(panelRow(4, 0, 0, deckY + 1.0, T20), 'Solar array', 'The panels, tilted to catch the sun.'));
   addLegs(g, [[-2.1, 1.07], [2.1, 1.07], [-2.1, -1.07], [2.1, -1.07]], deckY, 1.0, { tilt: T20, z0: 0 });
-  g.add(tag(cabinet(1.2, 0.54, 0.6, -1.5, 0, deckY), 'Battery box', 'Sealed box with the 48 V 200 Ah battery.'));
+  g.add(tag(cabinet(1.2, 0.54, 0.6, -1.5, 0, deckY), 'Battery box', 'Sealed box with the battery.'));
   g.add(tag(cyl(0.018, 0.018, 1.9, MAT.steel, -1.5, deckY + 0.95, 1.2, 8), '4G mast', 'Antenna that sends the readings to the dashboard.'));
-  g.add(tag(cabinet(0.7, 0.54, 0.55, 0, 0, deckY), 'Pump box', 'Sealed box with the 800 W pump and the four valves.'));
+  g.add(tag(cabinet(0.7, 0.54, 0.55, 0, 0, deckY), 'Pump box', 'Sealed box with the pump and its valves.'));
   const intakes = [];
   // One intake, under the hull: four nozzles push, one strainer pulls.
   const suck = [0, -1.4, 0.4];
@@ -390,7 +398,7 @@ function buildReserve() {
   for (let i = 0; i < spots.length; i += 1) {
     const start = [0, deckY - 0.5, 0];
     const end = [spots[i][0] * 2.2, -2.4, spots[i][1] * 1.25];
-    g.add(tag(nozzle(start, end, 0.075, MAT.yellow), 'Jet nozzle', 'Pipe and diffuser head, 2.4 m under the hull.'));
+    g.add(tag(nozzle(start, end, 0.075, MAT.yellow), 'Jet nozzle', 'Pipe and diffuser head, under the hull.'));
     jets.push({ pos: end, dir: [Math.sign(spots[i][0]) * 0.8, 0.2, Math.sign(spots[i][1]) * 0.35], speed: 0.52, bore: 0.075 });
   }
   const screws = [-(L / 2) - 0.25, L / 2 + 0.25];
@@ -435,15 +443,16 @@ function buildScout() {
   g.add(tag(deckPlates(L, W, deckY, 0.04), 'Deck', 'Small plate that carries the panel and the box.'));
   const p = panelRow(1, 0, 0, deckY + 0.13, TILT);
   p.scale.setScalar(0.42);
-  g.add(tag(p, 'Solar panel, 200 W', 'Small panel that charges the 60 Ah battery.'));
+  g.add(tag(p, 'Solar panel', 'Small panel that charges the battery.'));
   // Short posts, so the tilted panel clears the deck and still reads as a roof.
-  addLegs(g, [[-0.2, -0.46], [0.2, -0.46]], deckY, 0.045);
-  addLegs(g, [[-0.2, 0.46], [0.2, 0.46]], deckY, 0.285);
+  const postTip = { name: 'Panel post', text: 'Short post that holds the panel off the deck.' };
+  addLegs(g, [[-0.2, -0.46], [0.2, -0.46]], deckY, 0.045, postTip);
+  addLegs(g, [[-0.2, 0.46], [0.2, 0.46]], deckY, 0.285, postTip);
   // Controller, battery and link in one small sealed box, with the mast on it.
-  g.add(tag(cabinet(0.34, 0.36, 0.3, -0.5, 0.3, deckY), 'Controller box', 'Sealed box with the ESP32 controller, the battery and the 4G link.'));
+  g.add(tag(cabinet(0.34, 0.36, 0.3, -0.5, 0.3, deckY), 'Controller box', 'Sealed box with the controller, the battery and the 4G link.'));
   g.add(tag(cyl(0.012, 0.012, 0.5, MAT.steel, -0.5, deckY + 0.61, 0.3, 8), '4G antenna', 'Antenna that sends each reading to the dashboard.'));
   // The oxygen probe works at 3 m, drawn to that depth.
-  const probeText = 'Reads dissolved oxygen at 3 m and sends the value over 4G.';
+  const probeText = 'Reads the oxygen in the water and sends the value over 4G.';
   g.add(tag(pipe([[0.5, deckY, -0.15], [0.55, 0.5, -0.2], [0.55, -3.0, -0.2]], 0.012, MAT.rubber), 'Oxygen probe', probeText));
   g.add(tag(cyl(0.035, 0.03, 0.16, MAT.steel, 0.55, -3.05, -0.2, 12), 'Oxygen probe', probeText));
   g.add(tag(cyl(0.09, 0.09, 0.1, MAT.paintDark, -0.55, deckY + 0.05, -0.3, 14), 'Drop camera reel', 'Hand reel for the drop camera.'));
@@ -484,7 +493,7 @@ function buildPlant() {
   g.add(tag(deckPlates(L, W, deckY), 'Deck', 'Aluminium plate that carries the plant and the rail.'));
 
   // The whole skid is one sealed cabinet: plant, compressor and controls.
-  g.add(tag(cabinet(1.75, 1.7, 1.0, -0.5, 0, deckY), 'PSA plant box', 'One sealed skid: the PSA generator, its 0.75 kW compressor and the controls.'));
+  g.add(tag(cabinet(1.75, 1.7, 1.0, -0.5, 0, deckY), 'PSA plant box', 'One sealed skid: the PSA generator, its compressor and the controls.'));
 
   // A rail on the working side and a small console.
   const rails = [-2.6, -0.2, 2.2];
@@ -497,12 +506,12 @@ function buildPlant() {
 
   // Air intake: its own box with a louvre, on the deck beside the skid.
   g.add(tag(cabinet(0.6, 0.7, 0.6, 1.3, -0.55, deckY), 'Air intake box', 'Filter and louvre. They keep salt and dust out of the beds.'));
-  g.add(pipe([[1.3, deckY + 0.6, -0.25], [1.0, deckY + 0.9, -0.1], [0.3, deckY + 1.2, -0.1]], 0.04, MAT.paintDark));
+  g.add(tag(pipe([[1.3, deckY + 0.6, -0.25], [1.0, deckY + 0.9, -0.1], [0.3, deckY + 1.2, -0.1]], 0.04, MAT.paintDark), 'Intake duct', 'Duct that carries air from the intake box to the plant.'));
 
   // Oxygen line: down the post, over the side, to the diffuser at 1.8 m.
   const head = [2.1, -1.8, 0.8];
   g.add(tag(pipe([[0.12, deckY + 1.7, 0], [1.2, deckY + 0.3, 0.4], [2.1, 0.3, 0.8]], 0.03, MAT.yellow), 'Oxygen line', 'Takes the oxygen from the plant down to the diffuser.'));
-  g.add(tag(nozzle([2.1, 0.3, 0.8], head, 0.1, MAT.yellow), 'Oxygen diffuser', 'Head that mixes the oxygen into the cage water at 1.8 m.'));
+  g.add(tag(nozzle([2.1, 0.3, 0.8], head, 0.1, MAT.yellow), 'Oxygen diffuser', 'Head that mixes the oxygen into the water below the raft.'));
   g.add(tag(mooring(L / 2, -0.7, 2.0), 'Mooring', 'Line, buoy and anchor that hold the raft on station.'));
 
   return {
@@ -537,12 +546,12 @@ function buildMax() {
   const deckY = 0.6;
   const g = new THREE.Group();
   // Its own raft: two wide pontoons and a deck.
-  g.add(tag(pontoon(L, 0.7, 0.6, 0, -(W / 2 - 0.35)), 'Pontoon', 'Sealed plastic float. Two floats lift about 6.7 t.'));
-  g.add(tag(pontoon(L, 0.7, 0.6, 0, W / 2 - 0.35), 'Pontoon', 'Sealed plastic float. Two floats lift about 6.7 t.'));
+  g.add(tag(pontoon(L, 0.7, 0.6, 0, -(W / 2 - 0.35)), 'Pontoon', 'Sealed plastic float. Two floats hold the raft up.'));
+  g.add(tag(pontoon(L, 0.7, 0.6, 0, W / 2 - 0.35), 'Pontoon', 'Sealed plastic float. Two floats hold the raft up.'));
   g.add(tag(deckPlates(L, W, deckY), 'Deck', 'Aluminium plate that carries the plant and the canopy.'));
 
   // Four adsorber beds, in one sealed cabinet so salt air cannot reach them.
-  g.add(tag(cabinet(3.7, 1.7, 1.15, -1.3, -0.55, deckY), 'Adsorber box', 'Four sealed beds of zeolite. They take the nitrogen out of the air.'));
+  g.add(tag(cabinet(3.7, 1.7, 1.15, -1.3, -0.55, deckY), 'Adsorber box', 'Sealed beds of zeolite. They take the nitrogen out of the air.'));
   // Gas manifold above the beds, on two clamps, clear of the lid and the roof.
   g.add(tag(pipe([[-3.0, deckY + 1.88, -0.55], [0.5, deckY + 1.88, -0.55]], 0.05, MAT.steelDull), 'Gas manifold', 'Collects the oxygen from the four beds.'));
   [-2.6, 0.1].forEach(function (mx) {
@@ -550,7 +559,7 @@ function buildMax() {
   });
 
   // Compressor and its fan, in their own cabinet.
-  g.add(tag(cabinet(1.4, 1.0, 0.9, 1.5, 0.55, deckY), 'Compressor box', 'Sealed box with the 4 kW oil-free compressor and its cooling fan.'));
+  g.add(tag(cabinet(1.4, 1.0, 0.9, 1.5, 0.55, deckY), 'Compressor box', 'Sealed box with the oil-free compressor and its cooling fan.'));
 
   // Oxygen buffer, boxed as well.
   g.add(tag(cabinet(1.8, 0.95, 0.85, -1.4, 1.0, deckY), 'Oxygen buffer box', 'Holds the oxygen at a steady pressure before the line.'));
@@ -561,16 +570,17 @@ function buildMax() {
   // A canopy over the deck. Two rows of six, 0.4 m apart in depth, and the
   // back row is 0.62 m higher, so no row shades the one in front of it.
   const canopyY = deckY + 1.9;
-  const canopyText = 'Six 600 W panels. Two rows make 13 kWp.';
+  const canopyText = 'The panels over the deck. Two rows, tilted so no row shades the one in front.';
   g.add(tag(panelRow(6, 0, 1.3, canopyY, TILT), 'Solar canopy', canopyText));
   g.add(tag(panelRow(6, 0, -1.3, canopyY + 0.62, TILT), 'Solar canopy', canopyText));
   const legs = [-3.4, 0, 3.4];
+  const postText = 'Steel post that holds the canopy above the deck.';
   for (let i = 0; i < legs.length; i += 1) {
-    g.add(cyl(0.05, 0.05, canopyY - deckY, MAT.steelDull, legs[i], (canopyY + deckY) / 2, 1.3, 8));
-    g.add(cyl(0.05, 0.05, canopyY + 0.62 - deckY, MAT.steelDull, legs[i], (canopyY + 0.62 + deckY) / 2, -1.3, 8));
+    g.add(tag(cyl(0.05, 0.05, canopyY - deckY, MAT.steelDull, legs[i], (canopyY + deckY) / 2, 1.3, 8), 'Canopy post', postText));
+    g.add(tag(cyl(0.05, 0.05, canopyY + 0.62 - deckY, MAT.steelDull, legs[i], (canopyY + 0.62 + deckY) / 2, -1.3, 8), 'Canopy post', postText));
   }
   [-1.3, 1.3].forEach(function (z) {
-    g.add(box(7.2, 0.08, 0.08, MAT.steelDull, 0, canopyY + 0.02 + (z < 0 ? 0.62 : 0), z));
+    g.add(tag(box(7.2, 0.08, 0.08, MAT.steelDull, 0, canopyY + 0.02 + (z < 0 ? 0.62 : 0), z), 'Canopy beam', 'Steel beam that ties the canopy posts together.'));
   });
 
   // Oxygen line to four diffuser heads, one per cage side.
@@ -586,7 +596,7 @@ function buildMax() {
   }
   // Air intake: its own box with a louvre, and a duct to the compressor box.
   g.add(tag(cabinet(0.6, 0.9, 0.6, 2.4, -0.4, deckY), 'Intake box', 'Air intake with a louvre. It keeps spray out of the compressor.'));
-  g.add(pipe([[2.4, deckY + 0.7, -0.1], [2.1, deckY + 0.72, 0.05], [1.9, deckY + 0.78, 0.3]], 0.05, MAT.paintDark));
+  g.add(tag(pipe([[2.4, deckY + 0.7, -0.1], [2.1, deckY + 0.72, 0.05], [1.9, deckY + 0.78, 0.3]], 0.05, MAT.paintDark), 'Intake duct', 'Duct that carries air from the intake box to the compressor box.'));
   g.add(tag(mooring(L / 2, -1.0, 2.4), 'Mooring', 'Line, buoy and anchor that hold the raft on station.'));
 
   return {
