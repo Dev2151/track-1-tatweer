@@ -598,15 +598,19 @@ function buildMax() {
     }
   }
 
-  // Oxygen line to four diffuser heads, one per cage side.
-  g.add(tag(pipe([[-4, deckY - 0.06, 0], [4, deckY - 0.06, 0]], 0.05, MAT.yellow), 'Oxygen line', 'Yellow line that feeds the four diffuser heads.'));
+  // Oxygen line to four diffuser heads, one per cage side. It runs on the deck
+  // along the back edge, in front of the canopy line, so it stays in sight.
+  const oxText = 'Yellow line that feeds the four diffuser heads.';
+  g.add(tag(pipe([[-5.0, deckY + 0.08, -2.75], [5.0, deckY + 0.08, -2.75]], 0.05, MAT.yellow), 'Oxygen line', oxText));
   const heads = [[4.7, 2.4], [4.7, -2.4], [-4.7, 2.4], [-4.7, -2.4]];
   const jets = [];
   for (let i = 0; i < heads.length; i += 1) {
     const hx = heads[i][0];
     const hz = heads[i][1];
+    const start = [hx, deckY + 0.06, hz * 0.45];
+    g.add(tag(pipe([[hx, deckY + 0.08, -2.7], [hx, deckY + 0.08, hz * 0.45]], 0.04, MAT.yellow), 'Oxygen line', oxText));
     const end = [hx * 1.25, -2.6, hz * 1.4];
-    g.add(tag(nozzle([hx, deckY - 0.1, hz * 0.45], end, 0.12, MAT.yellow), 'Oxygen diffuser', 'Head that puts the oxygen into the water at one cage side.'));
+    g.add(tag(nozzle(start, end, 0.12, MAT.yellow), 'Oxygen diffuser', 'Head that puts the oxygen into the water at one cage side.'));
     jets.push({ pos: end, dir: [Math.sign(hx) * 0.35, 0.35, Math.sign(hz) * 0.3], speed: 0.5, bore: 0.12 });
   }
   // Air intake: its own box with a louvre, and a duct to the compressor box.
