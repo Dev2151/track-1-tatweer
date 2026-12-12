@@ -12,13 +12,13 @@ A sea cage stops mixing at night. The water at 3 m goes still, and the fish use 
 
 ## The four units
 
-| Unit | What it does | Price |
-| --- | --- | --- |
-| **Scout** | Watches one cage: oxygen, temperature, net photos | 4,800 AED |
-| **Farm** | Mixes four cages in rotation | 32,000 AED |
-| **Industrial** | Mixes hard, adds oxygen, runs on solar and a cable | 64,000 AED |
-| **Reserve** | Holds one mangrove channel mouth | Partnership |
-| **Max** | Oxygen plant for four cages: 6 Nm3/h, 13 kWp, 72 kWh | 165,000 AED |
+| Unit | What it does | Weight, dry | Price |
+| --- | --- | --- | --- |
+| **Scout** | Watches one cage: oxygen, temperature, net photos | 62 kg | 4,800 AED |
+| **Farm** | Mixes four cages in rotation | 404 kg | 32,000 AED |
+| **Industrial** | Mixes hard, adds oxygen, runs on solar and a cable | 648 kg | 64,000 AED |
+| **Reserve** | Holds one mangrove channel mouth | 457 kg | Partnership |
+| **Max** | Oxygen plant for four cages: 6 Nm3/h, 13 kWp, 72 kWh | 3,271 kg | 165,000 AED |
 
 ## The numbers that matter
 
@@ -39,7 +39,7 @@ No subscription. No licence fee.
 One plant, four cages, the whole night. 41 to 55 kg of oxygen into the water for 2.6 AED a kilogram, against 8 to 12 for the standard plant. A 6 Nm3/h custom skid, a 13 kWp array and a 72 kWh pack. The shore cable adds 3 kWh and no more.
 
 Live model: https://dev2151.github.io/track-1-tatweer/viewer/?unit=max
-Section 25 of the site has the parts list and the same model embedded.
+Section 25 of the site has the parts list, with the weight of every part, and the same model embedded.
 
 ## What it is not
 

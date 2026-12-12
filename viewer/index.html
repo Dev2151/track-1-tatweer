@@ -244,6 +244,28 @@
       .collapse:hover, .collapse:focus-visible { background: var(--paper); color: var(--ink); outline: none; }
 
       .panel-body { overflow-y: auto; padding: 0.8rem; }
+
+      /* ---------- weight list ---------- */
+      .group[hidden] { display: none; }
+      .parts {
+        display: grid;
+        gap: 0;
+        max-height: 208px;
+        overflow-y: auto;
+        border: 2px solid var(--ink);
+      }
+      .part-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding: 0.22rem 0.4rem;
+        border-top: 1px solid var(--fog);
+        font-size: 0.6rem;
+        font-weight: 500;
+      }
+      .part-row:first-child { border-top: 0; }
+      .part-row b { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .parts-note { margin-top: 0.4rem; font-size: 0.56rem; line-height: 1.35; color: #3b3830; }
       .panel.collapsed .panel-body { display: none; }
 
       .group { border-top: 2px solid var(--ink); padding-top: 0.7rem; margin-top: 0.7rem; }
@@ -784,6 +806,7 @@
         <div><span>Draw calls</span><b id="sCalls">–</b></div>
         <div><span>Meshes</span><b id="sMeshes">–</b></div>
         <div><span>Size</span><b id="sSize">–</b></div>
+        <div><span>Weight</span><b id="sWeight">–</b></div>
       </div>
 
       <section class="cov" id="covPanel" hidden aria-label="Area each model can cover">
@@ -798,6 +821,12 @@
           <button class="collapse" id="collapseBtn" type="button" aria-expanded="true" aria-controls="panelBody" title="Collapse panel">-</button>
         </div>
         <div class="panel-body" id="panelBody">
+          <div class="group" id="weightGroup" hidden>
+            <span class="label">Weight, dry</span>
+            <div class="readout"><span>Whole unit</span><b id="weightTotal">–</b></div>
+            <div class="parts" id="partsList"></div>
+            <p class="parts-note">Each part, in kilograms. Fouling adds up to 120 kg by the end of a season. Every part except the panels sits in a sealed cabinet.</p>
+          </div>
           <div class="group">
             <span class="label">Camera</span>
             <div class="seg" role="group" aria-label="Camera presets">

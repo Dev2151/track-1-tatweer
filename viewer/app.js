@@ -878,9 +878,35 @@ function loadUnit(kind) {
   unitState.fitPos = built.object.position.clone();
   unitState.realSize = real;
   state.realSize = real;
+  showWeight(built);
   setName(`${built.label} · ${real.x.toFixed(1)} × ${real.y.toFixed(1)} × ${real.z.toFixed(1)} m`);
   updateStatsText();
   el('unitSelect').value = kind;
+}
+
+/** Show the unit's dry weight and the weight of each part in the panel. */
+function kgText(kg) {
+  return (Number(kg) || 0).toLocaleString('en-US') + ' kg';
+}
+
+function showWeight(built) {
+  const group = el('weightGroup');
+  const list = el('partsList');
+  const total = el('weightTotal');
+  const stat = el('sWeight');
+  const parts = (built && built.parts) || [];
+  const sum = built && built.weight ? built.weight : 0;
+  if (stat) stat.textContent = parts.length ? kgText(sum) : '–';
+  if (!group || !list || !total) return;
+  group.hidden = parts.length === 0;
+  list.innerHTML = '';
+  parts.forEach(function (p) {
+    const row = document.createElement('div');
+    row.className = 'part-row';
+    row.innerHTML = '<span>' + escapeHtml(p[0]) + '</span><b>' + kgText(p[1]) + '</b>';
+    list.appendChild(row);
+  });
+  total.textContent = parts.length ? kgText(sum) : '–';
 }
 
 /** Put the person and the banana on a float at the left side of the model. */

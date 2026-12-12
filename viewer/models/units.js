@@ -81,10 +81,12 @@ function panelRow(count, x0, z, y, tilt, rot) {
     ));
     panel.position.set(px, 0.08, 0);
     panel.rotation.x = -tilt;
+    panel.userData.panel = true;
     g.add(panel);
   }
   g.position.set(x0, y, z);
   if (rot) g.rotation.y = Math.PI / 2;
+  g.userData.array = true;
   return g;
 }
 
@@ -106,17 +108,6 @@ function deckPlates(length, width, y, thick) {
   const g = new THREE.Group();
   g.add(box(length, t, width, MAT.paint, 0, y - t / 2, 0));
   g.add(box(length + 0.04, 0.04, width + 0.04, MAT.steelDull, 0, y - t - 0.02, 0));
-  return g;
-}
-
-function pumpShroud(x, z, deckY, watt) {
-  const g = new THREE.Group();
-  g.add(cyl(0.15, 0.15, 0.5, MAT.steelDull, 0, deckY - 0.28, 0, 16));
-  g.add(cyl(0.09, 0.09, 0.42, MAT.paintDark, 0, deckY - 0.28, 0, 16));
-  g.add(box(0.06, 0.12, 0.06, MAT.steel, -0.1, deckY - 0.06, 0));
-  g.add(box(0.06, 0.12, 0.06, MAT.steel, 0.1, deckY - 0.06, 0));
-  g.position.set(x, 0, z);
-  g.userData.watt = watt;
   return g;
 }
 
@@ -180,23 +171,41 @@ function groundScrew(x, z, topY) {
   return g;
 }
 
-function controls(x, z, deckY, mastHeight) {
-  const h = mastHeight || 0.9;
+/**
+ * A sealed cabinet for one group of parts.
+ *
+ * Salt air, spray and sun stop at the skin. The body is painted steel, the lid
+ * overhangs the door, two hinges and a latch hold it shut, a louvre lets heat
+ * out and keeps water out, and a gland takes the cable. Only the solar panels
+ * are left open, because they need the sun.
+ */
+function cabinet(w, h, d, x, z, deckY) {
   const g = new THREE.Group();
-  g.add(box(0.42, 0.22, 0.3, MAT.paintDark, 0, deckY + 0.11, 0));
-  g.add(box(0.2, 0.02, 0.12, MAT.yellow, 0, deckY + 0.225, 0));
-  g.add(cyl(0.018, 0.022, h, MAT.steel, 0.16, deckY + 0.22 + h / 2, -0.1, 10));
-  g.add(cyl(0.006, 0.006, 0.5, MAT.steel, 0.16, deckY + 0.22 + h + 0.25, -0.1, 8));
+  const base = deckY;
+  const y = base + h / 2;
+  g.add(box(w, h, d, MAT.paint, 0, y, 0));
+  g.add(box(w + 0.06, 0.04, d + 0.06, MAT.paintDark, 0, base + h + 0.02, 0));
+  // Door seam, hinges and latch on the front face.
+  g.add(box(w - 0.08, 0.012, 0.008, MAT.paintDark, 0, y, d / 2 + 0.004));
+  g.add(cyl(0.012, 0.012, 0.09, MAT.steelDull, -w / 2 + 0.05, base + h - 0.12, d / 2 + 0.014, 8));
+  g.add(cyl(0.012, 0.012, 0.09, MAT.steelDull, -w / 2 + 0.05, base + 0.14, d / 2 + 0.014, 8));
+  g.add(box(0.05, 0.03, 0.02, MAT.steel, w / 2 - 0.09, y, d / 2 + 0.014));
+  // Louvred vent, low on the door, over the battery or the pump.
+  for (let i = 0; i < 4; i += 1) {
+    g.add(box(w * 0.34, 0.014, 0.012, MAT.paintDark, 0, base + 0.15 + i * 0.035, d / 2 + 0.006));
+  }
+  // Cable gland underneath.
+  g.add(cyl(0.028, 0.028, 0.06, MAT.rubber, w / 2 - 0.12, base + 0.02, -d / 2 + 0.07, 10));
   g.position.set(x, 0, z);
+  g.userData.enclosure = { w: w, h: h, d: d, deckY: deckY };
   return g;
 }
 
-function batteryBox(x, z, deckY, w, h, d) {
-  const g = new THREE.Group();
-  g.add(box(w, h, d, MAT.paintDark, 0, deckY - 0.06 - h / 2, 0));
-  g.add(box(w + 0.04, 0.03, d + 0.04, MAT.steelDull, 0, deckY - 0.06 - h, 0));
-  g.position.set(x, 0, z);
-  return g;
+/** Posts under a raised panel row: the array is a roof over the boxes. */
+function addLegs(parent, spots, deckY, h) {
+  for (let i = 0; i < spots.length; i += 1) {
+    parent.add(cyl(0.045, 0.05, h, MAT.steelDull, spots[i][0], deckY + h / 2, spots[i][1], 8));
+  }
 }
 
 /** A mooring line from the hull to a small buoy, with an anchor line below. */
@@ -217,16 +226,18 @@ function buildFarm() {
   g.add(pontoon(L, 0.55, 0.4, 0, -(W / 2 - 0.275)));
   g.add(pontoon(L, 0.55, 0.4, 0, W / 2 - 0.275));
   g.add(deckPlates(L, W, deckY));
-  g.add(panelRow(4, 0, 0, deckY, TILT));
-  g.add(controls(-2.2, 0.9, deckY));
-  g.add(batteryBox(2.0, 0.85, deckY, 0.6, 0.35, 0.45));
+  // The array is the roof. Every other part sits in a sealed box under it.
+  g.add(panelRow(4, 0, 0, deckY + 1.0, TILT));
+  addLegs(g, [[-2.2, 1.0], [2.2, 1.0], [-2.2, -1.0], [2.2, -1.0]], deckY, 1.0);
+  g.add(cabinet(1.15, 0.66, 0.7, -1.85, 0.7, deckY));
+  g.add(cyl(0.012, 0.012, 0.6, MAT.steel, -1.85, deckY + 0.96, 0.7, 8));
   const jets = [];
   const intakes = [];
   const spec = [[-2.3, 1], [2.3, -1]];
   for (let i = 0; i < spec.length; i += 1) {
     const sx = spec[i][0];
     const sign = spec[i][1];
-    g.add(pumpShroud(sx, 0, deckY, 300));
+    g.add(cabinet(0.62, 0.55, 0.55, sx, 0, deckY));
     const start = [sx, deckY - 0.5, 0];
     // The jet exits 2.2 m under the waterline, in the cage, past the hull.
     const end = [sx + sign * 1.9, -2.2, 0];
@@ -268,10 +279,13 @@ function buildIndustrial() {
   g.add(pontoon(L, 0.7, 0.5, 0, -(W / 2 - 0.35)));
   g.add(pontoon(L, 0.7, 0.5, 0, W / 2 - 0.35));
   g.add(deckPlates(L, W, deckY));
-  g.add(panelRow(3, -1.54, 0, deckY, TILT, true));
-  g.add(panelRow(3, 1.54, 0, deckY, TILT, true));
-  g.add(controls(-2.4, 1.4, deckY, 1.1));
-  g.add(batteryBox(2.3, 1.4, deckY, 0.7, 0.45, 0.55));
+  // Two rows as a roof, raised so the boxes stand under them.
+  g.add(panelRow(3, -1.54, 0, deckY + 1.0, TILT, true));
+  g.add(panelRow(3, 1.54, 0, deckY + 1.0, TILT, true));
+  addLegs(g, [[-1.54, 1.5], [-1.54, -1.5], [1.54, 1.5], [1.54, -1.5]], deckY, 1.0);
+  g.add(cabinet(1.25, 0.78, 0.8, -1.4, 0, deckY));
+  g.add(cabinet(0.9, 0.7, 0.7, 1.4, 0, deckY));
+  g.add(cyl(0.012, 0.012, 0.7, MAT.steel, 1.4, deckY + 1.05, 0, 8));
   g.add(pipe([[-2.8, deckY + 0.1, 1.6], [-3.6, 0.55, 1.85]], 0.035, MAT.rubber));
   const jets = [];
   const intakes = [];
@@ -283,7 +297,7 @@ function buildIndustrial() {
   ];
   for (let i = 0; i < spec.length; i += 1) {
     const p = spec[i];
-    g.add(pumpShroud(p.x, p.z, deckY, p.w));
+    g.add(cabinet(0.66, 0.6, 0.6, p.x, p.z, deckY));
     const start = [p.x, deckY - 0.5, p.z];
     const end = p.cross
       ? [p.x + p.sign * 1.6, p.depth, p.z - p.sign * 1.0]
@@ -332,10 +346,11 @@ function buildReserve() {
   g.add(pontoon(L, 0.65, 0.44, 0, W / 2 - 0.325));
   g.add(deckPlates(L, W, deckY));
   const T20 = THREE.MathUtils.degToRad(20);
-  g.add(panelRow(4, 0, 0, deckY, T20));
-  g.add(controls(-1.9, 1.15, deckY, 1.2));
-  g.add(batteryBox(1.9, 1.15, deckY, 0.65, 0.4, 0.5));
-  g.add(pumpShroud(0, 0, deckY, 800));
+  g.add(panelRow(4, 0, 0, deckY + 1.0, T20));
+  addLegs(g, [[-2.1, 1.0], [2.1, 1.0], [-2.1, -1.0], [2.1, -1.0]], deckY, 1.0);
+  g.add(cabinet(1.2, 0.7, 0.6, -1.5, 0, deckY));
+  g.add(cyl(0.012, 0.012, 0.65, MAT.steel, -1.5, deckY + 1.0, 0, 8));
+  g.add(cabinet(0.7, 0.6, 0.55, 0, 0, deckY));
   const intakes = [];
   // One intake, under the hull: four nozzles push, one strainer pulls.
   const suck = [0, -1.4, 0.4];
@@ -392,9 +407,9 @@ function buildScout() {
   const p = panelRow(1, 0, 0, deckY, TILT);
   p.scale.setScalar(0.42);
   g.add(p);
-  g.add(cyl(0.02, 0.024, 0.75, MAT.steel, -0.5, deckY + 0.37, 0.3, 10));
-  g.add(box(0.2, 0.16, 0.14, MAT.paintDark, -0.5, deckY + 0.79, 0.3));
-  g.add(batteryBox(0.3, 0.15, deckY, 0.3, 0.18, 0.24));
+  // Controller, battery and link in one small sealed box, with the mast on it.
+  g.add(cabinet(0.34, 0.36, 0.3, -0.5, 0.3, deckY));
+  g.add(cyl(0.012, 0.012, 0.5, MAT.steel, -0.5, deckY + 0.61, 0.3, 8));
   // The oxygen probe works at 3 m, drawn to that depth.
   g.add(pipe([[0.5, deckY, -0.15], [0.55, 0.5, -0.2], [0.55, -3.0, -0.2]], 0.012, MAT.rubber));
   g.add(cyl(0.035, 0.03, 0.16, MAT.steel, 0.55, -3.05, -0.2, 12));
@@ -435,13 +450,8 @@ function buildPlant() {
   g.add(pontoon(L, 0.55, 0.5, 0, W / 2 - 0.275));
   g.add(deckPlates(L, W, deckY));
 
-  // The skid sits on the deck.
-  g.add(box(1.7, 0.12, 0.95, MAT.steelDull, -0.5, deckY + 0.06, 0));
-  g.add(box(1.6, 1.4, 0.9, MAT.paint, -0.5, deckY + 0.82, 0));
-  g.add(box(1.62, 0.06, 0.92, MAT.paintDark, -0.5, deckY + 1.53, 0));
-  g.add(box(0.5, 0.3, 0.02, MAT.yellow, -0.5, deckY + 1.31, 0.46));
-  g.add(cyl(0.16, 0.16, 0.55, MAT.steelDull, -1.12, deckY + 1.75, 0, 16));
-  g.add(cyl(0.12, 0.12, 0.4, MAT.steel, 0.12, deckY + 1.68, 0, 16));
+  // The whole skid is one sealed cabinet: plant, compressor and controls.
+  g.add(cabinet(1.75, 1.7, 1.0, -0.5, 0, deckY));
 
   // A rail on the working side and a small console.
   const rails = [-2.6, -0.2, 2.2];
@@ -449,7 +459,7 @@ function buildPlant() {
     g.add(cyl(0.03, 0.03, 0.9, MAT.steelDull, rails[i], deckY + 0.45, 1.05, 8));
   }
   g.add(box(5.2, 0.05, 0.05, MAT.steelDull, -0.2, deckY + 0.9, 1.05));
-  g.add(controls(1.6, 0.35, deckY));
+  g.add(cabinet(0.5, 0.45, 0.45, 1.6, 0.35, deckY));
 
   // Air intake: a filter with a grille, on the deck beside the skid.
   g.add(cyl(0.17, 0.17, 0.55, MAT.steelDull, 1.3, deckY + 0.6, -0.55, 14));
@@ -463,7 +473,7 @@ function buildPlant() {
 
   // Oxygen line: down the post, over the side, to the diffuser at 1.8 m.
   const head = [2.1, -1.8, 0.8];
-  g.add(pipe([[0.12, deckY + 1.92, 0], [1.2, deckY + 0.3, 0.4], [2.1, 0.3, 0.8]], 0.03, MAT.yellow));
+  g.add(pipe([[0.12, deckY + 1.7, 0], [1.2, deckY + 0.3, 0.4], [2.1, 0.3, 0.8]], 0.03, MAT.yellow));
   g.add(nozzle([2.1, 0.3, 0.8], head, 0.1, MAT.yellow));
   g.add(mooring(L / 2, -0.7, 2.0));
 
@@ -483,7 +493,7 @@ function buildPlant() {
       ['Shared', '6,500 AED a cage over four cages'],
       ['Buy it if', 'Dawn losses, over 15 kg/m3, cage over 200,000 AED'],
     ],
-    assumed: ['The 1.8 m diffuser depth is a design layout. Air comes in above the deck, so there is no water intake.'],
+    assumed: ['The 1.8 m diffuser depth is a design layout. Air comes in above the deck, so there is no water intake.', 'ShaBot.md 18.3 puts this plant on the walkway at 217 kg. This model puts it on its own raft, 428 kg with the float and the mooring.'],
     intakes: [],
     jets: [{ pos: head, dir: [0.15, 0.4, 0.1], speed: 0.45, bore: 0.1 }],
   };
@@ -503,27 +513,18 @@ function buildMax() {
   g.add(pontoon(L, 0.7, 0.6, 0, W / 2 - 0.35));
   g.add(deckPlates(L, W, deckY));
 
-  // Four adsorber beds, so the output stays steady while one bed purges.
-  for (let i = 0; i < 4; i += 1) {
-    const x = -2.8 + i * 0.95;
-    g.add(cyl(0.22, 0.22, 1.8, MAT.steel, x, deckY + 0.96, -0.6, 18));
-    g.add(cyl(0.24, 0.24, 0.08, MAT.steelDull, x, deckY + 1.9, -0.6, 18));
-    g.add(cyl(0.24, 0.24, 0.08, MAT.steelDull, x, deckY + 0.06, -0.6, 18));
-  }
-  g.add(pipe([[-3.2, deckY + 2.0, -0.6], [2.2, deckY + 2.0, -0.6]], 0.05, MAT.steelDull));
+  // Four adsorber beds, in one sealed cabinet so salt air cannot reach them.
+  g.add(cabinet(3.7, 1.95, 1.15, -1.3, -0.55, deckY));
+  g.add(pipe([[-3.0, deckY + 2.0, -0.55], [0.5, deckY + 2.0, -0.55]], 0.05, MAT.steelDull));
 
-  // Compressor and its fan.
-  g.add(box(1.2, 0.8, 0.8, MAT.paintDark, 1.5, deckY + 0.46, 0.5));
-  g.add(cyl(0.3, 0.3, 0.06, MAT.steelDull, 1.5, deckY + 0.9, 0.5, 20));
+  // Compressor and its fan, in their own cabinet.
+  g.add(cabinet(1.4, 1.0, 0.9, 1.5, 0.55, deckY));
 
-  // Oxygen buffer, lying along the deck.
-  const tank = cyl(0.35, 0.35, 1.6, MAT.steel, -1.4, deckY + 0.5, 1.0, 20);
-  tank.rotation.z = Math.PI / 2;
-  g.add(tank);
+  // Oxygen buffer, boxed as well.
+  g.add(cabinet(1.8, 0.95, 0.85, -1.4, 1.0, deckY));
 
-  // Control cabinet.
-  g.add(box(0.6, 0.9, 0.4, MAT.paintDark, 3.0, deckY + 0.51, 0.9));
-  g.add(box(0.3, 0.2, 0.02, MAT.yellow, 3.0, deckY + 0.75, 1.11));
+  // Controls and the link.
+  g.add(cabinet(0.7, 1.0, 0.55, 3.0, 0.9, deckY));
 
   // A canopy over the deck. Two rows of six, 0.4 m apart in depth, and the
   // back row is 0.62 m higher, so no row shades the one in front of it.
@@ -572,12 +573,12 @@ function buildMax() {
       ['Made a night', '69 kg in 8 h'],
       ['Into the water', '41 to 55 kg'],
       ['Covers', '4 cages, 10 to 14 kg each'],
-      ['Power', '6.6 kW, 53 kWh a night'],
-      ['Array', '13 kWp, 75 kWh pack'],
+      ['Power', '5.0 kW compressor, 40 kWh a night'],
+      ['Array', '13 kWp, 72 kWh pack'],
       ['Cable', '3 kWh top-up only'],
       ['Cost', '141,300 AED, 2.6 AED a kg'],
     ],
-    assumed: ['The 2.6 m diffuser depth is a design layout. Air comes in above the deck, so there is no water intake.'],
+    assumed: ['The compressor is the 4 kW oil-free unit from ShaBot.md section 18.4. The 5.0 kW figure is the compressor plus controls and cooling fan. It is not the full farm load. The 72 kWh pack is the battery pack, not the plant power draw.'],
     intakes: [],
     jets: jets,
   };
@@ -591,6 +592,98 @@ const BUILDERS = {
   plant: buildPlant,
   max: buildMax,
 };
+
+/**
+ * The weight of every part, dry, in kilograms.
+ *
+ * ShaBot.md section 18 and Appendix A list the same parts with the same
+ * numbers, so the panel in the viewer and the document never disagree.
+ * The float row is the two pontoons and the deck together. Labour rows have
+ * no weight, so they are not here.
+ */
+const PARTS = {
+  scout: [
+    ['Pontoons and deck', 20],
+    ['Panel, 200 W', 9],
+    ['Controller and battery, 60 Ah', 19],
+    ['DO probe', 2],
+    ['Camera and reel', 3],
+    ['Cables and fittings', 3],
+    ['Mooring', 6],
+  ],
+  farm: [
+    ['Pontoons and deck, 5.2 x 2.6 m', 150],
+    ['Panels, 4 x 600 W', 108],
+    ['Tilt frame and rails', 30],
+    ['MPPT controllers, 4', 6],
+    ['Battery, 48 V 160 Ah, 7.68 kWh', 55],
+    ['Pumps, 2 x 300 W', 12],
+    ['Nozzles, 2 x 80 mm', 6],
+    ['Cables, glands, fuses', 7],
+    ['Controller, GPS, leak sensor', 2],
+    ['4G module and antenna', 1],
+    ['Optical DO probe', 2],
+    ['Mooring and snubbers', 25],
+  ],
+  industrial: [
+    ['Pontoons and deck, 5.6 x 3.6 m', 220],
+    ['Panels, 6 x 600 W', 144],
+    ['MPPT controllers, 6', 9],
+    ['Hybrid inverter, 5 kW', 18],
+    ['Shore cable, 5 kW, 60 m', 35],
+    ['Battery, 48 V 300 Ah, 14.4 kWh', 100],
+    ['Pumps, 2 x 800 W and 2 x 300 W', 40],
+    ['Nozzles, 2 x 110 mm and 2 x 70 mm', 12],
+    ['Ground screws and mooring', 30],
+    ['Cables, glands, fuses, breakers', 16],
+    ['PLC and enclosure', 14],
+    ['4G module and mast', 6],
+    ['Optical DO probes, 2', 4],
+  ],
+  reserve: [
+    ['Pontoons and deck, 4.8 x 3.0 m', 155],
+    ['Panels, 5 x 660 W', 130],
+    ['MPPT controllers, 5', 8],
+    ['Battery, 48 V 200 Ah, 9.60 kWh', 72],
+    ['Pump, 800 W', 14],
+    ['Nozzles, 4 x 75 mm', 10],
+    ['Ground screws and mooring', 40],
+    ['Cables, glands, fuses', 16],
+    ['Controller, GPS, leak sensor', 2],
+    ['4G module and mast', 8],
+    ['Optical DO probe', 2],
+  ],
+  plant: [
+    ['Pontoons and deck, 6 x 2.4 m', 175],
+    ['PSA generator, 1 Nm3/h', 165],
+    ['Oil-free compressor, 0.75 kW', 40],
+    ['Oxygen line and injectors', 12],
+    ['Controller and cabinet', 8],
+    ['Cables and fittings', 10],
+    ['Mooring', 18],
+  ],
+  max: [
+    ['PSA generator, 6 Nm3/h, four beds', 1150],
+    ['Oil-free compressor, 4 kW, 10 bar', 180],
+    ['Panels, 22 x 600 W', 550],
+    ['MPPT controllers, 22', 33],
+    ['Hybrid inverter, 6 kW', 28],
+    ['Battery, 72 kWh, 1,500 Ah', 600],
+    ['Battery frame, mounts, hull brace', 140],
+    ['Walkway and frame', 420],
+    ['Oxygen line and injectors', 70],
+    ['Shore umbilical, plug, strain relief', 55],
+    ['Installation and oxygen safety kit', 45],
+  ],
+};
+
+/** Add the part weights and the total to a built unit. */
+function withWeight(kind, built) {
+  const parts = PARTS[kind] || [];
+  built.parts = parts;
+  built.weight = parts.reduce(function (sum, p) { return sum + p[1]; }, 0);
+  return built;
+}
 
 export const UNIT_ORDER = ['scout', 'farm', 'industrial', 'reserve', 'plant', 'max'];
 
@@ -606,5 +699,5 @@ export const UNIT_NAMES = {
 export function buildUnit(kind) {
   const make = BUILDERS[kind];
   if (!make) throw new Error('No unit called ' + kind);
-  return make();
+  return withWeight(kind, make());
 }

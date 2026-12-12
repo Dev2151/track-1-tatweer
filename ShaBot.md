@@ -50,14 +50,15 @@ Appendix B. The PSA oxygen plant, in detail
 
 **The machine.** A floating solar platform that draws water from 3 m and pushes it back out near the surface through jets. It runs at night on stored sunlight. Where there is a shore cable, it uses both, and the cable carries the heavy work.
 
-**Four units, one platform:**
+**Four units and the Max oxygen package, one platform:**
 
-| Unit | What it does | Build | Price |
-| --- | --- | --- | --- |
-| Scout | Watches one cage: oxygen, temperature, net photos | 3,970 | 4,800 |
-| Farm | Mixes four cages in rotation | 26,300 | 32,000 |
-| Industrial | Mixes hard, adds oxygen, runs on solar and cable | 52,200 | 64,000 |
-| Reserve | Holds one mangrove channel mouth | 31,550 | Partnership |
+| Unit | What it does | Build | Price | Weight, dry |
+| --- | --- | --- | --- | --- |
+| Scout | Watches one cage: oxygen, temperature, net photos | 3,970 | 4,800 | 62 kg |
+| Farm | Mixes four cages in rotation | 26,300 | 32,000 | 404 kg |
+| Industrial | Mixes hard, adds oxygen, runs on solar and cable | 52,200 | 64,000 | 648 kg |
+| Reserve | Holds one mangrove channel mouth | 31,550 | Partnership | 457 kg |
+| Max | Oxygen plant for four cages: 41 to 55 kg a night | 141,300 | 165,000 | 3,271 kg |
 
 **The three claims, and how each is tested:**
 
@@ -89,13 +90,13 @@ All prices in AED, VAT excluded. Build includes parts, assembly, transport to si
 
 ### 3.1 The four units
 
-| Model | Job | Controller | Build | Price |
-| --- | --- | --- | --- | --- |
-| **ShaBot Scout** | Watch one cage | ESP32 | 3,970 | 4,800 |
-| **ShaBot Farm, budget** | Mix four cages, small budget | ESP32 | 16,500 | 20,000 |
-| **ShaBot Farm, towed** | Mix four cages | ESP32 | 26,300 | 32,000 |
-| **ShaBot Farm, driven** | Mix four cages, moved from the office | ESP32 | 27,750 | 34,000 |
-| **ShaBot Reserve** | Mix one channel mouth | ESP32 | 31,550 | Partnership |
+| Model | Job | Controller | Build | Price | Weight, dry |
+| --- | --- | --- | --- | --- | --- |
+| **ShaBot Scout** | Watch one cage | ESP32 | 3,970 | 4,800 | 62 kg |
+| **ShaBot Farm, budget** | Mix four cages, small budget | ESP32 | 16,500 | 20,000 | 310 kg |
+| **ShaBot Farm, towed** | Mix four cages | ESP32 | 26,300 | 32,000 | 404 kg |
+| **ShaBot Farm, driven** | Mix four cages, moved from the office | ESP32 | 27,750 | 34,000 | 426 kg |
+| **ShaBot Reserve** | Mix one channel mouth | ESP32 | 31,550 | Partnership | 457 kg |
 
 ### 3.2 The industrial unit and its oxygen options
 
@@ -230,6 +231,8 @@ Pontoons grow weed too, and that weight is real: up to 120 kg by the end of a se
 One isolated ground point per unit, not two. Insulation test before anything enters the water. Fuses sized to the cable. 6 mm2 at the pumps, 10 mm2 from the panels, drop under 3%.
 
 For a shore connection: 5 kW cable, 30 mA RCD at both ends, an isolator on the post, IP68 connectors, cable on floats.
+
+**Every part in a box.** Every part except the panels sits in a sealed IP66 cabinet. The cabinet has an overhanging lid, a gasketed door, a latch, a louvred vent and a cable gland. The louvre lets heat out and keeps spray out. The panels stay open, because they need the sun and the wind. The array is raised 1.0 m on four legs, so it is the roof and the cabinets stand under it. Each cabinet's weight is already inside the kg figure of the part it holds, in section 18. The jets and the intakes stay open too, because they work in the water.
 
 ### 6.8 Two controllers, on purpose
 
@@ -521,57 +524,59 @@ Six alarms: pump current low, battery low, link lost, shore power lost, sensor f
 
 ### 18.1 Farm, solar only
 
-| Item | AED |
-| --- | --- |
-| 2 x 300 W DC pumps | 3,000 |
-| 2 x HDPE nozzles with aspirator rings, 80 mm | 700 |
-| 4 x 600 W bifacial panels, one row | 3,800 |
-| 4 x MPPT controller, 30 A | 1,400 |
-| Tilt frame, rated 40 knots, braced | 450 |
-| LiFePO4 48 V 160 Ah, 7.68 kWh | 9,200 |
-| HDPE float, 5.2 x 2.6 m | 1,800 |
-| Cables, glands, fuses, snubbers | 850 |
-| ESP32, GPS, compass, leak sensor | 700 |
-| 4G module and antenna | 400 |
-| Optical DO probe | 1,400 |
-| Assembly labour | 900 |
-| Transport, boat and mooring | 1,800 |
-| **Total, towed** | **26,300** |
-| Thrusters and sonar fence | 1,450 |
-| **Total, driven** | **27,750** |
+| Item | AED | kg |
+| --- | --- | --- |
+| 2 x 300 W DC pumps | 3,000 | 12 |
+| 2 x HDPE nozzles with aspirator rings, 80 mm | 700 | 6 |
+| 4 x 600 W bifacial panels, one row | 3,800 | 108 |
+| 4 x MPPT controller, 30 A | 1,400 | 6 |
+| Tilt frame, rated 40 knots, braced | 450 | 30 |
+| LiFePO4 48 V 160 Ah, 7.68 kWh | 9,200 | 55 |
+| HDPE float, 5.2 x 2.6 m, two pontoons and deck | 1,800 | 150 |
+| Cables, glands, fuses, snubbers | 850 | 7 |
+| ESP32, GPS, compass, leak sensor | 700 | 2 |
+| 4G module and antenna | 400 | 1 |
+| Optical DO probe | 1,400 | 2 |
+| Assembly labour | 900 | 0 |
+| Transport, boat and mooring | 1,800 | 25 |
+| **Total, towed** | **26,300** | **404** |
+| Thrusters and sonar fence | 1,450 | 22 |
+| **Total, driven** | **27,750** | **426** |
+
+The kg column is dry weight. Fouling adds up to 120 kg by the end of a season, and that is why the fouled load in section 7.2 is higher.
 
 Budget build: 16,500, with cheap pumps, two panels, an 80 Ah battery and the same hull.
 
 ### 18.2 Industrial
 
-| Item | AED |
-| --- | --- |
-| 2 x 800 W and 2 x 300 W DC pumps, 94 m3/h | 6,400 |
-| 2 x 110 mm and 2 x 70 mm nozzles, aspirator rings | 1,600 |
-| 6 x 600 W bifacial panels, 3,600 Wp | 5,700 |
-| 6 x MPPT controller, 30 A | 2,100 |
-| Hybrid inverter and charger, 5 kW | 4,500 |
-| Shore cable, 5 kW, floats, RCD, isolator, IP68 | 2,300 |
-| LiFePO4 48 V 300 Ah, 14.4 kWh | 17,000 |
-| HDPE float, 5.6 x 3.6 m | 3,200 |
-| Four ground screws and mooring | 1,400 |
-| Cables, glands, fuses, DC breakers | 1,400 |
-| PLC, 24 V, enclosure, terminals | 1,200 |
-| 4G module, antenna and mast | 500 |
-| Two optical DO probes | 2,300 |
-| Assembly | 1,600 |
-| Transport and placement | 2,500 |
-| **Total, pumps only** | **52,200** |
+| Item | AED | kg |
+| --- | --- | --- |
+| 2 x 800 W and 2 x 300 W DC pumps, 94 m3/h | 6,400 | 40 |
+| 2 x 110 mm and 2 x 70 mm nozzles, aspirator rings | 1,600 | 12 |
+| 6 x 600 W bifacial panels, 3,600 Wp | 5,700 | 144 |
+| 6 x MPPT controller, 30 A | 2,100 | 9 |
+| Hybrid inverter and charger, 5 kW | 4,500 | 18 |
+| Shore cable, 5 kW, floats, RCD, isolator, IP68 | 2,300 | 35 |
+| LiFePO4 48 V 300 Ah, 14.4 kWh | 17,000 | 100 |
+| HDPE float, 5.6 x 3.6 m, two pontoons and deck | 3,200 | 220 |
+| Four ground screws and mooring | 1,400 | 30 |
+| Cables, glands, fuses, DC breakers | 1,400 | 16 |
+| PLC, 24 V, enclosure, terminals | 1,200 | 14 |
+| 4G module, antenna and mast | 500 | 6 |
+| Two optical DO probes | 2,300 | 4 |
+| Assembly | 1,600 | 0 |
+| Transport and placement | 2,500 | 0 |
+| **Total, pumps only** | **52,200** | **648** |
 
 ### 18.3 Oxygen plant, on the walkway
 
-| Item | AED |
-| --- | --- |
-| PSA generator, 1 Nm3/h, 90% | 18,000 |
-| Oil-free compressor, 7 bar, 0.75 kW | 5,000 |
-| Venturi injectors, oxygen-rated hose, fittings | 1,500 |
-| Installation on the walkway | 1,500 |
-| **Total** | **26,000** |
+| Item | AED | kg |
+| --- | --- | --- |
+| PSA generator, 1 Nm3/h, 90% | 18,000 | 165 |
+| Oil-free compressor, 7 bar, 0.75 kW | 5,000 | 40 |
+| Venturi injectors, oxygen-rated hose, fittings | 1,500 | 12 |
+| Installation on the walkway | 1,500 | 0 |
+| **Total** | **26,000** | **217** |
 
 Industrial with plant, all in: **78,200 build, 96,000 to a farm.** Shared over four cages: 6,500 a cage.
 
@@ -579,19 +584,22 @@ Industrial with plant, all in: **78,200 build, 96,000 to a farm.** Shared over f
 
 Bulk and custom prices, not retail. Build includes assembly, transport to site and installation.
 
-| Part | Specification | AED |
-| --- | --- | --- |
-| PSA generator | 6 Nm3/h, 90%, four beds, custom skid | 55,000 |
-| Oil-free compressor | 4 kW, 10 bar, dry air | 12,000 |
-| Panels | 22 x 600 W bifacial, 13.2 kWp, bulk at 1.1 AED/W | 14,500 |
-| MPPT controllers | 22 x 30 A, bulk | 5,500 |
-| Hybrid inverter | 6 kW, charger included | 4,500 |
-| Battery | LiFePO4 48 V 1,500 Ah, 72 kWh, cells at 480 AED/kWh | 34,600 |
-| Walkway and frame | 8 x 1.8 m, four ground screws, floats | 6,200 |
-| Oxygen line | Venturi injectors, oxygen-rated hose, fittings | 3,000 |
-| Cable top-up | 3 kWh, RCD, isolator, IP68 | 1,500 |
-| Installation | Assembly, commissioning, oxygen safety kit | 4,500 |
-| **Total** | | **141,300** |
+| Part | Specification | AED | kg |
+| --- | --- | --- | --- |
+| PSA generator | 6 Nm3/h, 90%, four beds, custom skid | 55,000 | 1,150 |
+| Oil-free compressor | 4 kW, 10 bar, dry air | 12,000 | 180 |
+| Panels | 22 x 600 W bifacial, 13.2 kWp, bulk at 1.1 AED/W | 14,500 | 550 |
+| MPPT controllers | 22 x 30 A, bulk | 5,500 | 33 |
+| Hybrid inverter | 6 kW, charger included | 4,500 | 28 |
+| Battery | LiFePO4 48 V 1,500 Ah, 72 kWh pack, cells at 480 AED/kWh | 34,600 | 600 |
+| Battery frame, mounts and hull brace | heavy battery frame, mounts and hull brace for the 3.3 tonne plant | 2,000 | 140 |
+| Walkway and frame | bigger HDPE pontoons and frame for the heavy plant | 6,200 | 420 |
+| Oxygen line | Venturi injectors, oxygen-rated hose, fittings | 3,000 | 70 |
+| Cable top-up | floating shore umbilical, RCD, isolator, IP68 plug, strain relief | 2,000 | 55 |
+| Installation | Assembly, commissioning, oxygen safety kit | 4,500 | 45 |
+| **Total build** | | **141,300** | **3,271** |
+
+**What it weighs, and what floats it.** The Max raft is about 3.3 tonnes dry. The battery pack and the plant skid are 1.75 tonnes of that. Two HDPE pontoons, 8 m long, 0.7 m wide and 0.6 m deep, lift about 6.7 tonnes. At 3.3 tonnes the draft is about 0.29 m and the freeboard about 0.31 m. Fouling adds 120 kg, which costs about 11 mm of freeboard. Because the deck is heavier than the walkway version, the battery gets its own frame, mounts and a hull brace.
 
 Price to a farm: **165,000 AED.** A site that buys Max does not need the power kit in the industrial unit: buy that unit without its panels, controllers, inverter and battery, 29,300 less.
 
@@ -791,12 +799,13 @@ The standard plant makes 7.7 kg a night for 26,000 AED, at 8 to 12 AED a kilogra
 | Oxygen made | 69 kg |
 | Into the water | 41 to 55 kg, at 60 to 80% absorption |
 | Per cage, four cages | 10 to 14 kg |
-| Energy, plant | 53 kWh |
+| Energy, plant | 40 kWh |
 | Energy, site pumps | 18 kWh |
 | Array and pack | 13 kWp, 72 kWh, 15% at dawn |
 | From the cable | 3 kWh, a top-up |
 | Build | 141,300 AED |
 | Price to a farm | 165,000 AED |
+| Weight on the raft, dry | 3,271 kg |
 | Cost per night | 124 AED |
 | Cost per kilogram | 2.6 AED |
 
@@ -808,7 +817,7 @@ The standard plant makes 7.7 kg a night for 26,000 AED, at 8 to 12 AED a kilogra
 | Made a night | 7.7 kg | 69 kg |
 | Into the water | 4.6 to 6.2 kg | 41 to 55 kg |
 | Cages | one at a time | four at once |
-| Night energy | 9 kWh | 71 kWh |
+| Night energy | 9 kWh | 40 kWh |
 | Cable | 1.5 to 5 kW | 3 kWh, top-up only |
 | Build | 26,000 | 141,300 |
 | Cost a kilogram, shared | 8 to 12 AED | 2.6 AED |
@@ -836,22 +845,22 @@ Fixed at a channel mouth, because it cannot move to a problem. 800 W pump, 34 m3
 
 Supply: 5 x 660 W bifacial = 3,300 Wp at 20 degrees, 13.4 kWh clean, 12.7 after charge loss, 95% clean margin, 63% dusty. Battery 48 V 200 Ah. Hull 4.8 x 3.0 m, four ground screws, 2,400 kg of holding force.
 
-| Item | AED |
-| --- | --- |
-| Pump, 800 W, 34 m3/h at 3 m | 3,200 |
-| 4 x HDPE nozzles with aspirator rings, 75 mm | 1,100 |
-| 5 x 660 W bifacial panels | 4,250 |
-| 5 x MPPT controller, 30 A | 1,750 |
-| LiFePO4 48 V 200 Ah, 9.60 kWh | 11,500 |
-| HDPE float, 4.8 x 3.0 m | 2,000 |
-| Four ground screws and mooring kit | 1,400 |
-| Cables, glands, fuses | 800 |
-| ESP32, GPS, leak sensor | 750 |
-| 4G module, antenna and mast | 500 |
-| Optical DO probe | 1,400 |
-| Assembly | 1,000 |
-| Transport and placement | 2,500 |
-| **Total** | **31,550** |
+| Item | AED | kg |
+| --- | --- | --- |
+| Pump, 800 W, 34 m3/h at 3 m | 3,200 | 14 |
+| 4 x HDPE nozzles with aspirator rings, 75 mm | 1,100 | 10 |
+| 5 x 660 W bifacial panels | 4,250 | 130 |
+| 5 x MPPT controller, 30 A | 1,750 | 8 |
+| LiFePO4 48 V 200 Ah, 9.60 kWh | 11,500 | 72 |
+| HDPE float, 4.8 x 3.0 m, two pontoons and deck | 2,000 | 155 |
+| Four ground screws and mooring kit | 1,400 | 40 |
+| Cables, glands, fuses | 800 | 16 |
+| ESP32, GPS, leak sensor | 750 | 2 |
+| 4G module, antenna and mast | 500 | 8 |
+| Optical DO probe | 1,400 | 2 |
+| Assembly | 1,000 | 0 |
+| Transport and placement | 2,500 | 0 |
+| **Total** | **31,550** | **457** |
 
 **Who pays.** This is a partnership, and the partner is not yet named. The candidate is the Abu Dhabi Environment Agency, as the body that approves the site and holds the data. Nothing is committed, and the reserve unit is an appendix until a partner signs.
 
@@ -879,4 +888,4 @@ Supply: 5 x 660 W bifacial = 3,300 Wp at 20 degrees, 13.4 kWh clean, 12.7 after 
 
 **Rules that come with it:** oil-free compressor only, no grease on any fitting, a vented box with a sign, a smoking ban, and injection cut at 95% saturation so the fish do not get gas bubble disease.
 
-**The bigger plant.** The same design at 6 Nm3/h, on four beds, with a 13 kWp array and a 72 kWh pack, makes 41 to 55 kg a night for 2.6 AED a kilogram. That is the Max package in section 28. The 3 kWh from the cable is a top-up: the array carries the night.
+**The bigger plant.** The same design at 6 Nm3/h, on four beds, with a 13 kWp array and a 72 kWh pack, makes 41 to 55 kg a night for 2.6 AED a kilogram. That is the Max package in section 28. The 3 kWh from the cable is a top-up: the array carries the night. The electric load is the 4 kW oil-free compressor, the controls and the cooling fan, about 5 kW peak. It is not 72 kW; 72 kW would be sized for a much larger industrial plant.
