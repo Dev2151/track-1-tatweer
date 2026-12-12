@@ -848,6 +848,7 @@ el('psaBtn').addEventListener('click', () => loadBuiltin('psa'));
 /* ------------------------------------------------------------------ */
 
 function loadUnit(kind) {
+  hidePartTip();
   let built;
   try {
     built = buildUnit(kind);
@@ -1137,6 +1138,69 @@ el('scrub').addEventListener('input', (e) => {
   renderer.shadowMap.needsUpdate = true;
   invalidate();
 });
+
+/* ------------------------------------------------------------------ */
+/* hover label                                                         */
+/* ------------------------------------------------------------------ */
+
+const partTip = el('partTip');
+const partTipName = el('partTipName');
+const partTipText = el('partTipText');
+const hoverRay = new THREE.Raycaster();
+const hoverPoint = new THREE.Vector2();
+
+/** The nearest named part above the mesh under the pointer. */
+function partUnder(event) {
+  if (!state.model) return null;
+  const rect = canvas.getBoundingClientRect();
+  hoverPoint.set(
+    ((event.clientX - rect.left) / rect.width) * 2 - 1,
+    -((event.clientY - rect.top) / rect.height) * 2 + 1
+  );
+  hoverRay.setFromCamera(hoverPoint, camera);
+  const hits = hoverRay.intersectObject(state.model, true);
+  for (let i = 0; i < hits.length; i += 1) {
+    let node = hits[i].object;
+    while (node) {
+      if (node.userData && node.userData.info) return node.userData.info;
+      node = node.parent;
+    }
+  }
+  return null;
+}
+
+function hidePartTip() {
+  if (partTip) partTip.hidden = true;
+}
+
+canvas.addEventListener('pointermove', (e) => {
+  if (e.pointerType === 'touch' || e.buttons) {
+    hidePartTip();
+    return;
+  }
+  const info = partUnder(e);
+  if (!info) {
+    hidePartTip();
+    return;
+  }
+  partTipName.textContent = info.name;
+  partTipText.textContent = info.text;
+  partTip.hidden = false;
+  // Keep the label inside the stage, on the side with room for it.
+  const rect = stage.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  const w = partTip.offsetWidth;
+  const h = partTip.offsetHeight;
+  let left = x + 16;
+  let top = y + 16;
+  if (left + w > rect.width - 8) left = x - w - 16;
+  if (top + h > rect.height - 8) top = y - h - 16;
+  partTip.style.transform = 'translate(' + Math.max(8, left) + 'px, ' + Math.max(8, top) + 'px)';
+});
+
+canvas.addEventListener('pointerleave', hidePartTip);
+canvas.addEventListener('pointerdown', hidePartTip);
 
 /* ------------------------------------------------------------------ */
 /* resize and loop                                                     */
