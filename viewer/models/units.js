@@ -321,8 +321,9 @@ function buildIndustrial() {
   addLegs(g, [[0.44, 1.5], [0.44, -1.5], [2.64, 1.5], [2.64, -1.5]], deckY, 1.0, { tilt: TILT, z0: 1.54, axis: 'x' });
   g.add(tag(cabinet(1.25, 0.62, 0.8, -1.4, 0, deckY), 'Battery and inverter box', 'Sealed box with the battery and the inverter.'));
   g.add(tag(cabinet(0.9, 0.62, 0.7, 1.4, 0, deckY), 'Controls box', 'Sealed box with the PLC, the breakers and the 4G link.'));
-  // The 4G mast stands in the gap between the two rows, so it clears both.
-  g.add(tag(cyl(0.018, 0.018, 1.7, MAT.steel, 0, deckY + 0.85, 0, 8), '4G mast', 'Antenna that sends the readings to the dashboard.'));
+  // The 4G mast stands in the gap between the two rows and rises well above
+  // them, so the panels never hide it.
+  g.add(tag(cyl(0.03, 0.03, 2.4, MAT.steel, 0, deckY + 1.2, 0, 8), '4G mast', 'Antenna that sends the readings to the dashboard.'));
   g.add(tag(pipe([[-2.8, deckY + 0.1, 1.6], [-3.6, 0.55, 1.85]], 0.035, MAT.rubber), 'Shore cable', 'Cable to the shore. It tops the battery up when the array cannot.'));
   const jets = [];
   const intakes = [];
@@ -552,10 +553,12 @@ function buildMax() {
 
   // Four adsorber beds, in one sealed cabinet so salt air cannot reach them.
   g.add(tag(cabinet(3.7, 1.7, 1.15, -1.3, -0.55, deckY), 'Adsorber box', 'Sealed beds of zeolite. They take the nitrogen out of the air.'));
-  // Gas manifold above the beds, on two clamps, clear of the lid and the roof.
-  g.add(tag(pipe([[-3.0, deckY + 1.88, -0.55], [0.5, deckY + 1.88, -0.55]], 0.05, MAT.steelDull), 'Gas manifold', 'Collects the oxygen from the four beds.'));
+  // Gas manifold on the front deck edge, on two clamps. It runs out in the open
+  // in front of the canopy, so the roof does not hide it.
+  const manText = 'Collects the oxygen from the four beds.';
+  g.add(tag(pipe([[-3.2, deckY + 0.2, 2.65], [0.6, deckY + 0.2, 2.65]], 0.05, MAT.steelDull), 'Gas manifold', manText));
   [-2.6, 0.1].forEach(function (mx) {
-    g.add(tag(cyl(0.03, 0.03, 0.1, MAT.steelDull, mx, deckY + 1.79, -0.55, 8), 'Gas manifold', 'Collects the oxygen from the four beds.'));
+    g.add(tag(cyl(0.03, 0.03, 0.16, MAT.steelDull, mx, deckY + 0.08, 2.65, 8), 'Gas manifold', manText));
   });
 
   // Compressor and its fan, in their own cabinet.
@@ -573,15 +576,27 @@ function buildMax() {
   const canopyText = 'The panels over the deck. Two rows, tilted so no row shades the one in front.';
   g.add(tag(panelRow(6, 0, 1.3, canopyY, TILT), 'Solar canopy', canopyText));
   g.add(tag(panelRow(6, 0, -1.3, canopyY + 0.62, TILT), 'Solar canopy', canopyText));
+  // The frame stands outside the panels, along the outer edge of each row, so
+  // the posts and the beams are in plain sight and not under the glass.
+  const lift = (PANEL_L / 2) * Math.sin(TILT);
+  const edgeZ = 1.3 + (PANEL_L / 2) * Math.cos(TILT);
   const legs = [-3.4, 0, 3.4];
   const postText = 'Steel post that holds the canopy above the deck.';
-  for (let i = 0; i < legs.length; i += 1) {
-    g.add(tag(cyl(0.05, 0.05, canopyY - deckY, MAT.steelDull, legs[i], (canopyY + deckY) / 2, 1.3, 8), 'Canopy post', postText));
-    g.add(tag(cyl(0.05, 0.05, canopyY + 0.62 - deckY, MAT.steelDull, legs[i], (canopyY + 0.62 + deckY) / 2, -1.3, 8), 'Canopy post', postText));
+  const beamText = 'Steel beam that ties the canopy posts together.';
+  const beamSpan = 6 * PANEL_W + 5 * 0.02 + 0.1;
+  const bands = [
+    [edgeZ, canopyY + 0.08 + lift - 0.045],
+    [-edgeZ, canopyY + 0.62 + 0.08 - lift - 0.045],
+  ];
+  for (let i = 0; i < bands.length; i += 1) {
+    const beamZ = bands[i][0];
+    const beamY = bands[i][1] - 0.06 - 0.045;
+    g.add(tag(box(beamSpan, 0.09, 0.09, MAT.steelDull, 0, beamY, beamZ), 'Canopy beam', beamText));
+    for (let j = 0; j < legs.length; j += 1) {
+      const top = beamY - 0.045 - deckY;
+      g.add(tag(cyl(0.05, 0.05, top, MAT.steelDull, legs[j], deckY + top / 2, beamZ, 8), 'Canopy post', postText));
+    }
   }
-  [-1.3, 1.3].forEach(function (z) {
-    g.add(tag(box(7.2, 0.08, 0.08, MAT.steelDull, 0, canopyY + 0.02 + (z < 0 ? 0.62 : 0), z), 'Canopy beam', 'Steel beam that ties the canopy posts together.'));
-  });
 
   // Oxygen line to four diffuser heads, one per cage side.
   g.add(tag(pipe([[-4, deckY - 0.06, 0], [4, deckY - 0.06, 0]], 0.05, MAT.yellow), 'Oxygen line', 'Yellow line that feeds the four diffuser heads.'));
@@ -596,7 +611,8 @@ function buildMax() {
   }
   // Air intake: its own box with a louvre, and a duct to the compressor box.
   g.add(tag(cabinet(0.6, 0.9, 0.6, 2.4, -0.4, deckY), 'Intake box', 'Air intake with a louvre. It keeps spray out of the compressor.'));
-  g.add(tag(pipe([[2.4, deckY + 0.7, -0.1], [2.1, deckY + 0.72, 0.05], [1.9, deckY + 0.78, 0.3]], 0.05, MAT.paintDark), 'Intake duct', 'Duct that carries air from the intake box to the compressor box.'));
+  // The duct runs over the two boxes, not through them, so it stays in sight.
+  g.add(tag(pipe([[2.4, deckY + 0.98, -0.4], [2.4, deckY + 1.18, -0.4], [2.0, deckY + 1.26, 0], [1.7, deckY + 1.2, 0.35], [1.5, deckY + 1.05, 0.55]], 0.05, MAT.paintDark), 'Intake duct', 'Duct that carries air from the intake box to the compressor box.'));
   g.add(tag(mooring(L / 2, -1.0, 2.4), 'Mooring', 'Line, buoy and anchor that hold the raft on station.'));
 
   return {
