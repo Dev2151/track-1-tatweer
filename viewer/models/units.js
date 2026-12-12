@@ -68,8 +68,10 @@ function panelRow(count, x0, z, y, tilt, rot) {
   const width = count * PANEL_W + (count - 1) * 0.02;
   const railFront = -(PANEL_L / 2) * Math.cos(tilt);
   const railBack = (PANEL_L / 2) * Math.cos(tilt);
-  g.add(box(width + 0.1, 0.06, 0.08, MAT.steelDull, 0, 0.03, railFront));
-  g.add(box(width + 0.1, 0.06, 0.08, MAT.steelDull, 0, 0.03 + PANEL_L * Math.sin(tilt), railBack));
+  // The rails sit under the low and high edges of the panels, not above them.
+  const lift = (PANEL_L / 2) * Math.sin(tilt);
+  g.add(box(width + 0.1, 0.06, 0.08, MAT.steelDull, 0, 0.08 - lift - 0.045, railFront));
+  g.add(box(width + 0.1, 0.06, 0.08, MAT.steelDull, 0, 0.08 + lift - 0.045, railBack));
   for (let i = 0; i < count; i += 1) {
     const px = -width / 2 + PANEL_W / 2 + i * (PANEL_W + 0.02);
     const panel = new THREE.Group();
@@ -201,10 +203,21 @@ function cabinet(w, h, d, x, z, deckY) {
   return g;
 }
 
-/** Posts under a raised panel row: the array is a roof over the boxes. */
-function addLegs(parent, spots, deckY, h) {
+/**
+ * Posts under a raised panel row: the array is a roof over the boxes.
+ *
+ * The row is tilted, so a post on the high side is longer than one on the low
+ * side. Each post then meets the rail above it, with no gap and no overlap.
+ */
+function addLegs(parent, spots, deckY, h, opts) {
+  const o = opts || {};
   for (let i = 0; i < spots.length; i += 1) {
-    parent.add(cyl(0.045, 0.05, h, MAT.steelDull, spots[i][0], deckY + h / 2, spots[i][1], 8));
+    const across = o.axis === 'x' ? spots[i][0] : spots[i][1];
+    const dz = o.tilt === undefined ? 0 : across - (o.z0 || 0);
+    const top = Math.max(0.02, h + 0.005 + dz * Math.sin(o.tilt || 0));
+    const leg = cyl(0.045, 0.05, top, MAT.steelDull, spots[i][0], deckY + top / 2, spots[i][1], 8);
+    leg.userData.leg = true;
+    parent.add(leg);
   }
 }
 
@@ -228,9 +241,10 @@ function buildFarm() {
   g.add(deckPlates(L, W, deckY));
   // The array is the roof. Every other part sits in a sealed box under it.
   g.add(panelRow(4, 0, 0, deckY + 1.0, TILT));
-  addLegs(g, [[-2.2, 1.0], [2.2, 1.0], [-2.2, -1.0], [2.2, -1.0]], deckY, 1.0);
+  addLegs(g, [[-2.2, 1.1], [2.2, 1.1], [-2.2, -1.1], [2.2, -1.1]], deckY, 1.0, { tilt: TILT, z0: 0 });
   g.add(cabinet(1.15, 0.66, 0.7, -1.85, 0.7, deckY));
-  g.add(cyl(0.012, 0.012, 0.6, MAT.steel, -1.85, deckY + 0.96, 0.7, 8));
+  // The 4G mast stands beside the roof, so it clears the panels and still sees the sky.
+  g.add(cyl(0.018, 0.018, 1.9, MAT.steel, -1.85, deckY + 0.95, 1.18, 8));
   const jets = [];
   const intakes = [];
   const spec = [[-2.3, 1], [2.3, -1]];
@@ -282,10 +296,12 @@ function buildIndustrial() {
   // Two rows as a roof, raised so the boxes stand under them.
   g.add(panelRow(3, -1.54, 0, deckY + 1.0, TILT, true));
   g.add(panelRow(3, 1.54, 0, deckY + 1.0, TILT, true));
-  addLegs(g, [[-1.54, 1.5], [-1.54, -1.5], [1.54, 1.5], [1.54, -1.5]], deckY, 1.0);
-  g.add(cabinet(1.25, 0.78, 0.8, -1.4, 0, deckY));
-  g.add(cabinet(0.9, 0.7, 0.7, 1.4, 0, deckY));
-  g.add(cyl(0.012, 0.012, 0.7, MAT.steel, 1.4, deckY + 1.05, 0, 8));
+  addLegs(g, [[-2.64, 1.5], [-2.64, -1.5], [-0.44, 1.5], [-0.44, -1.5]], deckY, 1.0, { tilt: TILT, z0: -1.54, axis: 'x' });
+  addLegs(g, [[0.44, 1.5], [0.44, -1.5], [2.64, 1.5], [2.64, -1.5]], deckY, 1.0, { tilt: TILT, z0: 1.54, axis: 'x' });
+  g.add(cabinet(1.25, 0.62, 0.8, -1.4, 0, deckY));
+  g.add(cabinet(0.9, 0.62, 0.7, 1.4, 0, deckY));
+  // The 4G mast stands in the gap between the two rows, so it clears both.
+  g.add(cyl(0.018, 0.018, 1.7, MAT.steel, 0, deckY + 0.85, 0, 8));
   g.add(pipe([[-2.8, deckY + 0.1, 1.6], [-3.6, 0.55, 1.85]], 0.035, MAT.rubber));
   const jets = [];
   const intakes = [];
@@ -347,10 +363,10 @@ function buildReserve() {
   g.add(deckPlates(L, W, deckY));
   const T20 = THREE.MathUtils.degToRad(20);
   g.add(panelRow(4, 0, 0, deckY + 1.0, T20));
-  addLegs(g, [[-2.1, 1.0], [2.1, 1.0], [-2.1, -1.0], [2.1, -1.0]], deckY, 1.0);
-  g.add(cabinet(1.2, 0.7, 0.6, -1.5, 0, deckY));
-  g.add(cyl(0.012, 0.012, 0.65, MAT.steel, -1.5, deckY + 1.0, 0, 8));
-  g.add(cabinet(0.7, 0.6, 0.55, 0, 0, deckY));
+  addLegs(g, [[-2.1, 1.07], [2.1, 1.07], [-2.1, -1.07], [2.1, -1.07]], deckY, 1.0, { tilt: T20, z0: 0 });
+  g.add(cabinet(1.2, 0.54, 0.6, -1.5, 0, deckY));
+  g.add(cyl(0.018, 0.018, 1.9, MAT.steel, -1.5, deckY + 0.95, 1.2, 8));
+  g.add(cabinet(0.7, 0.54, 0.55, 0, 0, deckY));
   const intakes = [];
   // One intake, under the hull: four nozzles push, one strainer pulls.
   const suck = [0, -1.4, 0.4];
@@ -404,9 +420,12 @@ function buildScout() {
   g.add(pontoon(L, 0.34, 0.24, 0, -(W / 2 - 0.17)));
   g.add(pontoon(L, 0.34, 0.24, 0, W / 2 - 0.17));
   g.add(deckPlates(L, W, deckY, 0.04));
-  const p = panelRow(1, 0, 0, deckY, TILT);
+  const p = panelRow(1, 0, 0, deckY + 0.13, TILT);
   p.scale.setScalar(0.42);
   g.add(p);
+  // Short posts, so the tilted panel clears the deck and still reads as a roof.
+  addLegs(g, [[-0.2, -0.46], [0.2, -0.46]], deckY, 0.045);
+  addLegs(g, [[-0.2, 0.46], [0.2, 0.46]], deckY, 0.285);
   // Controller, battery and link in one small sealed box, with the mast on it.
   g.add(cabinet(0.34, 0.36, 0.3, -0.5, 0.3, deckY));
   g.add(cyl(0.012, 0.012, 0.5, MAT.steel, -0.5, deckY + 0.61, 0.3, 8));
@@ -514,8 +533,12 @@ function buildMax() {
   g.add(deckPlates(L, W, deckY));
 
   // Four adsorber beds, in one sealed cabinet so salt air cannot reach them.
-  g.add(cabinet(3.7, 1.95, 1.15, -1.3, -0.55, deckY));
-  g.add(pipe([[-3.0, deckY + 2.0, -0.55], [0.5, deckY + 2.0, -0.55]], 0.05, MAT.steelDull));
+  g.add(cabinet(3.7, 1.7, 1.15, -1.3, -0.55, deckY));
+  // Gas manifold above the beds, on two clamps, clear of the lid and the roof.
+  g.add(pipe([[-3.0, deckY + 1.88, -0.55], [0.5, deckY + 1.88, -0.55]], 0.05, MAT.steelDull));
+  [-2.6, 0.1].forEach(function (mx) {
+    g.add(cyl(0.03, 0.03, 0.1, MAT.steelDull, mx, deckY + 1.79, -0.55, 8));
+  });
 
   // Compressor and its fan, in their own cabinet.
   g.add(cabinet(1.4, 1.0, 0.9, 1.5, 0.55, deckY));
@@ -537,7 +560,7 @@ function buildMax() {
     g.add(cyl(0.05, 0.05, canopyY + 0.62 - deckY, MAT.steelDull, legs[i], (canopyY + 0.62 + deckY) / 2, -1.3, 8));
   }
   [-1.3, 1.3].forEach(function (z) {
-    g.add(box(8, 0.08, 0.08, MAT.steelDull, 0, canopyY - 0.14 + (z < 0 ? 0.62 : 0), z));
+    g.add(box(7.2, 0.08, 0.08, MAT.steelDull, 0, canopyY + 0.02 + (z < 0 ? 0.62 : 0), z));
   });
 
   // Oxygen line to four diffuser heads, one per cage side.
@@ -551,15 +574,9 @@ function buildMax() {
     g.add(nozzle([hx, deckY - 0.1, hz * 0.45], end, 0.12, MAT.yellow));
     jets.push({ pos: end, dir: [Math.sign(hx) * 0.35, 0.35, Math.sign(hz) * 0.3], speed: 0.5, bore: 0.12 });
   }
-  // Air intake: a filter with a grille, beside the compressor.
-  g.add(cyl(0.2, 0.2, 0.6, MAT.steelDull, 2.5, deckY + 0.9, -0.3, 16));
-  for (let i = 0; i < 3; i += 1) {
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.016, 6, 18), MAT.yellow);
-    ring.rotation.x = Math.PI / 2;
-    ring.position.set(2.5, deckY + 0.75 + i * 0.15, -0.3);
-    g.add(ring);
-  }
-  g.add(pipe([[2.5, deckY + 1.22, -0.3], [1.9, deckY + 0.9, 0.1]], 0.05, MAT.paintDark));
+  // Air intake: its own box with a louvre, and a duct to the compressor box.
+  g.add(cabinet(0.6, 0.9, 0.6, 2.4, -0.4, deckY));
+  g.add(pipe([[2.4, deckY + 0.7, -0.1], [2.1, deckY + 0.72, 0.05], [1.9, deckY + 0.78, 0.3]], 0.05, MAT.paintDark));
   g.add(mooring(L / 2, -1.0, 2.4));
 
   return {
