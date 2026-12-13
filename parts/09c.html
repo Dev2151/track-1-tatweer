@@ -1,0 +1,33 @@
+<section id="drawings">
+  <h2>Drawings (8 A3 sheets)</h2>
+  <p>Generated from <code>drawings/generate_drawings.py</code> with ezdxf. Each sheet is A3 landscape with a title block and real dimensions. DXF and PDF in the repo.</p>
+  <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px">
+    <figure><img src="assets/drawings/01_farm_views.png" alt="farm views" style="width:100%"/><figcaption>01 Farm views (2000 mm)</figcaption></figure>
+    <figure><img src="assets/drawings/02_farm_deck.png" alt="farm deck" style="width:100%"/><figcaption>02 Farm deck plan</figcaption></figure>
+    <figure><img src="assets/drawings/03_reserve_views.png" alt="reserve" style="width:100%"/><figcaption>03 Reserve views</figcaption></figure>
+    <figure><img src="assets/drawings/04_industrial_views.png" alt="industrial" style="width:100%"/><figcaption>04 Industrial views</figcaption></figure>
+    <figure><img src="assets/drawings/05_scout_views.png" alt="scout" style="width:100%"/><figcaption>05 Scout views</figcaption></figure>
+    <figure><img src="assets/drawings/06_jet_ring.png" alt="jet ring" style="width:100%"/><figcaption>06 Jet ring</figcaption></figure>
+    <figure><img src="assets/drawings/07_schematic.png" alt="schematic" style="width:100%"/><figcaption>07 Schematic</figcaption></figure>
+    <figure><img src="assets/drawings/08_assembly.png" alt="assembly" style="width:100%"/><figcaption>08 Assembly</figcaption></figure>
+  </div>
+  <p><a href="https://github.com/Dev2151/track-1-tatweer/tree/main/drawings">Download all DXF and PDF files</a></p>
+</section>
+<section id="simulation">
+  <h2>Night oxygen simulation (model)</h2>
+  <p>3D diffusion solver, 8 hours, three cases. Full assumptions in <code>sim/README.md</code>.</p>
+  <figure><img src="assets/sim/dawn_profile.png" alt="dawn profile" style="max-width:600px;width:100%"/><figcaption>Dawn oxygen profile by depth</figcaption></figure>
+  <h3>Dawn oxygen (mg/L, mean over cage)</h3>
+  <table border="1" cellpadding="4">
+    <tr><th>Case</th><th>1 m</th><th>3 m</th><th>4.5 m</th><th>Final fraction above 4 mg/L</th></tr>
+    <tr><td>none</td><td>7.20</td><td>6.70</td><td>6.56</td><td>1.00</td></tr>
+    <tr><td>farm</td><td>7.38</td><td>7.37</td><td>7.37</td><td>1.00</td></tr>
+    <tr><td>reserve</td><td>7.38</td><td>7.38</td><td>7.38</td><td>1.00</td></tr>
+  </table>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px">
+    <figure><img src="assets/sim/map_none_8h.png" alt="none 8h" style="width:100%"/><figcaption>none, 3 m depth, 06:00</figcaption></figure>
+    <figure><img src="assets/sim/map_farm_8h.png" alt="farm 8h" style="width:100%"/><figcaption>farm, 3 m depth, 06:00</figcaption></figure>
+    <figure><img src="assets/sim/map_reserve_8h.png" alt="reserve 8h" style="width:100%"/><figcaption>reserve, 3 m depth, 06:00</figcaption></figure>
+  </div>
+  <p>This is our model, not a measurement. The jet is represented by a raised eddy diffusivity.</p>
+</section>
