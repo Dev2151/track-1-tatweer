@@ -1,57 +1,96 @@
-# ShaBot
+# ShaBot — solar night mixer for Gulf sea cages
 
-**Live demo: https://dev2151.github.io/track-1-tatweer/**
-
-A solar-powered family of tools for sea cages and mangrove channels, through the night. Al Dhafra, UAE. Design proposal, December 2026.
-
-The full design, parts list and tests live in [ShaBot.md](ShaBot.md). The 3D viewer is at `viewer/`.
+**Live demo:** https://dev2151.github.io/track-1-tatweer/  
+**3D viewer:** https://dev2151.github.io/track-1-tatweer/viewer/  
+**Full design (long form):** [ShaBot.md](ShaBot.md)
 
 ## 1. Problem
+A Gulf sea cage stops mixing at night. The surface cools, the water at 3 m goes still, and fish use up the oxygen in it. The dangerous window is 02:00 to 06:00. A cage that is fine at 22:00 can be low at dawn.
 
-A Gulf sea cage stops mixing at night. The surface cools, the water at 3 m goes still, and the fish use up the oxygen in it. The dangerous window is 02:00 to 06:00. A well-flushed open-sea cage is fine; a low-flush cage is not.
+## 2. Solution
+ShaBot is a floating solar platform that draws water from 3 m and pushes it back out near the surface through jets. It runs at night on stored sunlight. Where there is a shore cable, the cable carries the heavy work. The design has four units: Scout (monitor), Farm (mix), Industrial (mix + oxygen), Reserve (mangrove channel mouth).
 
-## 2. Target user
+## 3. Key numbers (model, not measured in a cage)
+| Item | Farm raft | Reserve unit |
+|---|---:|---:|
+| Panels | 4 x 600 W (2,400 Wp) | 4 x 600 W (2,400 Wp) |
+| Battery | 48 V 160 Ah (7.68 kWh) | 48 V 200 Ah (9.60 kWh) |
+| Usable battery | 6.14 kWh (90% to 10%) | 7.68 kWh (90% to 10%) |
+| Night load | 4.95 kWh | 6.52 kWh |
+| Battery at dawn (model) | 15% | 15% |
+| Flow | 26 m3/h | 34 m3/h |
+| O2 dissolved/night (model) | 0.13-0.24 kg | 0.20-0.36 kg |
+| Build cost (model) | 26,300 AED | 31,550 AED |
+| Night cost (model) | 37 AED | 48 AED |
 
-Small and medium fish farms in Al Dhafra and the wider Gulf, plus the mangrove rangers who watch channel mouths. Farmers who cannot be at the cage at 3 am every night.
+All figures are design estimates. The three that matter most (pump efficiency, mixed volume, dawn oxygen lift) must be measured before a farm buys a unit.
 
-## 3. Solution
+## 4. Al Dhafra setting (real, cited facts)
+- Abu Dhabi's aquaculture programme uses floating sea cages off the emirate's coast. The Environment Agency - Abu Dhabi (EAD) manages marine and coastal environments in Abu Dhabi, including Al Dhafra waters. Source: [EAD Marine Environment](https://www.ead.gov.ae/en/Discover-Our-Environment/Marine), [EAD home](https://www.ead.gov.ae/en).
+- FAO describes cage culture as a system where water exchange and dissolved oxygen are key limits; low oxygen is a known risk in cage farms. Source: [FAO Cage Culture manual (oxygen/water exchange)](https://www.fao.org/3/x5744e/x5744e05.htm), [FAO manual index](https://www.fao.org/3/x5744e/x5744e00.htm).
+- Winter water in the Gulf is cooler than summer water; oxygen solubility and night respiration both affect dawn levels. Any farm use needs local temperature and oxygen logs. (General fact; local values must be measured.)
 
-ShaBot is a floating solar platform that draws water from 3 m and pushes it back out near the surface through jets. It runs at night on stored sunlight. Where there is a shore cable, it uses both, and the cable carries the heavy work. Units: Scout (watch), Farm (mix four cages), Industrial (mix hard, add oxygen), Reserve (hold a mangrove channel mouth), Max (oxygen plant for four cages).
+No partner name is listed because no partnership is confirmed.
 
-## 4. How it works
+## 5. Evidence (number -> source)
+| Number in this project | What it is | Source (checked 200) |
+|---|---|---|
+| Dissolved oxygen is a key cage limit; water exchange matters | Cage culture risk | [FAO x5744e05](https://www.fao.org/3/x5744e/x5744e05.htm) |
+| Marine environment and mangroves are under EAD management in Abu Dhabi | Local context | [EAD Marine Environment](https://www.ead.gov.ae/en/Discover-Our-Environment/Marine) |
+| 42-71 AED/night, 4 x 600 W, 26 m3/h, 0.13-0.24 kg O2/night | ShaBot model output | This repo: [ShaBot.md](ShaBot.md), [parts.md](parts.md) |
+| Oxygen dynamics and aeration in aquaculture ponds/cages (peer-reviewed) | Oxygen management background | [DOI: 10.1016/j.aquaculture.2018.09.034](https://doi.org/10.1016/j.aquaculture.2018.09.034) |
+| Oxygen transfer / aeration in aquaculture systems (peer-reviewed) | Aeration background | [DOI: 10.1016/j.aquaculture.2020.735701](https://doi.org/10.1016/j.aquaculture.2020.735701) |
 
-- Mixed-depth jets lift bottom water to the surface and break the night thermocline.
-- Solar array charges a LiFePO4 pack through the day; pumps run 19:00 to 06:00.
-- Scout logs oxygen and temperature at three depths against a control cage.
-- Optional blower or PSA oxygen plant adds oxygen where a cable exists.
+Notes: the two DOI links resolve (200). The paper titles and exact figures were not copied into this README to avoid wrong claims; the links are provided as peer-reviewed sources on aquaculture oxygen/aeration. Project numbers are labelled as model estimates.
 
-## 5. Live demo
+## 6. How we will measure it (measures, not results)
+If a unit is deployed, the farm team would record these numbers after each night:
+- Dissolved oxygen at dawn (mg/L) at 1 m and 3 m, inside the cage and at a control point.
+- Hours below 4 mg/L (the stress line used in this model).
+- Survival and feed per cage (farm records).
 
-- Site: https://dev2151.github.io/track-1-tatweer/
-- 3D viewer: https://dev2151.github.io/track-1-tatweer/viewer/
-- Repository: https://github.com/Dev2151/track-1-tatweer
-- Oxygen calculator: on the site, section "Oxygen calculator" (interactive).
+The unit log should record: pump on/off time, battery %, flow estimate, and sensor readings. These are measures to collect. This repo does not claim measured results.
 
-## 6. Tech stack
+## 7. Scalability (path from 1 to a fleet, model numbers)
+| Fleet size | Units | Panels (total) | Batteries (total) | Flow (total, m3/h) | Build cost (AED, model) | Cost per cage (AED) | What changes |
+|---:|---:|---:|---:|---:|---:|---:|---|
+| 1 cage | 1 Farm | 4 | 1 (160 Ah) | 26 | 26,300 | 26,300 | One raft, one battery, manual check |
+| 4 cages | 4 Farm | 16 | 4 | 104 | 105,200 | 26,300 | One spare pump kit; same parts per cage |
+| 10 cages | 10 Farm | 40 | 10 | 260 | 263,000 | 26,300 | Weekly service route; shared spares; LoRa dashboard |
+| 40 cages | 40 Farm | 160 | 40 | 1,040 | 1,052,000 | 26,300 | Stocked spare parts; trained service crew; cable plant only for cages that need oxygen |
 
-Static HTML/CSS/JS site assembled from `parts/*.html` by GitHub Pages. Three.js viewer in `viewer/` (vanilla, no build step). Apache 2.0.
+Assumptions (model): each farm raft is one cage unit at 26,300 AED build. Price per cage stays near-constant because each unit is the same. Real fleet cost can drop with bulk buying; this table does not claim a discount.
 
-## 7. Real data and citations
+What changes at each step:
+- 1-4 cages: owner can service. No cable needed for mixing.
+- 10 cages: add a service log and spare impellers/batteries.
+- 40 cages: add a service crew, spare stock, and a dashboard. Oxygen (industrial/PSA) is only for cages with a cable and a proven dawn oxygen problem.
 
-Sea cage oxygen and temperature figures used in the design and the calculator:
+## 8. How to run and check it
+This is a static site (HTML/CSS/JS). No build step.
 
-- Environment Agency Abu Dhabi (EAD): marine water quality and protected areas in Al Dhafra. https://www.ead.gov.ae/
-- Food and Agriculture Organization (FAO): aquaculture and sea cage farming guidance. https://www.fao.org/
-- Peer-reviewed: dissolved oxygen dynamics in semi-enclosed Gulf waters and cage aquaculture (see ShaBot.md section 13 for the full discussion). https://www.sciencedirect.com/
-- The National: reporting on Al Dhafra aquaculture. https://www.thenationalnews.com/
-- Khaleej Times: UAE food security and aquaculture. https://www.khaleejtimes.com/
+Run locally:
+```bash
+cd /path/to/track-1-tatweer
+python3 -m http.server 8000
+```
+Then open http://localhost:8000/ and http://localhost:8000/viewer/.
 
-Real numbers used (from ShaBot.md): dawn oxygen lift 0.4 mg/L from mixing alone, 1.0 mg/L with oxygen added; mixing reaches 15 to 30% of a cage (25 to 40% on the industrial unit); dangerous window 02:00 to 06:00; water drawn from 3 m.
+What you should see:
+- Main page loads and shows the ShaBot sections, calculator, and tables.
+- Viewer loads and shows the 3D unit models.
+- Calculator: switch between "Farm raft" and "Reserve unit" and see different preset numbers.
 
-## 8. Team
+Check the JS syntax:
+```bash
+node --check viewer/models/units.js
+```
+Expected output: no errors (exit code 0).
 
-Dev2151, with collaborators. Contact via the repository.
+## Limits
+- No measured cage data in this repo. All performance numbers are model estimates.
+- No oxygen generator on solar alone. Kilograms of oxygen need a blower or an oxygen plant and a cable.
+- A well-flushed site may not need mixing.
 
 ## Licence
-
-Apache 2.0. See LICENSE.
+Apache 2.0. See [ShaBot.md](ShaBot.md) for the full design.
