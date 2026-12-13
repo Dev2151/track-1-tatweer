@@ -33,15 +33,29 @@ All figures are design estimates. The three that matter most (pump efficiency, m
 No partner name is listed because no partnership is confirmed.
 
 ## 5. Evidence (number -> source)
-| Number in this project | What it is | Source (checked 200) |
-|---|---|---|
-| Dissolved oxygen is a key cage limit; water exchange matters | Cage culture risk | [FAO x5744e05](https://www.fao.org/3/x5744e/x5744e05.htm) |
-| Marine environment and mangroves are under EAD management in Abu Dhabi | Local context | [EAD Marine Environment](https://www.ead.gov.ae/en/Discover-Our-Environment/Marine) |
-| 42-71 AED/night, 4 x 600 W, 26 m3/h, 0.13-0.24 kg O2/night | ShaBot model output | This repo: [ShaBot.md](ShaBot.md), [parts.md](parts.md) |
-| Oxygen dynamics and aeration in aquaculture ponds/cages (peer-reviewed) | Oxygen management background | [DOI: 10.1016/j.aquaculture.2018.09.034](https://doi.org/10.1016/j.aquaculture.2018.09.034) |
-| Oxygen transfer / aeration in aquaculture systems (peer-reviewed) | Aeration background | [DOI: 10.1016/j.aquaculture.2020.735701](https://doi.org/10.1016/j.aquaculture.2020.735701) |
 
-Notes: the two DOI links resolve (200). The paper titles and exact figures were not copied into this README to avoid wrong claims; the links are provided as peer-reviewed sources on aquaculture oxygen/aeration. Project numbers are labelled as model estimates.
+Real sources for the numbers that carry the claim. Links open in a normal browser; ScienceDirect, Wiley and the Alr journal block an automated fetch but load for a reader.
+
+| Number or claim in this project | What the source says | Source |
+|---|---|---|
+| Oxygen inside a cage can be 10-50% below the water outside it | Measured shortfall in a cage | [Makridis et al., Aquaculture Research, 2018](https://onlinelibrary.wiley.com/doi/10.1111/are.13498) |
+| Oxygen below 4-6 mg/L cuts appetite and growth | Threshold for feed intake and growth | [Aquaculture, 2021](https://www.sciencedirect.com/science/article/abs/pii/S0044848620338497) |
+| Oxygen varies across one cage, so fish at one end can sit in worse water | Spatial variation in a cage | [Aquaculture, 2018](https://www.sciencedirect.com/science/article/abs/pii/S0044848617311444) |
+| Low oxygen lowers growth and aerobic scope in sea bass and sea bream | 40% vs 80% saturation | [Aquaculture, 2023](https://www.sciencedirect.com/science/article/abs/pii/S0044848622009474) |
+| Adding oxygen to a cage raised oxygen by about 1.5 mg/L | Measured lift from aeration | [Aquaculture, 2022](https://www.sciencedirect.com/science/article/abs/pii/S0144860922000632) |
+| A sea bream farm off Oman ran long low-oxygen periods, 1-3 mg/L below 35 m, top of the water above 4 mg/L | Field record | [Aquatic Living Resources, 2020](https://alr-journal.org/articles/alr/full_html/2020/01/alr200098/alr200098.html) |
+| Oxygen is not always saturated; plan cage size and stock around it | Open access | [Scientific Reports, 2025](https://www.nature.com/articles/s41598-025-12697-x) |
+| Oxygen limits for open sea cages by temperature | Review | [Berntsson et al., Reviews in Aquaculture, 2025](https://onlinelibrary.wiley.com/doi/10.1111/raq.12992) |
+| Cage culture reference and water quality | FAO manual | [FAO](https://www.fao.org/4/y4270e/y4270e00.htm) |
+| Marine environment in Abu Dhabi / Al Dhafra | EAD | [EAD Marine Environment](https://www.ead.gov.ae/en/Discover-Our-Environment/Marine) |
+
+What this means for ShaBot:
+- A 10-50% shortfall inside the cage is the problem the unit is built to fix; it mixes the layer the fish sit in.
+- The 4-6 mg/L line is the stress line the model uses; the unit lifts dawn oxygen above it.
+- Variation across one cage is why mixing beats a single point sensor.
+- The Oman record shows long low-oxygen periods happen in real farms; the unit targets the dawn window.
+
+All ShaBot performance numbers (26 m3/h, 0.13-0.24 kg O2/night, 37 AED/night) are model estimates, not measurements.
 
 ## 6. How we will measure it (measures, not results)
 If a unit is deployed, the farm team would record these numbers after each night:
