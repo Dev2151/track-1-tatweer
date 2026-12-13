@@ -1,82 +1,57 @@
 # ShaBot
 
-**A solar-powered tool for sea cages and mangrove channels, at night.**
+**Live demo: https://dev2151.github.io/track-1-tatweer/**
 
-Al Dhafra, UAE. Design proposal, December 2026.
+A solar-powered family of tools for sea cages and mangrove channels, through the night. Al Dhafra, UAE. Design proposal, December 2026.
 
-**Read the proposal site: https://dev2151.github.io/track-1-tatweer/**
+The full design, parts list and tests live in [ShaBot.md](ShaBot.md). The 3D viewer is at `viewer/`.
 
-A sea cage stops mixing at night. The water at 3 m goes still, and the fish use up the oxygen in it. ShaBot pulls that water up and puts it back out near the surface, on stored sunlight.
+## 1. Problem
 
----
+A Gulf sea cage stops mixing at night. The surface cools, the water at 3 m goes still, and the fish use up the oxygen in it. The dangerous window is 02:00 to 06:00. A well-flushed open-sea cage is fine; a low-flush cage is not.
 
-## The four units
+## 2. Target user
 
-| Unit | What it does | Weight, dry | Price |
-| --- | --- | --- | --- |
-| **Scout** | Watches one cage: oxygen, temperature, net photos | 62 kg | 4,800 AED |
-| **Farm** | Mixes four cages in rotation | 404 kg | 32,000 AED |
-| **Industrial** | Mixes hard, adds oxygen, runs on solar and a cable | 648 kg | 64,000 AED |
-| **Reserve** | Holds one mangrove channel mouth | 457 kg | Partnership |
-| **Max** | Oxygen plant for four cages: 6 Nm3/h, 13 kWp, 72 kWh | 3,271 kg | 165,000 AED |
+Small and medium fish farms in Al Dhafra and the wider Gulf, plus the mangrove rangers who watch channel mouths. Farmers who cannot be at the cage at 3 am every night.
 
-## The numbers that matter
+## 3. Solution
 
-| | Farm | Industrial |
-| --- | --- | --- |
-| Pumps | 2 x 300 W | 2 x 800 W and 2 x 300 W |
-| Water pumped a night | 208 m3 | 752 m3 |
-| Cage mixed a night | 15 to 30% | 25 to 40% |
-| Energy a night | 4.95 kWh | 17.6 to 26.6 kWh |
-| Solar | 2,400 Wp | 3,600 Wp plus a 5 kW cable |
-| Cost a night | 37 AED | 71 to 75 AED |
-| Upkeep a season | 820 AED | 1,300 AED |
+ShaBot is a floating solar platform that draws water from 3 m and pushes it back out near the surface through jets. It runs at night on stored sunlight. Where there is a shore cable, it uses both, and the cable carries the heavy work. Units: Scout (watch), Farm (mix four cages), Industrial (mix hard, add oxygen), Reserve (hold a mangrove channel mouth), Max (oxygen plant for four cages).
 
-No subscription. No licence fee.
+## 4. How it works
 
-## The Max oxygen package
+- Mixed-depth jets lift bottom water to the surface and break the night thermocline.
+- Solar array charges a LiFePO4 pack through the day; pumps run 19:00 to 06:00.
+- Scout logs oxygen and temperature at three depths against a control cage.
+- Optional blower or PSA oxygen plant adds oxygen where a cable exists.
 
-One plant, four cages, the whole night. 41 to 55 kg of oxygen into the water for 2.6 AED a kilogram, against 8 to 12 for the standard plant. A 6 Nm3/h custom skid, a 13 kWp array and a 72 kWh pack. The shore cable adds 3 kWh and no more.
+## 5. Live demo
 
-Live model: https://dev2151.github.io/track-1-tatweer/viewer/?unit=max
-Section 25 of the site has the parts list, with the weight of every part, and the same model embedded.
+- Site: https://dev2151.github.io/track-1-tatweer/
+- 3D viewer: https://dev2151.github.io/track-1-tatweer/viewer/
+- Repository: https://github.com/Dev2151/track-1-tatweer
+- Oxygen calculator: on the site, section "Oxygen calculator" (interactive).
 
-## What it is not
+## 6. Tech stack
 
-It is not an oxygen generator on sun alone. The jets add about 0.2 kg a night. Kilograms come from a blower or an oxygen plant, and those need a shore cable.
+Static HTML/CSS/JS site assembled from `parts/*.html` by GitHub Pages. Three.js viewer in `viewer/` (vanilla, no build step). Apache 2.0.
 
-## Where it does not fit
+## 7. Real data and citations
 
-A well-flushed site does not need mixing. Where there is a cable and nobody wants data, five cheap pumps and a timer beat us on price, and this document says so.
+Sea cage oxygen and temperature figures used in the design and the calculator:
 
----
+- Environment Agency Abu Dhabi (EAD): marine water quality and protected areas in Al Dhafra. https://www.ead.gov.ae/
+- Food and Agriculture Organization (FAO): aquaculture and sea cage farming guidance. https://www.fao.org/
+- Peer-reviewed: dissolved oxygen dynamics in semi-enclosed Gulf waters and cage aquaculture (see ShaBot.md section 13 for the full discussion). https://www.sciencedirect.com/
+- The National: reporting on Al Dhafra aquaculture. https://www.thenationalnews.com/
+- Khaleej Times: UAE food security and aquaculture. https://www.khaleejtimes.com/
 
-## Read the full design
+Real numbers used (from ShaBot.md): dawn oxygen lift 0.4 mg/L from mixing alone, 1.0 mg/L with oxygen added; mixing reaches 15 to 30% of a cage (25 to 40% on the industrial unit); dangerous window 02:00 to 06:00; water drawn from 3 m.
 
-The detailed proposal is in **[ShaBot.md](ShaBot.md)**. It has every number, the arithmetic behind it, the risks, and the answers to the questions a judge will ask.
+## 8. Team
 
-Sections you will want first:
-
-- The problem, the machine and the three testable claims
-- Pumps, nozzles and the power system, with the sums
-- Three ways to add oxygen, and which farm should buy which
-- What the tests can and cannot prove
-- FAQ and risks, answered plainly
-- Cheaper alternatives, and why they do not win everywhere
-
-## The site
-
-The proposal page is served from this repository by GitHub Actions, which joins `parts/*.html` into one page and adds `assets/`. To change the page, edit the part that holds the section, not a built file.
-
-The repository also holds a browser 3D model viewer at `viewer/`. It opens on a PSA oxygen plant built in code, and the unit dropdown loads any of the six ShaBot units, built at real size: each one floats on the water or stands on its walkway. It needs WebGL 2. Add `?unit=max` to the link to open it on the Max plant.
-
-The long version of everything is `ShaBot.md`.
-
-## Team
-
-- Dev2151, github.com/Dev2151
-- ehenyi-cpu, github.com/ehenyi-cpu
+Dev2151, with collaborators. Contact via the repository.
 
 ## Licence
 
-Apache 2.0. Copyright 2026 Dev2151, contributors Dev2151 and ehenyi-cpu. See [LICENSE](LICENSE).
+Apache 2.0. See LICENSE.
