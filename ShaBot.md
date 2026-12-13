@@ -843,13 +843,13 @@ Fixed at a channel mouth, because it cannot move to a problem. 800 W pump, 34 m3
 | Pump | 800 W | 8.0 | 6.40 kWh |
 | Radio and controller | 5 W | 24.0 | 0.12 kWh |
 
-Supply: 5 x 660 W bifacial = 3,300 Wp at 20 degrees, 13.4 kWh clean, 12.7 after charge loss, 95% clean margin, 63% dusty. Battery 48 V 200 Ah. Hull 4.8 x 3.0 m, four ground screws, 2,400 kg of holding force.
+Supply: 4 x 600 W bifacial = 2,400 Wp at 20 degrees, 9.7 kWh clean, 9.2 after charge loss, 50% clean margin, 19% dusty. Battery 48 V 200 Ah. Hull 4.8 x 3.0 m, four ground screws, 2,400 kg of holding force.
 
 | Item | AED | kg |
 | --- | --- | --- |
 | Pump, 800 W, 34 m3/h at 3 m | 3,200 | 14 |
 | 4 x HDPE nozzles with aspirator rings, 75 mm | 1,100 | 10 |
-| 5 x 660 W bifacial panels | 4,250 | 130 |
+| 4 x 600 W bifacial panels | 3,800 | 108 |
 | 5 x MPPT controller, 30 A | 1,750 | 8 |
 | LiFePO4 48 V 200 Ah, 9.60 kWh | 11,500 | 72 |
 | HDPE float, 4.8 x 3.0 m, two pontoons and deck | 2,000 | 155 |

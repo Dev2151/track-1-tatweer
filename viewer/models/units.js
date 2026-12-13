@@ -418,7 +418,7 @@ function buildReserve() {
       ['Pump', '1 x 800 W'],
       ['Flow', '34 m3/h, 274 m3 a night'],
       ['Jets', '4 x 75 mm at 0.52 m/s, 2.4 m deep'],
-      ['Panels', '4 of the 5 drawn, 660 W at 20 deg'],
+      ['Panels', '4 x 600 W at 20 deg, 2,400 Wp'],
       ['Battery', '48 V 200 Ah, 6.52 kWh a night'],
       ['Holding', '4 ground screws, 2,400 kg'],
       ['Cost', '44 AED a night, 900 a season'],
@@ -427,7 +427,6 @@ function buildReserve() {
     assumed: [
       'Hull and panel positions are a design layout, not a drawing.',
       'The 2.4 m jet depth and the 1.4 m intake are a design layout.',
-      'ShaBot.md asks for five 660 W panels on this hull. Only four fit. Either the hull grows about 0.9 m in width, or the panels get smaller.',
     ],
     intakes: intakes,
     jets: jets,
@@ -699,7 +698,7 @@ const PARTS = {
   ],
   reserve: [
     ['Pontoons and deck, 4.8 x 3.0 m', 155],
-    ['Panels, 5 x 660 W', 130],
+    ['Panels, 4 x 600 W', 108],
     ['MPPT controllers, 5', 8],
     ['Battery, 48 V 200 Ah, 9.60 kWh', 72],
     ['Pump, 800 W', 14],

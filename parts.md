@@ -192,7 +192,7 @@ Holds one channel mouth. One 800 W pump, four nozzles, four ground screws. A par
 | --- | --- | --- | --- | --- | --- | --- |
 | DC pump, 800 W, 34 m3/h at 3 m | Pump box | 1 | 3,200 | 3,200 | 14.0 | One pump, four jets. |
 | HDPE nozzle, 75 mm, with aspirator ring | Jet nozzle | 4 | 275 | 1,100 | 10.0 | Mid-depth, never at the bed. |
-| Solar panel, 660 W bifacial | Solar array | 5 | 850 | 4,250 | 130.0 | 20 degrees, 3,300 Wp. |
+| Solar panel, 600 W bifacial | Solar array | 4 | 950 | 3,800 | 108.0 | 20 degrees, 2,400 Wp. |
 | MPPT controller, 30 A | Inside the battery box | 5 | 350 | 1,750 | 8.0 | One per panel. |
 | LiFePO4 battery, 48 V 200 Ah, 9.60 kWh | Battery box | 1 | 11,500 | 11,500 | 72.0 | 6.52 kWh a night. |
 | Float, HDPE, 4.8 x 3.0 m, two pontoons and deck | Pontoon, Deck | 1 | 2,000 | 2,000 | 155.0 | |
