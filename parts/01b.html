@@ -9,43 +9,104 @@
   <div class="psa-tour-scroll" id="psaTourScroll">
     <div class="psa-tour-sticky">
       <canvas id="psaCanvas" aria-label="Scroll-driven 3D view of the PSA oxygen plant"></canvas>
-      <div class="psa-tour-legend">
-        <span>Compressor</span><span>Adsorber A</span><span>Adsorber B</span><span>Oxygen buffer</span><span>Controls box</span><span>Venturi injector</span>
-      </div>
+      <ul class="ex-dots" id="psaDots"></ul>
+      <div class="ex-cards" id="psaCards"></div>
     </div>
   </div>
 </section>
 <style>
 .psa-tour-intro { max-width: 720px; margin-top: 0.8rem; }
-.psa-tour-scroll { position: relative; height: 400vh; }
-.psa-tour-sticky { position: sticky; top: 0; height: 100vh; display: grid; place-items: center; background: var(--bone, #f1eee6); overflow: hidden; }
-#psaCanvas { width: 100%; height: 100%; display: block; }
-.psa-tour-legend { position: absolute; bottom: 1rem; left: 50%; transform: translateX(-50%); display: flex; flex-wrap: wrap; gap: 0.4rem 0.8rem; justify-content: center; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #3b3830; background: rgba(255,255,255,0.7); padding: 0.4rem 0.6rem; border: 2px solid #000; }
-@media (prefers-reduced-motion: reduce) { .psa-tour-scroll { height: auto; } .psa-tour-sticky { position: relative; } }
+.psa-tour-scroll { position: relative; height: auto; background: #000; flex: 0 0 auto; }
+.psa-tour-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; background: #f1eee6; }
+#psaCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ex-dots { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; z-index: 5; }
+.ex-dots li { display: flex; align-items: center; justify-content: flex-end; gap: 8px; font-size: 0; color: #3b3830; cursor: pointer; transition: font-size .2s; }
+.ex-dots li:hover { font-size: 11px; }
+.ex-dots li::after { content: ""; width: 10px; height: 10px; border: 2px solid #000; background: #fff; }
+.ex-dots li.past::after { background: #000; }
+.ex-dots li.on { font-size: 11px; font-weight: 700; }
+.ex-dots li.on::after { background: #f2b544; border-color: #000; transform: scale(1.3); }
+.ex-cards { position: absolute; left: 24px; top: 50%; transform: translateY(-50%); width: min(360px, 42vw); z-index: 4; }
+.ex-card { position: absolute; inset: 0; background: #fff; border: 3px solid #000; box-shadow: 6px 6px 0 #000; padding: 18px 18px 16px; opacity: 0; transform: translateY(16px); transition: opacity .4s ease, transform .5s ease; pointer-events: none; }
+.ex-card.on { opacity: 1; transform: none; pointer-events: auto; }
+.ex-card h3 { font-family: 'Archivo Black', sans-serif; font-weight: 400; font-size: 22px; letter-spacing: -0.02em; margin: 0 0 8px; text-transform: uppercase; }
+.ex-card p { margin: 0 0 8px; font-size: 14px; line-height: 1.45; color: #1a1a1a; }
+.ex-card .hint { margin-top: 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #3b3830; }
+@media (max-width: 780px) {
+  .ex-cards { left: 12px; right: 12px; width: auto; top: auto; bottom: 16px; transform: none; }
+  .ex-dots { display: none; }
+  .ex-card { padding: 14px; }
+  .ex-card h3 { font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .psa-tour-scroll { height: auto; }
+  .psa-tour-sticky { position: relative; height: auto; }
+  .ex-card { opacity: 1; transform: none; position: relative; }
+}
 </style>
 <script type="importmap">
   { "imports": { "three": "./viewer/vendor/build/three.module.js" } }
   </script>
-  <script type="module">
-  import * as THREE from './viewer/vendor/build/three.module.js';
+<script type="module">
+  import * as THREE from 'three';
   import { createPSAPlant } from './viewer/models/psa.js';
 
-  const canvas = document.getElementById('psaCanvas');
   const scrollEl = document.getElementById('psaTourScroll');
-  if (!canvas || !scrollEl) {}
+  const sticky = scrollEl ? scrollEl.querySelector('.psa-tour-sticky') : null;
+  const canvas = document.getElementById('psaCanvas');
+  function setHeights() { if (scrollEl) scrollEl.style.height = (window.innerHeight * 8) + 'px'; if (sticky) sticky.style.height = window.innerHeight + 'px'; }
+  setHeights();
+  addEventListener('resize', setHeights);
+  const cardsEl = document.getElementById('psaCards');
+  const dotsEl = document.getElementById('psaDots');
+  if (!scrollEl || !canvas) {}
 
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // cards data
+  const cardData = [
+    { title: 'The Max plant', text: 'A 90% oxygen plant on its own float, moored beside the industrial unit. It does not sit on a walkway. 6 Nm3/h, 13 kWp array. Gives 41 to 55 kg of oxygen for four cages.', part: null },
+    { title: 'Compressor', text: 'Oil-free compressor. It feeds air to the beds. 1.5 kW with the oil-free compressor, 7 bar.', part: 'Compressor' },
+    { title: 'Adsorber A', text: 'Sealed bed of zeolite. It takes the nitrogen out of the air. One of two beds; they alternate so one fills while the other purges.', part: 'Adsorber A' },
+    { title: 'Adsorber B', text: 'The second bed. While A purges, B produces oxygen. The two never stop together.', part: 'Adsorber B' },
+    { title: 'Oxygen buffer', text: 'White tank that holds the oxygen at a steady pressure, so the venturi gets a smooth flow.', part: 'Oxygen buffer' },
+    { title: 'Controls box', text: 'Controller, screen and breakers for the plant. The cable runs from here to the compressor.', part: 'Controls box' },
+    { title: 'Venturi injector', text: 'Mixes the oxygen into the water line. No porous part in the water, so nothing clogs.', part: 'Venturi injector' },
+  ];
+
+  // build cards + dots
+  cardData.forEach((c, i) => {
+    const div = document.createElement('div');
+    div.className = 'ex-card' + (i === 0 ? ' on' : '');
+    div.innerHTML = '<h3>' + c.title + '</h3><p>' + c.text + '</p><div class="hint">Part ' + (i + 1) + ' of ' + cardData.length + '</div>';
+    cardsEl.appendChild(div);
+    const li = document.createElement('li');
+    li.textContent = c.title;
+    li.addEventListener('click', () => {
+      if (section && section.classList.contains('tall')) {
+        const max = Math.max(1, section.scrollHeight - section.clientHeight);
+        section.scrollTo({ top: (i / (cardData.length - 1)) * max, behavior: 'smooth' });
+      } else {
+        const r = scrollEl.getBoundingClientRect();
+        const targetY = scrollY + r.top + (i / (cardData.length - 1)) * (r.height - innerHeight);
+        scrollTo({ top: targetY, behavior: 'smooth' });
+      }
+    });
+    dotsEl.appendChild(li);
+  });
+  const cardEls = [...cardsEl.querySelectorAll('.ex-card')];
+  const dotEls = [...dotsEl.querySelectorAll('li')];
+
+  // scene
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xf1eee6);
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
-  camera.position.set(4, 2.5, 4);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
 
-  const ambient = new THREE.AmbientLight(0xffffff, 0.7);
+  const ambient = new THREE.AmbientLight(0xffffff, 0.75);
   scene.add(ambient);
-  const dir = new THREE.DirectionalLight(0xffffff, 1.1);
+  const dir = new THREE.DirectionalLight(0xffffff, 1.0);
   dir.position.set(6, 10, 6);
   scene.add(dir);
 
@@ -59,8 +120,38 @@
   object.position.sub(center);
   scene.add(object);
 
-  // store base positions of direct children for explosion
-  const parts = object.children.map((c) => ({ obj: c, base: c.position.clone() }));
+  // collect direct children as parts with base positions
+  const parts = object.children.map((c) => {
+    const info = c.userData && c.userData.info ? c.userData.info : { name: c.name };
+    return { obj: c, base: c.position.clone(), name: info.name || c.name };
+  });
+
+  // find named parts for camera targets
+  function findPart(name) {
+    let found = null;
+    object.traverse((o) => {
+      if (!found && o.userData && o.userData.info && o.userData.info.name === name) found = o;
+    });
+    return found;
+  }
+  const namedNames = ['Compressor', 'Adsorber A', 'Adsorber B', 'Oxygen buffer', 'Controls box', 'Venturi injector'];
+  const partPos = {};
+  namedNames.forEach((n) => {
+    const o = findPart(n);
+    if (o) {
+      const v = new THREE.Vector3();
+      o.getWorldPosition(v);
+      partPos[n] = v;
+    }
+  });
+
+  // stops: full + each card part
+  const stops = [
+    { target: new THREE.Vector3(0, 0, 0), cam: new THREE.Vector3(4, 2.4, 4), focus: null },
+  ].concat(cardData.slice(1).map((c) => {
+    const p = partPos[c.part] || new THREE.Vector3(0, 0, 0);
+    return { target: p.clone(), cam: p.clone().add(new THREE.Vector3(1.9, 1.1, 1.9)), focus: c.part };
+  }));
 
   function resize() {
     const w = canvas.clientWidth || canvas.parentElement.clientWidth;
@@ -70,28 +161,68 @@
   addEventListener('resize', resize);
   resize();
 
+  const section = scrollEl.parentElement;
   let prog = 0;
   function readScroll() {
-    const r = scrollEl.getBoundingClientRect();
-    const max = Math.max(1, r.height - innerHeight);
-    prog = Math.min(1, Math.max(0, -r.top / max));
+    if (section && section.classList.contains('tall') && section.scrollHeight > section.clientHeight + 4) {
+      const max = Math.max(1, section.scrollHeight - section.clientHeight);
+      prog = Math.min(1, Math.max(0, section.scrollTop / max));
+    } else {
+      const r = scrollEl.getBoundingClientRect();
+      const max = Math.max(1, r.height - innerHeight);
+      prog = Math.min(1, Math.max(0, -r.top / max));
+    }
   }
+  if (section) section.addEventListener('scroll', readScroll, { passive: true });
   addEventListener('scroll', readScroll, { passive: true });
   readScroll();
 
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+  let shown = -1;
   function loop() {
     requestAnimationFrame(loop);
-    const p = reduce ? 0.3 : prog;
-    // explode parts outward
+    const p = reduce ? 0.0 : prog;
+    // determine stop index
+    const total = stops.length;
+    const raw = p * (total - 1);
+    const idx = Math.min(total - 1, Math.floor(raw));
+    const frac = raw - idx;
+    const cur = stops[idx];
+    const nxt = stops[Math.min(total - 1, idx + 1)];
+    const e = ease(Math.min(1, frac));
+    const target = cur.target.clone().lerp(nxt.target, e);
+    const camPos = cur.cam.clone().lerp(nxt.cam, e);
+    camera.position.copy(camPos);
+    camera.lookAt(target);
+
+    // explode amount ramps in early
+    const explodeAmt = Math.min(1, p * 4) * 1.1;
+
+    // focus: which part is currently primary
+    const focusName = (frac < 0.5 ? cur.focus : nxt.focus);
+
     parts.forEach((part) => {
       const dir = part.base.clone().normalize();
-      const amt = p * 1.4;
-      part.obj.position.copy(part.base).addScaledVector(dir, amt);
+      part.obj.position.copy(part.base).addScaledVector(dir, explodeAmt);
+      // scale: shrink non-focused parts when a focus is active
+      let targetScale = 1;
+      if (focusName && part.name !== focusName) targetScale = 0.18;
+      const curS = part.obj.scale.x;
+      const ns = curS + (targetScale - curS) * 0.12;
+      part.obj.scale.setScalar(ns);
     });
-    // camera orbit
-    const ang = p * Math.PI * 1.5;
-    camera.position.set(Math.cos(ang) * 4, 2.2, Math.sin(ang) * 4);
-    camera.lookAt(0, 0, 0);
+
+    // update cards + dots
+    if (idx !== shown) {
+      shown = idx;
+      cardEls.forEach((c, i) => c.classList.toggle('on', i === idx));
+      dotEls.forEach((d, i) => {
+        d.classList.toggle('on', i === idx);
+        d.classList.toggle('past', i < idx);
+      });
+    }
+
     renderer.render(scene, camera);
   }
   loop();
