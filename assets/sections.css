@@ -410,3 +410,24 @@ a.repo-btn:focus-visible {
 
 @media (max-width: 1240px) { a.repo-btn { padding: .55rem .6rem; font-size: .58rem; } }
 @media (max-width: 520px) { a.repo-btn { margin-left: .4rem; padding: .5rem .55rem; font-size: .58rem; } }
+
+/* Full-screen sections, one at a time. No fade-in animations. */
+html {
+  scroll-snap-type: y proximity;
+  scroll-padding-top: 0;
+}
+body > section {
+  min-height: 100svh;
+  padding-top: max(clamp(3rem, 7vw, 6rem), 4.5rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  scroll-margin-top: 0;
+}
+/* Short screens: let a section grow past the fold instead of clipping. */
+@media (max-height: 640px) {
+  body > section { min-height: auto; }
+}
+

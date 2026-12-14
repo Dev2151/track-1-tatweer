@@ -44,7 +44,7 @@ Appendix B. The PSA oxygen plant, in detail
 
 ---
 
-## 1. One page, for a judge
+## 1. Summary, for a judge
 
 **The problem.** A Gulf sea cage stops mixing at night. The surface cools, the water at 3 m goes still, and the fish use up the oxygen in it. The dangerous window is 2 to 6 am.
 
