@@ -32,3 +32,15 @@ document.querySelectorAll('[data-download]').forEach(function (button) {
     });
   });
 });
+
+// One screen per section. A section taller than the screen scrolls inside its own frame.
+function markTallSections() {
+  var sections = document.querySelectorAll('body > section');
+  var i;
+  for (i = 0; i < sections.length; i++) sections[i].classList.remove('tall');
+  for (i = 0; i < sections.length; i++) {
+    if (sections[i].scrollHeight > window.innerHeight + 4) sections[i].classList.add('tall');
+  }
+}
+window.addEventListener('resize', markTallSections);
+markTallSections();

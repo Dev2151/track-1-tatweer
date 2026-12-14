@@ -426,6 +426,13 @@ body > section {
   scroll-snap-stop: always;
   scroll-margin-top: 0;
 }
+/* A section taller than one screen scrolls inside its own frame. */
+body > section.tall {
+  max-height: 100svh;
+  overflow-y: auto;
+  justify-content: flex-start;
+  scrollbar-width: thin;
+}
 /* Short screens: let a section grow past the fold instead of clipping. */
 @media (max-height: 640px) {
   body > section { min-height: auto; }
