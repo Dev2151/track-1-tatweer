@@ -836,7 +836,7 @@ Supply: 4 x 600 W bifacial = 2,400 Wp at 20 degrees, 9.7 kWh clean, 9.2 after ch
 | Pump, 800 W, 34 m3/h at 3 m | 3,200 | 14 |
 | 4 x HDPE nozzles with aspirator rings, 75 mm | 1,100 | 10 |
 | 4 x 600 W bifacial panels | 3,800 | 108 |
-| 5 x MPPT controller, 30 A | 1,750 | 8 |
+| 5 x MPPT controller, 30 A, one spare | 1,750 | 8 |
 | LiFePO4 48 V 200 Ah, 9.60 kWh | 11,500 | 72 |
 | HDPE float, 4.8 x 3.0 m, two pontoons and deck | 2,000 | 155 |
 | Four ground screws and mooring kit | 1,400 | 40 |

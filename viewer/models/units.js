@@ -699,7 +699,7 @@ const PARTS = {
   reserve: [
     ['Pontoons and deck, 4.8 x 3.0 m', 155],
     ['Panels, 4 x 600 W', 108],
-    ['MPPT controllers, 5', 8],
+    ['MPPT controllers, 5, one spare', 8],
     ['Battery, 48 V 200 Ah, 9.60 kWh', 72],
     ['Pump, 800 W', 14],
     ['Nozzles, 4 x 75 mm', 10],

@@ -193,7 +193,7 @@ Holds one channel mouth. One 800 W pump, four nozzles, four ground screws. A par
 | DC pump, 800 W, 34 m3/h at 3 m | Pump box | 1 | 3,200 | 3,200 | 14.0 | One pump, four jets. |
 | HDPE nozzle, 75 mm, with aspirator ring | Jet nozzle | 4 | 275 | 1,100 | 10.0 | Mid-depth, never at the bed. |
 | Solar panel, 600 W bifacial | Solar array | 4 | 950 | 3,800 | 108.0 | 20 degrees, 2,400 Wp. |
-| MPPT controller, 30 A | Inside the battery box | 5 | 350 | 1,750 | 8.0 | One per panel. |
+| MPPT controller, 30 A | Inside the battery box | 5 | 350 | 1,750 | 8.0 | One per panel, and one spare. |
 | LiFePO4 battery, 48 V 200 Ah, 9.60 kWh | Battery box | 1 | 11,500 | 11,500 | 72.0 | 6.52 kWh a night. |
 | Float, HDPE, 4.8 x 3.0 m, two pontoons and deck | Pontoon, Deck | 1 | 2,000 | 2,000 | 155.0 | |
 | Four ground screws and mooring kit | Ground screw, Mooring | 1 set | 1,400 | 1,400 | 40.0 | Never an anchor in seagrass. |
@@ -205,7 +205,7 @@ Holds one channel mouth. One 800 W pump, four nozzles, four ground screws. A par
 | Transport and placement | | 1 | 1,900 | 1,900 | 0.0 | Boat and ranger time. |
 | **Total** | | | | **31,550** | **435.0** | Partnership |
 
-The model draws four of the five panels, because five do not fit on this hull. Either the hull grows about 0.9 m in width, or the panels get smaller. `ShaBot.md` asks for five.
+The bill lists five MPPT controllers for four panels. The model draws one controller per panel, inside the battery box; the fifth is a spare.
 
 ---
 
