@@ -462,3 +462,33 @@ body > section.tall {
 .gallery img, .figure img { display: block; width: 100%; height: auto; border-bottom: 2px solid var(--ink); }
 .gallery figcaption, .figure figcaption { padding: 0.5rem 0.6rem; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
 @media (max-width: 760px) { .gallery { grid-template-columns: 1fr; } }
+
+/* ---------- phones and small tablets ---------- */
+@media (max-width: 1080px) {
+  .topbar-inner { flex-wrap: wrap; }
+  .brand { flex: 1 1 auto; }
+  .topnav {
+    display: flex;
+    order: 3;
+    width: 100%;
+    justify-content: flex-start;
+    overflow-x: auto;
+    border-top: 2px solid var(--ink);
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .topnav::-webkit-scrollbar { display: none; }
+  .topnav a { padding: 0.6rem 0.55rem; font-size: 0.56rem; }
+  body > section { padding-top: max(clamp(3rem, 7vw, 6rem), 6.8rem); }
+}
+@media (max-width: 760px) {
+  .hero-lede { grid-template-columns: 1fr; }
+  .hero h1 { font-size: clamp(2.4rem, 16vw, 4.2rem); }
+  .hero-facts div { padding: 0.7rem 0.7rem; }
+  .hero-facts b { font-size: 0.82rem; }
+  .repo-btn { padding: 0.5rem 0.55rem; font-size: 0.56rem; }
+}
+@media (max-width: 460px) {
+  .brand { padding-left: 0.6rem; }
+  .gallery figcaption, .figure figcaption { font-size: 0.55rem; }
+}
