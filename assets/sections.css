@@ -530,3 +530,7 @@ body > section.tall {
 .hero-meta { margin-bottom: 1.25rem; }
 .hero-facts div { padding: 0.9rem 1.1rem; }
 .hero { padding-block: clamp(1.5rem, 4vw, 3rem) 0; }
+
+@media (max-width: 760px) {
+  .hero-card-wrap { order: -1; }
+}
