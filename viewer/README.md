@@ -49,9 +49,7 @@ panels, for a page that frames the viewer in an iframe.
   readout says `idle`.
 - **The shadow map is not redrawn every frame.** It updates when the model or
   the light moves. An animated model updates it every other frame.
-- **The render scale adapts.** It drops in 0.25 steps to 0.75 when frames take
-  longer than 26 ms, and rises again when they take less than 13 ms. The value
-  is in the stats box as *Render scale*.
+- **The render scale adapts.** It drops in 0.25 steps to 0.75 when frames take longer than 26 ms, and rises again when they take less than 13 ms. The value is in the stats box as *Render scale*. It only changes while the camera is still, and only after a run of slow or fast frames, so turning the model never flickers.
 - **Antialiasing is off on a high density screen** (device pixel ratio above
   1.5), where the extra pixels already smooth the edge.
 - **Geometry is counted once at load**, not on every stats tick.

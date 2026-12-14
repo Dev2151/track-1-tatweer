@@ -56,7 +56,7 @@ renderer.shadowMap.needsUpdate = true;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#f1eee6');
 
-const camera = new THREE.PerspectiveCamera(38, 1, 0.01, 200);
+const camera = new THREE.PerspectiveCamera(38, 1, 0.03, 200);
 camera.position.set(2.4, 1.8, 3.2);
 
 const controls = new OrbitControls(camera, canvas);
@@ -68,6 +68,18 @@ controls.minDistance = 0.35;
 controls.maxDistance = 60;
 controls.maxPolarAngle = Math.PI * 0.92;
 controls.target.set(0, 1, 0);
+
+/* While the camera moves, never change the render scale: a change mid-move reads as a flicker. */
+let interacting = false;
+let lastInteraction = 0;
+const noteInteraction = () => { lastInteraction = performance.now(); };
+controls.addEventListener('start', () => { interacting = true; noteInteraction(); });
+controls.addEventListener('end', () => { interacting = false; noteInteraction(); });
+canvas.addEventListener('wheel', noteInteraction, { passive: true });
+canvas.addEventListener('pointerdown', noteInteraction);
+window.addEventListener('keyup', (e) => {
+  if (e.key === '+' || e.key === '=' || e.key === '-' || e.key === '_') noteInteraction();
+});
 
 /* lights */
 const hemi = new THREE.HemisphereLight(0xffffff, 0x8a857a, 0.45);
@@ -137,7 +149,7 @@ contactShadow.renderOrder = 1;
 scene.add(contactShadow);
 
 const grid = new THREE.GridHelper(24, 24, 0x000000, 0x8a857a);
-grid.position.y = 0.001;
+grid.position.y = 0.004;
 grid.material.transparent = true;
 grid.material.opacity = 0.28;
 grid.material.depthWrite = false;
@@ -488,7 +500,7 @@ function updateContactShadow(box) {
   const size = box.getSize(new THREE.Vector3());
   const footprint = Math.max(size.x, size.z, 0.4);
   contactShadow.scale.setScalar(footprint * 2.6);
-  contactShadow.position.y = 0.002;
+  contactShadow.position.y = 0.006;
 }
 
 function prepareMeshes(root) {
@@ -1237,18 +1249,31 @@ let lastAdapt = 0;
 let shadowTick = 0;
 let samples = 0;
 
-/** Drop the render scale when frames are slow, raise it when there is headroom. */
+/**
+ * Drop the render scale when frames are slow, raise it when there is headroom.
+ * Only when the camera is still, and only on a run of frames, so the scale
+ * does not jump back and forth while the user turns the model.
+ */
+let slowRuns = 0;
+let fastRuns = 0;
+
 function adaptResolution(now) {
+  if (interacting || now - lastInteraction < 1500) { slowRuns = 0; fastRuns = 0; return; }
   if (now - lastAdapt < 1500) return;
   if (samples < 10) return; // ignore the first frames after a load
-  if (frameMs > 26 && state.ratio > 0.75) {
+  if (frameMs > 26) { slowRuns += 1; fastRuns = 0; }
+  else if (frameMs < 13) { fastRuns += 1; slowRuns = 0; }
+  else { slowRuns = 0; fastRuns = 0; return; }
+  if (slowRuns >= 3 && state.ratio > 0.75) {
     state.ratio = Math.max(0.75, state.ratio - 0.25);
+    slowRuns = 0;
     renderer.setPixelRatio(state.ratio);
     resize();
     lastAdapt = now;
     invalidate();
-  } else if (frameMs < 13 && state.ratio < baseDpr) {
+  } else if (fastRuns >= 4 && state.ratio < baseDpr) {
     state.ratio = Math.min(baseDpr, state.ratio + 0.25);
+    fastRuns = 0;
     renderer.setPixelRatio(state.ratio);
     resize();
     lastAdapt = now;
