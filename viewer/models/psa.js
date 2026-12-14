@@ -394,9 +394,13 @@ function bake(root) {
 
 /**
  * Build the plant.
+ * @param {boolean|{bake?:boolean}} [options=true] Bake the static meshes into
+ * merged draw calls. Pass false to keep the original part groups, which the
+ * scroll exploder needs so parts move as whole units.
  * @returns {{ object: THREE.Group, animations: THREE.AnimationClip[] }}
  */
-export function createPSAPlant() {
+export function createPSAPlant(options = true) {
+  const bakeFlag = (typeof options === 'boolean') ? options : (options.bake !== false);
   const root = new THREE.Group();
   root.name = 'PSA oxygen plant';
 
@@ -509,7 +513,7 @@ export function createPSAPlant() {
     o.material = Array.isArray(o.material) ? o.material.map(swap) : swap(o.material);
   });
 
-  bake(root);
+  if (bakeFlag) bake(root);
 
   // ---- animation: the compressor fan --------------------------------
   const fan = root.getObjectByName('Fan');
