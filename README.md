@@ -4,6 +4,8 @@
 **3D viewer:** https://dev2151.github.io/track-1-tatweer/viewer/  
 **Full design (long form):** [ShaBot.md](ShaBot.md)
 
+**Run it locally:** see [RUN.md](RUN.md). On Windows, double-click `run.bat`. On Mac or Linux, run `sh run.sh`. Then open http://127.0.0.1:8000/.
+
 Tatweer Hackathon, Track 1 (Environment). Target sites: sea cages off the Al Dhafra (الظفرة) coast, near Mirfa and Delma, UAE.
 
 ## 1. Problem
