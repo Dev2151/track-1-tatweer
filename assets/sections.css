@@ -492,3 +492,41 @@ body > section.tall {
   .brand { padding-left: 0.6rem; }
   .gallery figcaption, .figure figcaption { font-size: 0.55rem; }
 }
+
+/* the big viewer card in the hero */
+.hero-card-wrap { display: flex; align-items: center; }
+.viewer-card {
+  display: block;
+  width: 100%;
+  border: var(--bw) solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+  text-decoration: none;
+}
+.viewer-card img { display: block; width: 100%; height: auto; border-bottom: 2px solid var(--ink); }
+.viewer-card-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.7rem;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.viewer-card-bar b { font-family: 'Archivo Black', sans-serif; font-weight: 400; letter-spacing: 0.02em; }
+.viewer-card:hover .viewer-card-bar,
+.viewer-card:focus-visible .viewer-card-bar { background: var(--ink); color: var(--paper); }
+
+@media (max-width: 760px) {
+  .hero-lede > div + div { border-left: 0; border-top: var(--bw) solid var(--ink); }
+}
+
+/* keep the hero on one screen with the viewer card */
+.viewer-card img { max-height: 200px; object-fit: cover; object-position: center; }
+.hero-lede { margin-top: 1.25rem; }
+.hero-meta { margin-bottom: 1.25rem; }
+.hero-facts div { padding: 0.9rem 1.1rem; }
+.hero { padding-block: clamp(1.5rem, 4vw, 3rem) 0; }

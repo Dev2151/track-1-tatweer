@@ -44,3 +44,53 @@ function markTallSections() {
 }
 window.addEventListener('resize', markTallSections);
 markTallSections();
+
+/* Scroll lock: a tall section scrolls inside itself first, and when you come
+   back up the page enters that section from its bottom, so you scroll it again. */
+(function () {
+  var lockUntil = 0;
+  var all = function () {
+    return Array.prototype.slice.call(document.querySelectorAll('body > section'));
+  };
+  window.addEventListener('wheel', function (event) {
+    if (event.ctrlKey) return;
+    var list = all();
+    var index = -1, i;
+    for (i = 0; i < list.length; i++) {
+      if (Math.abs(list[i].getBoundingClientRect().top) < 4) { index = i; break; }
+    }
+    if (index < 0) return;
+    var step = event.deltaY;
+    if (event.deltaMode === 1) step *= 16;
+    if (!step) return;
+    var cur = list[index];
+    var now = performance.now();
+
+    if (step < 0) {
+      if (now < lockUntil) { event.preventDefault(); return; }
+      if (cur.classList.contains('tall') && cur.scrollTop > 2) {
+        event.preventDefault();
+        cur.scrollTop = Math.max(0, cur.scrollTop + step);
+        return;
+      }
+      var prev = list[index - 1];
+      if (!prev || !prev.classList.contains('tall')) return;
+      event.preventDefault();
+      lockUntil = now + 900;
+      prev.scrollTop = prev.scrollHeight;
+      window.scrollTo({
+        top: Math.max(0, prev.offsetTop + prev.clientHeight - window.innerHeight),
+        behavior: 'smooth'
+      });
+      return;
+    }
+
+    if (cur.classList.contains('tall')) {
+      var atEnd = cur.scrollTop + cur.clientHeight >= cur.scrollHeight - 2;
+      if (!atEnd) {
+        event.preventDefault();
+        cur.scrollTop = Math.min(cur.scrollHeight, cur.scrollTop + step);
+      }
+    }
+  }, { passive: false });
+})();
