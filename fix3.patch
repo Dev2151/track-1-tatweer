@@ -1,0 +1,78 @@
+diff --git a/ShaBot.md b/ShaBot.md
+index f528524..0901193 100644
+--- a/ShaBot.md
++++ b/ShaBot.md
+@@ -836,7 +836,7 @@ Supply: 4 x 600 W bifacial = 2,400 Wp at 20 degrees, 9.7 kWh clean, 9.2 after ch
+ | Pump, 800 W, 34 m3/h at 3 m | 3,200 | 14 |
+ | 4 x HDPE nozzles with aspirator rings, 75 mm | 1,100 | 10 |
+ | 4 x 600 W bifacial panels | 3,800 | 108 |
+-| 5 x MPPT controller, 30 A | 1,750 | 8 |
++| 5 x MPPT controller, 30 A, one spare | 1,750 | 8 |
+ | LiFePO4 48 V 200 Ah, 9.60 kWh | 11,500 | 72 |
+ | HDPE float, 4.8 x 3.0 m, two pontoons and deck | 2,000 | 155 |
+ | Four ground screws and mooring kit | 1,400 | 40 |
+diff --git a/parts.md b/parts.md
+index 09fe49a..0b710db 100644
+--- a/parts.md
++++ b/parts.md
+@@ -193,7 +193,7 @@ Holds one channel mouth. One 800 W pump, four nozzles, four ground screws. A par
+ | DC pump, 800 W, 34 m3/h at 3 m | Pump box | 1 | 3,200 | 3,200 | 14.0 | One pump, four jets. |
+ | HDPE nozzle, 75 mm, with aspirator ring | Jet nozzle | 4 | 275 | 1,100 | 10.0 | Mid-depth, never at the bed. |
+ | Solar panel, 600 W bifacial | Solar array | 4 | 950 | 3,800 | 108.0 | 20 degrees, 2,400 Wp. |
+-| MPPT controller, 30 A | Inside the battery box | 5 | 350 | 1,750 | 8.0 | One per panel. |
++| MPPT controller, 30 A | Inside the battery box | 5 | 350 | 1,750 | 8.0 | One per panel, and one spare. |
+ | LiFePO4 battery, 48 V 200 Ah, 9.60 kWh | Battery box | 1 | 11,500 | 11,500 | 72.0 | 6.52 kWh a night. |
+ | Float, HDPE, 4.8 x 3.0 m, two pontoons and deck | Pontoon, Deck | 1 | 2,000 | 2,000 | 155.0 | |
+ | Four ground screws and mooring kit | Ground screw, Mooring | 1 set | 1,400 | 1,400 | 40.0 | Never an anchor in seagrass. |
+@@ -205,7 +205,7 @@ Holds one channel mouth. One 800 W pump, four nozzles, four ground screws. A par
+ | Transport and placement | | 1 | 1,900 | 1,900 | 0.0 | Boat and ranger time. |
+ | **Total** | | | | **31,550** | **435.0** | Partnership |
+ 
+-The model draws four of the five panels, because five do not fit on this hull. Either the hull grows about 0.9 m in width, or the panels get smaller. `ShaBot.md` asks for five.
++The bill lists five MPPT controllers for four panels. The model draws one controller per panel, inside the battery box; the fifth is a spare.
+ 
+ ---
+ 
+diff --git a/viewer/models/units.js b/viewer/models/units.js
+index fb22291..1a6329f 100644
+--- a/viewer/models/units.js
++++ b/viewer/models/units.js
+@@ -699,7 +699,7 @@ const PARTS = {
+   reserve: [
+     ['Pontoons and deck, 4.8 x 3.0 m', 155],
+     ['Panels, 4 x 600 W', 108],
+-    ['MPPT controllers, 5', 8],
++    ['MPPT controllers, 5, one spare', 8],
+     ['Battery, 48 V 200 Ah, 9.60 kWh', 72],
+     ['Pump, 800 W', 14],
+     ['Nozzles, 4 x 75 mm', 10],
+diff --git a/viewer/sim.js b/viewer/sim.js
+index 67c9488..1c1131d 100644
+--- a/viewer/sim.js
++++ b/viewer/sim.js
+@@ -31,7 +31,7 @@ export const NUMBERS = {
+     mixed: [0, 0],
+     costNight: 6,
+     yieldKWh: 0.9,
+-    wp: 60,
++    wp: 200,
+     spread: 2,
+     area: 13,
+     intake: 'no intake, one probe',
+@@ -84,13 +84,13 @@ export const NUMBERS = {
+     dawnPct: 15,
+     mixed: [15, 30],
+     costNight: 44,
+-    yieldKWh: 13.2,
+-    wp: 2640,
++    yieldKWh: 9.7,
++    wp: 2400,
+     spread: 6.5,
+     area: 130,
+     intake: '1 x 140 mm strainer, 1.4 m deep',
+     note: 'Fixed at a channel mouth. One pump, four nozzles, mid depth, never at the bed.',
+-    foot: 'four panels fit the 4.8 m hull; five do not',
++    foot: 'four panels, five MPPT controllers: one is a spare',
+   },
+   plant: {
+     name: 'PSA plant, raft',
