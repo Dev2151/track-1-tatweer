@@ -413,7 +413,7 @@ a.repo-btn:focus-visible {
 
 /* Full-screen sections, one at a time. No fade-in animations. */
 html {
-  scroll-snap-type: y proximity;
+  scroll-snap-type: y mandatory;
   scroll-padding-top: 0;
 }
 body > section {
@@ -534,3 +534,10 @@ body > section.tall {
 @media (max-width: 760px) {
   .hero-card-wrap { order: -1; }
 }
+
+/* the viewer card fills its panel */
+.hero-lede > .hero-card-wrap { padding: 0; }
+.hero-card-wrap { display: flex; }
+.viewer-card { width: 100%; height: 100%; display: flex; flex-direction: column; border: 0; box-shadow: none; }
+.viewer-card img { flex: 1 1 auto; min-height: 0; width: 100%; height: 100%; max-height: none; object-fit: cover; border-bottom: 2px solid var(--ink); }
+.viewer-card img { max-height: 280px; }

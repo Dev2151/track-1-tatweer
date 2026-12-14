@@ -46,51 +46,129 @@ window.addEventListener('resize', markTallSections);
 markTallSections();
 
 /* Scroll lock: a tall section scrolls inside itself first, and when you come
-   back up the page enters that section from its bottom, so you scroll it again. */
+   back up the page enters that section from its bottom, so you scroll it again.
+   The page moves one section per gesture, so a fast flick cannot skip one. */
 (function () {
-  var lockUntil = 0;
+  var pageLockUntil = 0; // a page move is running
+  var absorbUntil = 0;   // the inner scroll just hit its end; keep the page still
+  var acc = 0, accAt = 0;
+
   var all = function () {
     return Array.prototype.slice.call(document.querySelectorAll('body > section'));
   };
+  function pad() {
+    var bar = document.querySelector('.topbar');
+    return bar ? bar.offsetHeight : 0;
+  }
+  function syncPad() {
+    var top = pad();
+    document.documentElement.style.scrollPaddingTop = '0px';
+    all().forEach(function (el) { el.style.scrollMarginTop = top + 'px'; });
+    // The first snap can land under the header before the margin is set.
+    if (window.scrollY < top + 8) window.scrollTo(0, 0);
+  }
+  function current(list) {
+    var top = pad(), best = -1, bestD = 1e9;
+    for (var i = 0; i < list.length; i++) {
+      var t = list[i].getBoundingClientRect().top;
+      var d = Math.min(Math.abs(t - top), Math.abs(t));
+      if (d < bestD) { bestD = d; best = i; }
+    }
+    return bestD < 8 ? best : -1;
+  }
+  function scrollInner(el, delta) {
+    var before = el.scrollTop;
+    el.scrollTop = Math.max(0, Math.min(el.scrollHeight, before + delta));
+    var atEnd = el.scrollTop + el.clientHeight >= el.scrollHeight - 2;
+    var atTop = el.scrollTop <= 2;
+    if ((delta > 0 && atEnd) || (delta < 0 && atTop)) absorbUntil = performance.now() + 320;
+    return el.scrollTop !== before;
+  }
+  // Move the page one section. Going up, a tall section is entered at its bottom.
+  function pageStep(dir) {
+    var list = all(), index = current(list);
+    if (index < 0) return false;
+    var target = list[index + dir];
+    if (!target) return false;
+    pageLockUntil = performance.now() + 600;
+    // Going up, a tall section is entered at its bottom.
+    if (dir < 0 && target.classList.contains('tall')) target.scrollTop = target.scrollHeight;
+    window.scrollTo({ top: Math.max(0, target.offsetTop - pad()), behavior: 'smooth' });
+    return true;
+  }
+
+  syncPad();
+  window.addEventListener('resize', syncPad);
+  window.addEventListener('load', syncPad);
+
   window.addEventListener('wheel', function (event) {
     if (event.ctrlKey) return;
-    var list = all();
-    var index = -1, i;
-    for (i = 0; i < list.length; i++) {
-      if (Math.abs(list[i].getBoundingClientRect().top) < 4) { index = i; break; }
-    }
+    var list = all(), index = current(list);
     if (index < 0) return;
     var step = event.deltaY;
     if (event.deltaMode === 1) step *= 16;
     if (!step) return;
-    var cur = list[index];
-    var now = performance.now();
+    var cur = list[index], now = performance.now();
+    var tall = cur.classList.contains('tall');
+
+    if (now < absorbUntil) { event.preventDefault(); return; }
 
     if (step < 0) {
-      if (now < lockUntil) { event.preventDefault(); return; }
-      if (cur.classList.contains('tall') && cur.scrollTop > 2) {
+      if (now < pageLockUntil) { event.preventDefault(); return; }
+      if (tall && cur.scrollTop > 2) {
         event.preventDefault();
-        cur.scrollTop = Math.max(0, cur.scrollTop + step);
+        scrollInner(cur, step);
         return;
       }
-      var prev = list[index - 1];
-      if (!prev || !prev.classList.contains('tall')) return;
       event.preventDefault();
-      lockUntil = now + 900;
-      prev.scrollTop = prev.scrollHeight;
-      window.scrollTo({
-        top: Math.max(0, prev.offsetTop + prev.clientHeight - window.innerHeight),
-        behavior: 'smooth'
-      });
+      if (now - accAt > 250) acc = 0;
+      accAt = now;
+      acc += step;
+      if (Math.abs(acc) < 40) return;
+      acc = 0;
+      pageStep(-1);
       return;
     }
 
-    if (cur.classList.contains('tall')) {
+    if (tall) {
       var atEnd = cur.scrollTop + cur.clientHeight >= cur.scrollHeight - 2;
       if (!atEnd) {
         event.preventDefault();
-        cur.scrollTop = Math.min(cur.scrollHeight, cur.scrollTop + step);
+        scrollInner(cur, step);
+        return;
       }
     }
+    if (now < pageLockUntil) { event.preventDefault(); return; }
+    event.preventDefault();
+    if (now - accAt > 250) acc = 0;
+    accAt = now;
+    acc += step;
+    if (Math.abs(acc) < 40) return;
+    acc = 0;
+    pageStep(1);
+  }, { passive: false });
+
+  // The keyboard moves a tall section the same way the wheel does.
+  window.addEventListener('keydown', function (event) {
+    var dir = { ArrowDown: 1, PageDown: 1, ' ': 1, Spacebar: 1, ArrowUp: -1, PageUp: -1 }[event.key];
+    if (!dir || event.ctrlKey || event.metaKey || event.altKey) return;
+    var target = event.target;
+    var tag = target && target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (target && target.isContentEditable)) return;
+    var list = all(), index = current(list);
+    if (index < 0) return;
+    var cur = list[index];
+    if (cur.classList.contains('tall')) {
+      var atEnd = dir > 0
+        ? cur.scrollTop + cur.clientHeight >= cur.scrollHeight - 2
+        : cur.scrollTop <= 2;
+      if (!atEnd) {
+        event.preventDefault();
+        scrollInner(cur, dir * cur.clientHeight * 0.85);
+        return;
+      }
+    }
+    if (performance.now() < pageLockUntil) { event.preventDefault(); return; }
+    if (pageStep(dir)) event.preventDefault();
   }, { passive: false });
 })();
