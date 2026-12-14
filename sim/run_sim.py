@@ -71,9 +71,12 @@ with open(OUT/"dawn_oxygen.csv","w",newline="") as f:
         profile = C.mean(axis=(0,1))
         for k in range(nz):
             wr.writerow([case, round((k+0.5)*dz,2), round(float(profile[k]),3)])
-    wr.writerow([])
+
+# One table per file, so a reader can parse each one on its own.
+with open(OUT/"dawn_summary.csv","w",newline="") as f:
+    wr = csv.writer(f)
     wr.writerow(["case","O2_1m","O2_3m","O2_4.5m","final_frac_above_4","avg_frac_above_4","jet_velocity_m_s"])
-    for case in ["none","farm","reserve"]:
+    for case in ["none", "farm", "reserve"]:
         C,snap,frac = results[case]
         profile = C.mean(axis=(0,1))
         wr.writerow([case, round(float(profile[1]),2), round(float(profile[5]),2), round(float(profile[8]),2),

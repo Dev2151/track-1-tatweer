@@ -4,7 +4,7 @@ Run everything:
 ```
 python run_sim.py
 ```
-Outputs go to `results/`: `dawn_oxygen.csv`, `dawn_profile.png`, and `map_<case>_<hour>h.png`.
+Outputs go to `results/`: `dawn_oxygen.csv` (the profile at dawn), `dawn_summary.csv` (one row a case), `dawn_profile.png`, and `map_<case>_<hour>h.png`.
 
 ## What it models
 - Cage 20 x 20 x 5 m, grid 20 x 20 x 10 (1 m x 1 m x 0.5 m cells).

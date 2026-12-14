@@ -85,17 +85,21 @@ What changes at each step:
 ## 8. How to run and check it
 This is a static site (HTML/CSS/JS). No build step.
 
-Run locally:
+The main page is made from the files in `parts/`, so build it first. This is the
+same step the GitHub Pages workflow runs:
 ```bash
 cd /path/to/track-1-tatweer
+mkdir -p _site
+cat parts/*.html > _site/index.html
+cp -r assets viewer _site/
+cd _site
 python3 -m http.server 8000
 ```
 Then open http://localhost:8000/ and http://localhost:8000/viewer/.
 
 What you should see:
-- Main page loads and shows the ShaBot sections, calculator, and tables.
+- Main page loads and shows the ShaBot sections and tables.
 - Viewer loads and shows the 3D unit models.
-- Calculator: switch between "Farm raft" and "Reserve unit" and see different preset numbers.
 
 Check the JS syntax:
 ```bash

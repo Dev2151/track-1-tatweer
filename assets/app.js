@@ -43,6 +43,9 @@ function markTallSections() {
   }
 }
 window.addEventListener('resize', markTallSections);
+// Fonts and late images change the height of a section after the first pass.
+window.addEventListener('load', markTallSections);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(markTallSections);
 markTallSections();
 
 /* Scroll lock: a tall section scrolls inside itself first, and when you come

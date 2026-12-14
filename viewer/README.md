@@ -13,15 +13,18 @@ offset shadows, Archivo Black headings and Space Grotesk text.
 ```sh
 cd viewer
 python3 -m http.server 3002
-# open http://localhost:3002/viewer/
+# open http://localhost:3002/
 ```
 
-From the repository root the same server works for the site and the viewer:
+From the repository root the same server works for the viewer:
 
 ```sh
 python3 -m http.server 3002
 # http://localhost:3002/viewer/
 ```
+
+The main page is made from `parts/`, so it needs the build step in the root
+README before a plain file server will show it.
 
 A link can pick a unit: `viewer/?unit=max`. Add `&embed=1` to hide the side
 panels, for a page that frames the viewer in an iframe.
