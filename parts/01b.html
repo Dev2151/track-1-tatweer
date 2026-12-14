@@ -1,21 +1,22 @@
 <section class="paper psa-tour" id="psa-tour">
-  <div class="wrap">
-    <div class="section-head"><span class="num">00b</span><div><span class="kicker">The Max oxygen package, in 3D</span><h2>How the PSA plant comes apart</h2></div></div>
-    <div class="psa-tour-intro">
-      <p style="font-size:1.1rem;font-weight:500;">The Max package is a 90% oxygen plant on its own float, moored beside the industrial unit. It does not sit on a walkway. Scroll to take it apart: the compressor feeds two zeolite beds, the buffer holds the oxygen, and the venturi mixes it into the water line.</p>
-      <p class="small dim">Built in code from Appendix B of the design. Every part is real size. Scroll slowly.</p>
-    </div>
-  </div>
   <div class="psa-tour-scroll" id="psaTourScroll">
     <div class="psa-tour-sticky">
       <canvas id="psaCanvas" aria-label="Scroll-driven 3D view of the PSA oxygen plant"></canvas>
+      <div class="psa-overlay">
+        <div class="section-head"><span class="num">00b</span><div><span class="kicker">The Max oxygen package, in 3D</span><h2>How the PSA plant comes apart</h2></div></div>
+        <div class="psa-tour-intro">
+          <p style="font-size:1.1rem;font-weight:500;">The Max package is a 90% oxygen plant on its own float, moored beside the industrial unit. It does not sit on a walkway. Scroll to take it apart: the compressor feeds two zeolite beds, the buffer holds the oxygen, and the venturi mixes it into the water line.</p>
+          <p class="small dim">Built in code from Appendix B of the design. Every part is real size. Scroll slowly.</p>
+        </div>
+      </div>
       <ul class="ex-dots" id="psaDots"></ul>
       <div class="ex-cards" id="psaCards"></div>
     </div>
   </div>
 </section>
 <style>
-.psa-tour-intro { max-width: 720px; margin-top: 0.8rem; }
+.psa-tour-intro { max-width: 420px; }
+.psa-overlay { position: absolute; top: 16px; left: 20px; z-index: 6; max-width: 460px; pointer-events: none; background: rgba(241,238,230,0.72); padding: 12px 16px; border: 2px solid #000; }
 .psa-tour-scroll { position: relative; height: auto; background: #f1eee6; flex: 0 0 auto; }
 .psa-tour-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; background: #f1eee6; }
 #psaCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -147,10 +148,10 @@
 
   // stops: full + each card part
   const stops = [
-    { target: new THREE.Vector3(0, 0, 0), cam: new THREE.Vector3(3.2, 1.9, 3.2), focus: null },
+    { target: new THREE.Vector3(0, 0.1, 0), cam: new THREE.Vector3(3.0, 2.6, 3.0), focus: null },
   ].concat(cardData.slice(1).map((c) => {
     const p = partPos[c.part] || new THREE.Vector3(0, 0, 0);
-    return { target: p.clone(), cam: p.clone().add(new THREE.Vector3(1.5, 0.9, 1.5)), focus: c.part };
+    return { target: p.clone(), cam: p.clone().add(new THREE.Vector3(1.4, 1.0, 1.4)), focus: c.part };
   }));
 
   function resize() {
