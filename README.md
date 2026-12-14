@@ -27,12 +27,14 @@ It runs at night on stored sunlight. Where a shore cable exists, the cable carri
 
 - [1. Problem](#1-problem)
 - [2. Solution](#2-solution)
-- [3. Key numbers (model, not measured in a cage)](#3-key-numbers-model-not-measured-in-a-cage)
-- [4. Al Dhafra setting (real, cited facts)](#4-al-dhafra-setting-real-cited-facts)
-- [5. Evidence (number -> source)](#5-evidence-number---source)
-- [6. How we will measure it (measures, not results)](#6-how-we-will-measure-it-measures-not-results)
-- [7. Scalability (path from 1 to a fleet, model numbers)](#7-scalability-path-from-1-to-a-fleet-model-numbers)
-- [8. How to run and check it](#8-how-to-run-and-check-it)
+- [3. Who it is for](#3-who-it-is-for)
+- [4. Key numbers (model, not measured in a cage)](#4-key-numbers-model-not-measured-in-a-cage)
+- [5. Al Dhafra setting (real, cited facts)](#5-al-dhafra-setting-real-cited-facts)
+- [6. Evidence (number -> source)](#6-evidence-number---source)
+- [7. How we will measure it (measures, not results)](#7-how-we-will-measure-it-measures-not-results)
+- [8. Feasibility and deployment](#8-feasibility-and-deployment)
+- [9. Scalability (path from 1 to a fleet, model numbers)](#9-scalability-path-from-1-to-a-fleet-model-numbers)
+- [10. How to run and check it](#10-how-to-run-and-check-it)
 - [Limits](#limits)
 - [Licence](#licence)
 - [The 3D viewer and the floats](#the-3d-viewer-and-the-floats)
@@ -51,7 +53,25 @@ ShaBot is a floating solar platform that draws water from 3 m and pushes it back
 
 <div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
-## 3. Key numbers (model, not measured in a cage)
+## 3. Who it is for
+
+- Farm operators and managers running floating sea cages off the Al Dhafra coast (near Mirfa and Delma), UAE. Small and mid-size farms that lose mixing at night.
+- Farm owners who cannot afford a full shore-cable oxygen plant but can afford a solar raft.
+- Service technicians and crew who maintain units (1-4 cages: the owner services; 10+ cages: a weekly service route).
+- Regulators and researchers (EAD, universities) interested in water quality data. No partnership is confirmed.
+
+What the problem costs them today:
+
+- Night mixing stops, the surface cools, the water at 3 m goes still, and fish use up the oxygen. The dangerous window is 02:00 to 06:00.
+- A cage that is fine at 22:00 can be low at dawn. Low oxygen (below 4-6 mg/L) cuts appetite and growth; a 10-50% shortfall inside the cage is measured in the literature.
+- Current options are a shore cable (carries the heavy work, but not every cage has one) or no mixing at all.
+
+> [!NOTE]
+> No partner name is listed because no partnership is confirmed.
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
+
+## 4. Key numbers (model, not measured in a cage)
 
 | Item | Farm raft | Reserve unit |
 |---|---:|---:|
@@ -70,7 +90,7 @@ ShaBot is a floating solar platform that draws water from 3 m and pushes it back
 
 <div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
-## 4. Al Dhafra setting (real, cited facts)
+## 5. Al Dhafra setting (real, cited facts)
 
 - Abu Dhabi's aquaculture programme uses floating sea cages off the emirate's coast. The Environment Agency - Abu Dhabi (EAD) manages marine and coastal environments in Abu Dhabi, including Al Dhafra waters. Source: [EAD Marine Environment](https://www.ead.gov.ae/en/Discover-Our-Environment/Marine), [EAD home](https://www.ead.gov.ae/en).
 - FAO describes cage culture as a system where water exchange and dissolved oxygen are key limits; low oxygen is a known risk in cage farms. Source: [FAO Cage Culture manual (oxygen/water exchange)](https://www.fao.org/3/x5744e/x5744e05.htm), [FAO manual index](https://www.fao.org/3/x5744e/x5744e00.htm).
@@ -81,7 +101,7 @@ ShaBot is a floating solar platform that draws water from 3 m and pushes it back
 
 <div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
-## 5. Evidence (number -> source)
+## 6. Evidence (number -> source)
 
 Real sources for the numbers that carry the claim. Links open in a normal browser; ScienceDirect, Wiley and the Alr journal block an automated fetch but load for a reader.
 
@@ -110,7 +130,7 @@ What this means for ShaBot:
 
 <div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
-## 6. How we will measure it (measures, not results)
+## 7. How we will measure it (measures, not results)
 
 If a unit is deployed, the farm team would record these numbers after each night:
 
@@ -122,7 +142,39 @@ The unit log should record: pump on/off time, battery %, flow estimate, and sens
 
 <div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
-## 7. Scalability (path from 1 to a fleet, model numbers)
+## 8. Feasibility and deployment
+
+Cost (model):
+
+- Farm raft build: 26,300 AED. Night cost: 37 AED.
+- Reserve unit build: 31,550 AED. Night cost: 44 AED.
+- Each unit serves one cage. Price per cage stays near-constant because each unit is the same.
+
+Who runs it:
+
+- 1-4 cages: the owner services the units. No cable needed for mixing.
+- 10 cages: add a service log and spare impellers and batteries.
+- 40 cages: add a service crew, spare stock, and a dashboard. Oxygen (industrial/PSA) only for cages with a cable and a proven dawn oxygen problem.
+
+Maintenance:
+
+- Pump impeller, battery, solar panel cleaning, sensor calibration. Keep one spare pump kit per 4 cages.
+
+Deployment:
+
+- Units float beside the cage, moored. Solar charges by day; runs at night. Where a shore cable exists, the cable carries the heavy work (oxygen).
+- The PSA oxygen plant sits on its own float, moored beside the industrial unit. It is not on a walkway.
+
+Obstacles (honest):
+
+- No measured cage data yet. Pump efficiency, mixed volume, and dawn oxygen lift must be measured before a farm buys a unit.
+- Oxygen generation needs a blower or an oxygen plant and a cable; solar alone cannot make kilograms of oxygen.
+- A well-flushed site may not need mixing at all.
+- No partnership is confirmed; any deployment needs local approval and an environmental assessment (EAD manages marine and coastal environments in Abu Dhabi, including Al Dhafra waters).
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
+
+## 9. Scalability (path from 1 to a fleet, model numbers)
 
 | Fleet size | Units | Panels (total) | Batteries (total) | Flow (total, m3/h) | Build cost (AED, model) | Cost per cage (AED) | What changes |
 |---:|---:|---:|---:|---:|---:|---:|---|
@@ -142,7 +194,7 @@ What changes at each step:
 
 <div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
-## 8. How to run and check it
+## 10. How to run and check it
 
 This is a static site (HTML/CSS/JS). No build step.
 
