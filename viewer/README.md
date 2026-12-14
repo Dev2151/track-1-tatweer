@@ -145,3 +145,10 @@ Viewer.stopNight()               // stop it
 | `models/scale.js` | The person and the banana, built as geometry in code. |
 | `models/psa.js` | The PSA oxygen plant, built as geometry in code. |
 | `vendor/` | three.js r169 and the loaders it needs, plus Draco. |
+
+## Still frames
+
+Six still frames of the units, taken from this viewer, sit in `../assets/viewer/`:
+farm, scout, industrial, plant, reserve and max. The site and `ShaBot.md` use them
+in place of diagrams. Every one of the six units floats; the PSA plant floats on
+its own raft beside the industrial unit.

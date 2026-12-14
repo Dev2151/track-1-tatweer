@@ -110,3 +110,15 @@ Expected output: no errors (exit code 0).
 
 ## Licence
 Apache 2.0. See [ShaBot.md](ShaBot.md) for the full design.
+
+## The 3D viewer and the floats
+
+Every unit floats. The PSA oxygen plant sits on its own float, moored beside the industrial unit. It is not on a walkway.
+
+![Farm raft in the 3D viewer](assets/viewer/farm.jpg)
+
+![Industrial unit in the 3D viewer](assets/viewer/industrial.jpg)
+
+![The PSA plant on its own float](assets/viewer/plant.jpg)
+
+Open the viewer: https://dev2151.github.io/track-1-tatweer/viewer/

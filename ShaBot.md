@@ -106,7 +106,7 @@ All prices in AED, VAT excluded. Build includes parts, assembly, transport to si
 | Industrial and standard blower | 750 W blower, 3 m hose | 2 to 3 kg | 55,250 | 67,500 |
 | Industrial and blower into the jets | 1,100 W, no porous part | 3 to 4 kg | 56,300 | 69,000 |
 | Industrial and deep blower | 1,500 W, 5 m hose | 4 to 6 kg | 56,800 | 69,500 |
-| Industrial and PSA, shared | 90% oxygen plant on the walkway | 4.6 to 6.2 kg per cage | 78,200 | 96,000 |
+| Industrial and PSA, shared | 90% oxygen plant on its own float | 4.6 to 6.2 kg per cage | 78,200 | 96,000 |
 | Industrial and Max, shared | 6 Nm3/h plant, 13 kWp array, four cages | 41 to 55 kg | 193,500 | 229,000 |
 
 ### 3.3 What a site actually buys
@@ -373,7 +373,7 @@ A porous plate in the jet clogs and steals flow. A blower into the ring gives fi
 
 ### 9.3 PSA oxygen plant
 
-A pressure swing adsorption unit splits oxygen from compressed air. 1 Nm3/h at 90%, 7.7 kg made in six hours, 4.6 to 6.2 kg into the water, 9 kWh, 26,000 AED installed, on the walkway and not on the raft.
+A pressure swing adsorption unit splits oxygen from compressed air. 1 Nm3/h at 90%, 7.7 kg made in six hours, 4.6 to 6.2 kg into the water, 9 kWh, 26,000 AED installed, on its own float and not on the raft.
 
 Buy it only if the site has lost fish at dawn, stocking is above 15 kg per cubic metre, and a cage is worth more than 200,000 AED. Full detail in Appendix B.
 
@@ -568,14 +568,14 @@ Budget build: 16,500, with cheap pumps, two panels, an 80 Ah battery and the sam
 | Transport and placement | 2,500 | 0 |
 | **Total, pumps only** | **52,200** | **648** |
 
-### 18.3 Oxygen plant, on the walkway
+### 18.3 Oxygen plant, on its own float
 
 | Item | AED | kg |
 | --- | --- | --- |
 | PSA generator, 1 Nm3/h, 90% | 18,000 | 165 |
 | Oil-free compressor, 7 bar, 0.75 kW | 5,000 | 40 |
 | Venturi injectors, oxygen-rated hose, fittings | 1,500 | 12 |
-| Installation on the walkway | 1,500 | 0 |
+| Installation on the float | 1,500 | 0 |
 | **Total** | **26,000** | **217** |
 
 Industrial with plant, all in: **78,200 build, 96,000 to a farm.** Shared over four cages: 6,500 a cage.
@@ -593,7 +593,7 @@ Bulk and custom prices, not retail. Build includes assembly, transport to site a
 | Hybrid inverter | 6 kW, charger included | 4,500 | 28 |
 | Battery | LiFePO4 48 V 1,500 Ah, 72 kWh pack, cells at 480 AED/kWh | 34,600 | 600 |
 | Battery frame, mounts and hull brace | heavy battery frame, mounts and hull brace for the 3.3 tonne plant | 2,000 | 140 |
-| Walkway and frame | bigger HDPE pontoons and frame for the heavy plant | 6,200 | 420 |
+| Float and frame | bigger HDPE pontoons and frame for the heavy plant | 6,200 | 420 |
 | Oxygen line | Venturi injectors, oxygen-rated hose, fittings | 3,000 | 70 |
 | Cable top-up | floating shore umbilical, RCD, isolator, IP68 plug, strain relief | 2,000 | 55 |
 | Installation | Assembly, commissioning, oxygen safety kit | 4,500 | 45 |
@@ -744,33 +744,19 @@ ShaBot's case is the site with no power, four cages and no eyes at night. Where 
 
 ---
 
-## 26. Schematic, industrial unit with a plant on the walkway
+## 26. Layout, industrial unit with the oxygen plant on its own float
 
-```
-  walkway:  [PSA 1 Nm3/h][compressor][vented box] --- oxygen line on floats ---+
-                                                                            |
-   6 x 600 W bifacial (3,600 Wp)      230 V cable, 5 kW                    |
-   ____________________________________       ================            |
-  /                                   /|            |                     |
- /___________________________________/ |     [RCD, isolator]              |
- ~~~~~~~ surface ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~                          |
-  |  hull 5.6 x 3.6 m   [hybrid 5 kW]   | <-------- oxygen in ------------+
-  | [pump 800] [pump 800] [battery 300 Ah] |
-  | [pump 300] [pump 300] [PLC]            |
-  v      v        v            v
- 3 m ---- intakes ---- oxygen to the aspirator rings ----
+![Industrial unit, from the 3D viewer](assets/viewer/industrial.jpg)
 
-  two 110 mm nozzles opposed, two 70 mm nozzles cross
+![The PSA plant on its own float](assets/viewer/plant.jpg)
 
- shore 230 V --[RCD][isolator]--+-- hybrid charger 5 kW ----+
-                                |                          |
- panels 3,600 Wp -- MPPT x6 ----+-------- 48 V DC bus ------+
-                                                           |
-                    +--------------+--------------+---------+
-                    |              |              |
-               48 V 300 Ah      pumps x4       oxygen line
-                14.4 kWh        2,200 W        from the walkway
-```
+- The industrial unit floats on its hull. Pumps, battery, PLC and the probe lines are on its deck.
+- The PSA plant floats on its own raft, moored beside the industrial unit. It does not sit on a walkway.
+- One oxygen line on floats runs from the plant to the jet rings. It is short, and it can be disconnected.
+- All six units in the viewer float at the draft stated for them.
+
+The 3D viewer builds the same parts at real size: [viewer/](viewer/).
+
 
 ---
 
@@ -778,7 +764,7 @@ ShaBot's case is the site with no power, four cages and no eyes at night. Where 
 
 A cage in Al Dhafra stops mixing at night. ShaBot fits the sea at four sizes, and each one states what it can and cannot do.
 
-With sun only, the raft mixes 15 to 30% of a cage a night for 37 AED, at 32,000 AED. With a cable, the industrial unit pumps 752 m3, mixes 25 to 40%, and adds oxygen: 2 to 3 kg from a blower, or 4.6 to 6.2 kg from a plant on the walkway.
+With sun only, the raft mixes 15 to 30% of a cage a night for 37 AED, at 32,000 AED. With a cable, the industrial unit pumps 752 m3, mixes 25 to 40%, and adds oxygen: 2 to 3 kg from a blower, or 4.6 to 6.2 kg from a plant on its own float.
 
 Where the sea already mixes the water, the platform sells the cheap thing: eyes on the cage for 6 AED a night. Where a cable already exists and nobody wants data, we say plainly: buy the cheap pumps.
 
@@ -824,7 +810,7 @@ The standard plant makes 7.7 kg a night for 26,000 AED, at 8 to 12 AED a kilogra
 
 ### 28.2 Buy it if
 
-The farm has four cages, a walkway that reaches them, and has lost fish at dawn. At 2.6 AED a kilogram it pays for itself in one bad night. A farm with one cage and no history still buys the blower at 3,050 AED.
+The farm has four cages and has lost fish at dawn. At 2.6 AED a kilogram it pays for itself in one bad night. A farm with one cage and no history still buys the blower at 3,050 AED.
 
 ### 28.3 The caveat, in the open
 
@@ -875,10 +861,10 @@ Supply: 4 x 600 W bifacial = 2,400 Wp at 20 degrees, 9.7 kWh clean, 9.2 after ch
 | Reaching the water | 4.6 to 6.2 kg, at 60 to 80% absorption |
 | Power | 1.5 kW total, oil-free compressor included |
 | Energy, 6 h | 9.0 kWh |
-| Where it sits | On the walkway, not on the raft |
+| Where it sits | On its own float, not on the raft |
 | Cost | 18,000 plant, 5,000 compressor, 1,500 line, 1,500 install, 26,000 total |
 
-**Why on the walkway.** A PSA needs 7 bar, dry air and a clean intake. Salt spray kills compressors, and 90% oxygen beside electrics on a moving raft is a fire with no owner.
+**Why its own float.** A PSA needs 7 bar, dry air and a clean intake. Salt spray kills compressors, and 90% oxygen beside electrics on a moving raft is a fire with no owner. So the plant rides a separate float with its own cover, moored beside the industrial unit, and a short oxygen line on floats crosses to the jet rings. Nothing is fixed to a walkway.
 
 **Buy it if all three are true:** the site has lost fish at dawn, stocking is above 15 kg per cubic metre, and a cage is worth more than 200,000 AED.
 

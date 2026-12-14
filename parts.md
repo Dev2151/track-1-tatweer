@@ -211,7 +211,7 @@ The model draws four of the five panels, because five do not fit on this hull. E
 
 ## 6. PSA plant, 26,000 AED, 217 kg
 
-Makes 1 Nm3/h at about 90% oxygen, 7.7 kg in six hours, 4.6 to 6.2 kg into the water. The plant sits on the walkway, not on the raft, so that salt spray stays out of the compressor.
+Makes 1 Nm3/h at about 90% oxygen, 7.7 kg in six hours, 4.6 to 6.2 kg into the water. The plant sits on its own float, not on the raft, so that salt spray stays out of the compressor.
 
 ### 6.1 Compressor group, 5,000 AED, 40 kg
 
@@ -241,7 +241,7 @@ Two beds of zeolite swing pressure. One bed takes the nitrogen out while the oth
 | Gas piping and fittings, 316 stainless, 1/4 in and 3/8 in | Gas piping | 1 set | 900 | 900 | 6.7 | Tube, bends, tees, caps. |
 | Oxygen purity sensor, 0 to 100% | On the buffer outlet | 1 | 900 | 900 | 0.8 | A low reading stops the plant. |
 | Skid frame and deck plate, steel, 1.6 x 0.9 m | Skid, Skid deck | 1 | 1,900 | 1,900 | 62.0 | Rated for a lift at the eyes. |
-| Skid foot, rubber | Skid foot | 4 | 20 | 80 | 0.6 | Keeps the skid off the walkway. |
+| Skid foot, rubber | Skid foot | 4 | 20 | 80 | 0.6 | Keeps the skid off the wet deck. |
 | Lifting eye, yellow | Lifting eye | 2 | 75 | 150 | 0.8 | For a two leg sling. |
 | Controls box, IP66 steel, louvred, 420 x 520 x 300 mm | Controls box | 1 | 800 | 800 | 14.0 | Overhanging lid, gasketed door. |
 | Controller, PLC, 24 V, 8 inputs, 6 outputs | Controls box | 1 | 1,200 | 1,200 | 1.5 | Same family as the industrial unit. |
@@ -266,7 +266,7 @@ Two beds of zeolite swing pressure. One bed takes the nitrogen out while the oth
 
 | Work | AED | Note |
 | --- | --- | --- |
-| Transport to the walkway | 400 | Boat or truck, one trip. |
+| Transport to the float | 400 | Boat or truck, one trip. |
 | Mounting, pipe run, commissioning | 700 | Two people, one day. |
 | Oxygen safety kit: sign, grease-free tools, leak fluid | 250 | Stays on site. |
 | Handover check and operator brief | 150 | Signed sheet with the date. |
@@ -314,7 +314,7 @@ The most oxygen for the least money per kilogram. Custom skid and bulk cells, no
 | Hybrid inverter and charger, 6 kW | Controls box | 1 | 4,500 | 4,500 | 28.0 | |
 | LiFePO4 battery, 48 V 1,500 Ah, 72 kWh | Oxygen buffer box | 1 | 34,600 | 34,600 | 600.0 | Cells at 480 AED/kWh. |
 | Battery frame, mounts and hull brace | Deck | 1 | 1,980 | 1,980 | 140.0 | The pack is heavy. It needs its own frame. |
-| Walkway and frame, bigger HDPE pontoons | Pontoon, Deck, Canopy post, Canopy beam | 1 | 6,200 | 6,200 | 420.0 | Two pontoons, 8 m long, lift 6.7 tonnes. |
+| Float and frame, bigger HDPE pontoons | Pontoon, Deck, Canopy post, Canopy beam | 1 | 6,200 | 6,200 | 420.0 | Two pontoons, 8 m long, lift 6.7 tonnes. |
 | Oxygen line, four diffuser heads, hose and fittings | Oxygen line, Oxygen diffuser, Gas manifold | 1 set | 3,000 | 3,000 | 70.0 | One head per cage side. |
 | Cable top-up, floating umbilical, RCD, IP68 | Shore cable | 1 set | 2,000 | 2,000 | 55.0 | 3 kWh a night, top-up only. |
 | Installation, commissioning, oxygen safety kit | | 1 | 2,000 | 2,000 | 45.0 | |
