@@ -1,4 +1,18 @@
-# ShaBot 3D Viewer
+<a id="top"></a>
+
+<div align="center">
+
+# SHABOT &nbsp;`3D VIEWER`
+
+**A browser 3D model viewer for the ShaBot family.**
+
+![Demo](https://img.shields.io/badge/LIVE-DEMO-000000?style=for-the-badge&labelColor=000000&color=000000)
+![Track](https://img.shields.io/badge/TRACK-1_ENVIRONMENT?style=for-the-badge&labelColor=000000&color=f1eee6)
+![License](https://img.shields.io/badge/LICENSE-APACHE_2.0?style=for-the-badge&labelColor=000000&color=f1eee6)
+
+**[▶ Live demo](https://dev2151.github.io/track-1-tatweer/)** &nbsp;·&nbsp; **[3D viewer](https://dev2151.github.io/track-1-tatweer/viewer/)** &nbsp;·&nbsp; **[README](../README.md)** &nbsp;·&nbsp; **[Run it](../RUN.md)** &nbsp;·&nbsp; **[Repo](https://github.com/Dev2151/track-1-tatweer)**
+
+</div>
 
 A browser 3D model viewer for the ShaBot family. It opens on a unit built in
 code at real size, floats it on the water, and runs
@@ -7,6 +21,8 @@ needs no build step and no network at runtime: three is copied into `vendor/`.
 
 The look is the same as the proposal site: bone paper, 3 px black rules, hard
 offset shadows, Archivo Black headings and Space Grotesk text.
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
 ## Run
 
@@ -29,6 +45,8 @@ README before a plain file server will show it.
 A link can pick a unit: `viewer/?unit=max`. Add `&embed=1` to hide the side
 panels, for a page that frames the viewer in an iframe.
 
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
+
 ## What the viewer does
 
 - **Normalise and frame.** The model is scaled to 2 units on its longest side
@@ -44,6 +62,8 @@ panels, for a page that frames the viewer in an iframe.
   override, grid, shadows, auto rotate, exposure and environment light strength.
 - **Area chart.** The **Area** button shows how much open water each unit can
   reach in a night.
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
 ## Performance
 
@@ -68,6 +88,8 @@ animated FBX at 1280 x 800:
 A machine with a graphics card will keep the render scale at 1 and run far
 faster. These numbers only show the direction.
 
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
+
 ## The PSA plant, built in code
 
 `models/psa.js` builds the oxygen plant from Appendix B of `ShaBot.md` as
@@ -84,6 +106,8 @@ The parts are merged by material after they are built: 91 small meshes become
 
 The **PSA** button loads this plant. From the console:
 `Viewer.loadBuiltin('psa')`.
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
 ## The unit dropdown and the night run
 
@@ -116,6 +140,8 @@ higher and 2.6 m behind the front row, so no row shades the one in front of it.
 
 Every number comes from `ShaBot.md`; they are a design model, not measurements.
 
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
+
 ## The area chart
 
 The **Area** button opens a bar chart of the open water each unit can reach in a
@@ -123,6 +149,8 @@ night, in square metres. A cage is 20 x 20 m, so 400 m2. Scout 13 m2, Farm 120,
 Industrial 160, Reserve 130, PSA plant 380, Max 1,500 (four cages). The reach in
 metres is in the night run panel. These are design numbers, from the spread of
 the jets, not measurements.
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
 ## Checks
 
@@ -134,6 +162,8 @@ Viewer.state.modelSize           // size in world units after normalising
 Viewer.runNight()                // start the night run
 Viewer.stopNight()               // stop it
 ```
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
 ## Layout
 
@@ -147,9 +177,21 @@ Viewer.stopNight()               // stop it
 | `models/psa.js` | The PSA oxygen plant, built as geometry in code. |
 | `vendor/` | three.js r169 and the loaders it needs, plus Draco. |
 
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
+
 ## Still frames
 
 Six still frames of the units, taken from this viewer, sit in `../assets/viewer/`:
 farm, scout, industrial, plant, reserve and max. The site and `ShaBot.md` use them
 in place of diagrams. Every one of the six units floats; the PSA plant floats on
 its own raft beside the industrial unit.
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
+
+---
+
+<div align="center">
+
+<sub>**ShaBot** · Track 1 · December 2026 · Apache 2.0<br>Dev2151 &amp; ehenyi-cpu</sub>
+
+</div>

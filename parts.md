@@ -1,8 +1,24 @@
-# Every ShaBot model: parts, prices in AED, weights
+<a id="top"></a>
+
+<div align="center">
+
+# SHABOT &nbsp;`PARTS AND PRICES`
+
+**Every model: parts, prices in AED, weights.**
+
+![Demo](https://img.shields.io/badge/LIVE-DEMO-000000?style=for-the-badge&labelColor=000000&color=000000)
+![Track](https://img.shields.io/badge/TRACK-1_ENVIRONMENT?style=for-the-badge&labelColor=000000&color=f1eee6)
+![License](https://img.shields.io/badge/LICENSE-APACHE_2.0?style=for-the-badge&labelColor=000000&color=f1eee6)
+
+**[▶ Live demo](https://dev2151.github.io/track-1-tatweer/)** &nbsp;·&nbsp; **[3D viewer](https://dev2151.github.io/track-1-tatweer/viewer/)** &nbsp;·&nbsp; **[README](README.md)** &nbsp;·&nbsp; **[Full design](ShaBot.md)** &nbsp;·&nbsp; **[Repo](https://github.com/Dev2151/track-1-tatweer)**
+
+</div>
 
 This page is for the repo only. It is not on the site, and no page links to it.
 
 One section for each model in the viewer: Scout, Farm, Industrial, Reserve, the PSA plant and Max. Each section lists the parts, the price in AED, the dry weight, and the name the part carries in the model.
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
 ## Index
 
@@ -18,6 +34,8 @@ One section for each model in the viewer: Scout, Farm, Industrial, Reserve, the 
 | Max | 6 Nm3/h, four cages | 141,300 | 165,000 | 3,271 | 7 |
 | Site packages | Units together | 15,880 to 198,440 | 19,200 to 234,600 | | 4 |
 
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
+
 ## How to read the prices
 
 - All prices are in AED, VAT excluded.
@@ -28,6 +46,8 @@ One section for each model in the viewer: Scout, Farm, Industrial, Reserve, the 
 - Oxygen service needs oxygen-clean parts: no grease, no oil, a cap on every end.
 
 ---
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
 ## 1. Scout, 3,970 AED build, 4,800 AED to a farm, 62 kg
 
@@ -50,6 +70,8 @@ Watches one cage: oxygen, temperature and net photos. No pumps. It does not mix 
 | **Total** | | | | **3,970** | **62.0** | 4,800 to a farm |
 
 ---
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
 ## 2. Farm, 26,300 AED build, 32,000 AED to a farm, 404 kg
 
@@ -103,6 +125,8 @@ A 15% pump turns 40% less water into flow than a 35% pump. Buy the good pump fir
 
 ---
 
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
+
 ## 3. Industrial, pumps only, 52,200 AED build, 64,000 AED to a farm, 648 kg
 
 Mixes hard, on solar and cable. 94 m3/h, four nozzles, 71 AED a night.
@@ -129,6 +153,8 @@ Mixes hard, on solar and cable. 94 m3/h, four nozzles, 71 AED a night.
 | **Total, pumps only** | | | | **52,200** | **648.0** | 64,000 to a farm |
 
 ---
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
 ## 4. Oxygen options and site packages
 
@@ -184,6 +210,8 @@ The PSA plant is section 6, 26,000 AED. The Max package is section 7, 141,300 AE
 
 ---
 
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
+
 ## 5. Reserve, 31,550 AED build, 435 kg
 
 Holds one channel mouth. One 800 W pump, four nozzles, four ground screws. A partnership unit, and the partner is not named yet.
@@ -208,6 +236,8 @@ Holds one channel mouth. One 800 W pump, four nozzles, four ground screws. A par
 The bill lists five MPPT controllers for four panels. The model draws one controller per panel, inside the battery box; the fifth is a spare.
 
 ---
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
 ## 6. PSA plant, 26,000 AED, 217 kg
 
@@ -301,6 +331,8 @@ That version is 30,360 AED and 449 kg. `ShaBot.md` section 25 says a PSA on the 
 
 ---
 
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
+
 ## 7. Max, 141,300 AED build, 165,000 AED to a farm, 3,271 kg
 
 The most oxygen for the least money per kilogram. Custom skid and bulk cells, not catalogue units. 6 Nm3/h on four beds, 69 kg in eight hours, 41 to 55 kg into the water.
@@ -326,6 +358,8 @@ The viewer draws two rows of six panels. `ShaBot.md` asks for 22 panels. The dra
 
 ---
 
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
+
 ## 8. What no price includes
 
 - A profit margin. Build and price are separate in the index.
@@ -337,6 +371,8 @@ The viewer draws two rows of six panels. `ShaBot.md` asks for 22 panels. The dra
 - A concrete pad, a walkway change or a cable trench on the shore.
 - The 4G SIM: 50 AED a month.
 - A battery replacement in year 8. The cells are rated 3,500 cycles.
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
 ## 9. Checks at purchase
 
@@ -355,6 +391,8 @@ The viewer draws two rows of six panels. `ShaBot.md` asks for 22 panels. The dra
 | Compressor air is oil free | A white cloth at the outlet stays white after 10 minutes |
 | Beds hold 7 bar | No drop in 30 minutes |
 | Purity at the buffer | 90% or better after 10 minutes |
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
 ## 10. Serial numbers, to fill after purchase
 
@@ -380,6 +418,8 @@ A serial number is printed on the unit's own label. Nobody can know it before th
 | PSA, Max | Oxygen purity sensor | | | | |
 | PSA, Max | Venturi injector | | | | |
 
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
+
 ## 11. Where these numbers come from
 
 - `ShaBot.md` section 18.1 is the Farm, 18.2 the Industrial, 18.3 the PSA plant, 18.4 the Max package, and Appendix A the Reserve.
@@ -395,3 +435,13 @@ A serial number is printed on the unit's own label. Nobody can know it before th
 | 18.4 Max | 141,300 | 143,800 | Installation 2,000, not 4,500 |
 
 Section 18.3, the PSA plant, adds up as printed.
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
+
+---
+
+<div align="center">
+
+<sub>**ShaBot** · Track 1 · December 2026 · Apache 2.0<br>Dev2151 &amp; ehenyi-cpu</sub>
+
+</div>

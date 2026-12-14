@@ -1,4 +1,18 @@
-# ShaBot (Shawarma Bot)
+<a id="top"></a>
+
+<div align="center">
+
+# SHABOT &nbsp;`FULL DESIGN`
+
+**The full design proposal and pilot plan for the solar night mixer.**
+
+![Demo](https://img.shields.io/badge/LIVE-DEMO-000000?style=for-the-badge&labelColor=000000&color=000000)
+![Track](https://img.shields.io/badge/TRACK-1_ENVIRONMENT?style=for-the-badge&labelColor=000000&color=f1eee6)
+![License](https://img.shields.io/badge/LICENSE-APACHE_2.0?style=for-the-badge&labelColor=000000&color=f1eee6)
+
+**[▶ Live demo](https://dev2151.github.io/track-1-tatweer/)** &nbsp;·&nbsp; **[3D viewer](https://dev2151.github.io/track-1-tatweer/viewer/)** &nbsp;·&nbsp; **[README](README.md)** &nbsp;·&nbsp; **[Run it](RUN.md)** &nbsp;·&nbsp; **[Repo](https://github.com/Dev2151/track-1-tatweer)**
+
+</div>
 
 **A solar-powered family of tools for sea cages and mangrove channels, through the night.**
 
@@ -7,6 +21,8 @@ Full design proposal and pilot plan. Al Dhafra, UAE. December 2026.
 Licence: Apache 2.0. Copyright 2026 Dev2151, contributors Dev2151 and ehenyi-cpu.
 
 ---
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
 ## Contents
 
@@ -44,6 +60,8 @@ Appendix B. The PSA oxygen plant, in detail
 
 ---
 
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
+
 ## 1. Summary, for a judge
 
 **The problem.** A Gulf sea cage stops mixing at night. The surface cools, the water at 3 m goes still, and the fish use up the oxygen in it. The dangerous window is 2 to 6 am.
@@ -76,6 +94,8 @@ Appendix B. The PSA oxygen plant, in detail
 
 ---
 
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
+
 ## 2. What this is, and what it is not
 
 A sea cage in the Gulf stratifies at night. ShaBot pulls water from depth and puts it back near the surface, where it can take oxygen from the air and from the algae.
@@ -83,6 +103,8 @@ A sea cage in the Gulf stratifies at night. ShaBot pulls water from depth and pu
 **What it is not:** a machine that makes all the oxygen a cage needs, by itself, on sun alone. The aspirated jets add about 0.2 kg a night. That is a mixing system. Kilograms come from the oxygen options in section 9, and those need a cable.
 
 ---
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
 ## 3. Models and prices
 
@@ -149,6 +171,8 @@ Honest position: the software is a copy, the hardware niche is empty, and the pr
 
 ---
 
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
+
 ## 4. Why not a paddlewheel, or a fine diffuser
 
 A paddlewheel is the best aerator for a shallow pond. It is wrong here:
@@ -166,6 +190,8 @@ Fine bubbles are made the other way: a blower into the aspirator rings, or an ox
 
 ---
 
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
+
 ## 5. Comparison
 
 | Method | Oxygen per kWh | Water moved per kW | Clog risk | Net cage | Reserve channel |
@@ -178,6 +204,8 @@ Fine bubbles are made the other way: a blower into the aspirator rings, or an ox
 | Pump and aspirated jet, no blower | 0.3 to 0.8 kg | High, at depth | Low | Yes | Yes |
 
 ---
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
 ## 6. Core design and controllers
 
@@ -251,6 +279,8 @@ The industrial unit gets the PLC because at 2 am a farm electrician must see wir
 
 ---
 
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
+
 ## 7. The power system
 
 ### 7.1 Panels: one row, no shading
@@ -321,6 +351,8 @@ The pack sits underwater in a sealed box, because air at 48 to 50 C shortens LiF
 
 ---
 
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
+
 ## 8. Grid-assisted mode
 
 - A 5 kW hybrid inverter and charger takes 230 V from the shore cable and 48 V from the panels, and feeds one 48 V bus.
@@ -341,6 +373,8 @@ The pack sits underwater in a sealed box, because air at 48 to 50 C shortens LiF
 At 0.40 AED per kWh the cable is the cheapest energy on the site. The cable is rated 5 kW because pumps and oxygen together draw 3.7 kW, and a 3 kW cable would trip every night at 2 am.
 
 ---
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
 ## 9. Three ways to add oxygen
 
@@ -381,6 +415,8 @@ The same plant built at 6 Nm3/h makes 41 to 55 kg a night for 2.6 AED a kilogram
 
 ---
 
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
+
 ## 10. The mixing numbers
 
 A free jet entrains 6 to 8 times its own flow. Near a net wall it loses some, so the range is 3 to 6. Entrained water is not mixed water.
@@ -397,6 +433,8 @@ A cage cannot be more than half mixed when less than half its volume has passed 
 
 ---
 
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
+
 ## 11. Movement, farm unit
 
 **Towed, 26,300 AED.** Towing a 5.2 m raft with 10 m2 of panel standing 1.3 m up is a two person job in a breeze. Plan 25 minutes and a second hand on the boat, and tow only under 15 knots.
@@ -412,6 +450,8 @@ A cage cannot be more than half mixed when less than half its volume has passed 
 The industrial unit does not move. It is held by four ground screws, because a shore cable and a moving raft do not mix.
 
 ---
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
 ## 12. Fish and wildlife
 
@@ -435,6 +475,8 @@ Daylight only, or infrared with no visible glow. Down the outside face of the ne
 
 ---
 
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
+
 ## 13. Dissolved oxygen, honestly
 
 In warm, salty water, 8 to 15% of the oxygen in injected air dissolves. Pure oxygen dissolves much faster, and a jet fed with it absorbs 60 to 80%.
@@ -454,6 +496,8 @@ In warm, salty water, 8 to 15% of the oxygen in injected air dissolves. Pure oxy
 
 ---
 
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
+
 ## 14. Where a paddlewheel wins
 
 | Setting | Primary machine |
@@ -465,6 +509,8 @@ In warm, salty water, 8 to 15% of the oxygen in injected air dissolves. Pure oxy
 | Mangrove channel | Pump and jet, ShaBot Reserve |
 
 ---
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
 ## 15. Control schedule
 
@@ -490,6 +536,8 @@ Six alarms: pump current low, battery low, link lost, shore power lost, sensor f
 
 ---
 
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
+
 ## 16. Link, dashboard and warnings
 
 4G module and SIM, 300 AED plus 50 AED a month. Dashboard on a phone, free tier to start. MQTT, 300 to 600 ms, which is why the raft never drives itself.
@@ -501,6 +549,8 @@ Six alarms: pump current low, battery low, link lost, shore power lost, sensor f
 **Two warnings.** Night forecast at 16:00, 70% of bad nights called, one false alarm a week. Fouling from pump current: a 10% fall names the nozzle to clean.
 
 ---
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
 ## 17. Where the efficiency is lost
 
@@ -519,6 +569,8 @@ Six alarms: pump current low, battery low, link lost, shore power lost, sensor f
 | Pontoons fouled | 120 kg extra by season end | Scrape monthly |
 
 ---
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
 ## 18. Cost breakdown
 
@@ -605,6 +657,8 @@ Price to a farm: **165,000 AED.** A site that buys Max does not need the power k
 
 ---
 
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
+
 ## 19. Permits, safety and certification
 
 - Apply to the Abu Dhabi Environment Agency before deployment in the reserve.
@@ -618,6 +672,8 @@ Price to a farm: **165,000 AED.** A site that buys Max does not need the power k
 - Removal plan: unit, mooring, cable, plant and battery leave the water at the end.
 
 ---
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
 ## 20. Build and pilot
 
@@ -657,6 +713,8 @@ No team is named yet, and the build needs one: an electrical technician for the 
 
 ---
 
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
+
 ## 21. Evidence: what the pilot can and cannot prove
 
 This section exists because a judge who reads science will ask, and because overclaiming here is the fastest way to lose the room.
@@ -670,6 +728,8 @@ This section exists because a judge who reads science will ask, and because over
 The growth and feed-conversion trial is phase two, with a farm partner, over a full season, and it is the trial that decides whether this is a product or a toy.
 
 ---
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
 ## 22. Cheaper alternatives, and why they do not win everywhere
 
@@ -686,6 +746,8 @@ A judge will ask why not do the cheap things instead. Here they are, with the an
 ShaBot's case is the site with no power, four cages and no eyes at night. Where a cable exists, the honest answer is: buy the cheap pumps, and buy our scout if you want the record.
 
 ---
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
 ## 23. Questions a judge will ask, with answers
 
@@ -704,6 +766,8 @@ ShaBot's case is the site with no power, four cages and no eyes at night. Where 
 **"What is the moat?"** None beyond price and the niche. The design is Apache 2.0 and anyone can copy it. The advantage is being first with a cheap unit at a site nobody else serves.
 
 ---
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
 ## 24. Risks
 
@@ -728,6 +792,8 @@ ShaBot's case is the site with no power, four cages and no eyes at night. Where 
 
 ---
 
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
+
 ## 25. Scope: what is built, and what is refused
 
 | Not built | Why not |
@@ -743,6 +809,8 @@ ShaBot's case is the site with no power, four cages and no eyes at night. Where 
 | App store apps | One web page covers every phone |
 
 ---
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
 ## 26. Layout, industrial unit with the oxygen plant on its own float
 
@@ -760,6 +828,8 @@ The 3D viewer builds the same parts at real size: [viewer/](viewer/).
 
 ---
 
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
+
 ## 27. Why this works
 
 A cage in Al Dhafra stops mixing at night. ShaBot fits the sea at four sizes, and each one states what it can and cannot do.
@@ -771,6 +841,8 @@ Where the sea already mixes the water, the platform sells the cheap thing: eyes 
 No unit claims to make oxygen it cannot. Every claim here is small enough to prove in eighteen weeks.
 
 ---
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
 
 ## 28. The Max oxygen package
 
@@ -820,6 +892,8 @@ A live model of the package is in section 25 of the site, and in the viewer as *
 
 ---
 
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
+
 ## Appendix A. The reserve unit, in full
 
 Fixed at a channel mouth, because it cannot move to a problem. 800 W pump, 34 m3/h, 274 m3 a night, 6.52 kWh, 44 AED a night, 31,550 AED build.
@@ -852,6 +926,8 @@ Supply: 4 x 600 W bifacial = 2,400 Wp at 20 degrees, 9.7 kWh clean, 9.2 after ch
 
 ---
 
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
+
 ## Appendix B. The PSA oxygen plant, in detail
 
 | Item | Value |
@@ -875,3 +951,13 @@ Supply: 4 x 600 W bifacial = 2,400 Wp at 20 degrees, 9.7 kWh clean, 9.2 after ch
 **Rules that come with it:** oil-free compressor only, no grease on any fitting, a vented box with a sign, a smoking ban, and injection cut at 95% saturation so the fish do not get gas bubble disease.
 
 **The bigger plant.** The same design at 6 Nm3/h, on four beds, with a 13 kWp array and a 72 kWh pack, makes 41 to 55 kg a night for 2.6 AED a kilogram. That is the Max package in section 28. The 3 kWh from the cable is a top-up: the array carries the night. The electric load is the 4 kW oil-free compressor, the controls and the cooling fan, about 5 kW peak. It is not 72 kW; 72 kW would be sized for a much larger industrial plant.
+
+<div align="right"><sub><a href="#top">↑ back to top</a></sub></div>
+
+---
+
+<div align="center">
+
+<sub>**ShaBot** · Track 1 · December 2026 · Apache 2.0<br>Dev2151 &amp; ehenyi-cpu</sub>
+
+</div>
