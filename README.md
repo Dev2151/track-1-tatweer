@@ -4,6 +4,8 @@
 **3D viewer:** https://dev2151.github.io/track-1-tatweer/viewer/  
 **Full design (long form):** [ShaBot.md](ShaBot.md)
 
+Tatweer Hackathon, Track 1 (Environment). Target sites: sea cages off the Al Dhafra (الظفرة) coast, near Mirfa and Delma, UAE.
+
 ## 1. Problem
 A Gulf sea cage stops mixing at night. The surface cools, the water at 3 m goes still, and fish use up the oxygen in it. The dangerous window is 02:00 to 06:00. A cage that is fine at 22:00 can be low at dawn.
 
