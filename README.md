@@ -23,7 +23,7 @@ ShaBot is a floating solar platform that draws water from 3 m and pushes it back
 | Flow | 26 m3/h | 34 m3/h |
 | O2 dissolved/night (model) | 0.13-0.24 kg | 0.20-0.36 kg |
 | Build cost (model) | 26,300 AED | 31,550 AED |
-| Night cost (model) | 37 AED | 48 AED |
+| Night cost (model) | 37 AED | 44 AED |
 
 All figures are design estimates. The three that matter most (pump efficiency, mixed volume, dawn oxygen lift) must be measured before a farm buys a unit.
 

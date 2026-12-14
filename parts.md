@@ -13,7 +13,7 @@ One section for each model in the viewer: Scout, Farm, Industrial, Reserve, the 
 | Farm, driven | Mixes four cages, moved from the office | 27,750 | 34,000 | 426 | 2 |
 | Farm, budget | Mixes four cages, small budget | 16,500 | 20,000 | 310 | 2 |
 | Industrial, pumps only | Mixes hard, solar and cable | 52,200 | 64,000 | 648 | 3 |
-| Reserve | Holds one channel mouth | 31,550 | Partnership | 457 | 5 |
+| Reserve | Holds one channel mouth | 31,550 | Partnership | 435 | 5 |
 | PSA plant | 1 Nm3/h of 90% oxygen | 26,000 | 6,500 a cage, shared | 217 | 6 |
 | Max | 6 Nm3/h, four cages | 141,300 | 165,000 | 3,271 | 7 |
 | Site packages | Units together | 15,880 to 198,440 | 19,200 to 234,600 | | 4 |
@@ -184,7 +184,7 @@ The PSA plant is section 6, 26,000 AED. The Max package is section 7, 141,300 AE
 
 ---
 
-## 5. Reserve, 31,550 AED build, 457 kg
+## 5. Reserve, 31,550 AED build, 435 kg
 
 Holds one channel mouth. One 800 W pump, four nozzles, four ground screws. A partnership unit, and the partner is not named yet.
 
@@ -203,7 +203,7 @@ Holds one channel mouth. One 800 W pump, four nozzles, four ground screws. A par
 | Optical DO probe | Intake | 1 | 1,400 | 1,400 | 2.0 | |
 | Assembly | | 1 | 1,000 | 1,000 | 0.0 | |
 | Transport and placement | | 1 | 1,900 | 1,900 | 0.0 | Boat and ranger time. |
-| **Total** | | | | **31,550** | **457.0** | Partnership |
+| **Total** | | | | **31,550** | **435.0** | Partnership |
 
 The model draws four of the five panels, because five do not fit on this hull. Either the hull grows about 0.9 m in width, or the panels get smaller. `ShaBot.md` asks for five.
 

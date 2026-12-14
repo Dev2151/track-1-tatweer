@@ -414,7 +414,7 @@ function reportLoadError(err, fileName) {
 
 /** Models that are built in code, not loaded from a file. */
 const BUILTIN = {
-  psa: () => ({ ...createPSAPlant(), label: 'PSA oxygen plant (code)' }),
+  psa: () => ({ ...createPSAPlant(), label: 'PSA oxygen plant (code)', unit: 'plant' }),
 };
 
 function loadBuiltin(kind) {
@@ -424,8 +424,18 @@ function loadBuiltin(kind) {
     return;
   }
   try {
-    const { object, animations, label } = make();
+    const { object, animations, label, unit } = make();
+    // The built model is in metres too, so it gets a real size and a real label.
+    const real = new THREE.Box3().setFromObject(object).getSize(new THREE.Vector3());
     adopt(object, animations, label);
+    // The night run must use this model's own numbers, not the last unit's.
+    unitState.kind = unit || 'plant';
+    unitState.jets = [];
+    unitState.intakes = [];
+    unitState.realSize = real;
+    state.realSize = real;
+    setName(`${label} · ${real.x.toFixed(1)} × ${real.y.toFixed(1)} × ${real.z.toFixed(1)} m`);
+    updateStatsText();
   } catch (err) {
     reportLoadError(err, kind);
   }
@@ -445,6 +455,8 @@ function adopt(object, animations, name) {
   unitState.fitScale = 0;
   unitState.realSize = null;
   state.realSize = null;
+  // Clear the last model's weight, so no number survives into a model without one.
+  showWeight({});
   disposeModel();
 
   const wrap = object;

@@ -57,7 +57,7 @@ Appendix B. The PSA oxygen plant, in detail
 | Scout | Watches one cage: oxygen, temperature, net photos | 3,970 | 4,800 | 62 kg |
 | Farm | Mixes four cages in rotation | 26,300 | 32,000 | 404 kg |
 | Industrial | Mixes hard, adds oxygen, runs on solar and cable | 52,200 | 64,000 | 648 kg |
-| Reserve | Holds one mangrove channel mouth | 31,550 | Partnership | 457 kg |
+| Reserve | Holds one mangrove channel mouth | 31,550 | Partnership | 435 kg |
 | Max | Oxygen plant for four cages: 41 to 55 kg a night | 141,300 | 165,000 | 3,271 kg |
 
 **The three claims, and how each is tested:**
@@ -96,7 +96,7 @@ All prices in AED, VAT excluded. Build includes parts, assembly, transport to si
 | **ShaBot Farm, budget** | Mix four cages, small budget | ESP32 | 16,500 | 20,000 | 310 kg |
 | **ShaBot Farm, towed** | Mix four cages | ESP32 | 26,300 | 32,000 | 404 kg |
 | **ShaBot Farm, driven** | Mix four cages, moved from the office | ESP32 | 27,750 | 34,000 | 426 kg |
-| **ShaBot Reserve** | Mix one channel mouth | ESP32 | 31,550 | Partnership | 457 kg |
+| **ShaBot Reserve** | Mix one channel mouth | ESP32 | 31,550 | Partnership | 435 kg |
 
 ### 3.2 The industrial unit and its oxygen options
 
@@ -846,7 +846,7 @@ Supply: 4 x 600 W bifacial = 2,400 Wp at 20 degrees, 9.7 kWh clean, 9.2 after ch
 | Optical DO probe | 1,400 | 2 |
 | Assembly | 1,000 | 0 |
 | Transport and placement | 2,500 | 0 |
-| **Total** | **31,550** | **457** |
+| **Total** | **31,550** | **435** |
 
 **Who pays.** This is a partnership, and the partner is not yet named. The candidate is the Abu Dhabi Environment Agency, as the body that approves the site and holds the data. Nothing is committed, and the reserve unit is an appendix until a partner signs.
 
