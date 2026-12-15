@@ -198,8 +198,12 @@ body > section.psa-tour { padding: 0; min-height: 0; }
   function stopView(stop, explodeWorld) {
     if (!stop.focus || !partCenter[stop.focus]) {
       // Pull the overview back as the parts spread, so all stay in frame.
-      const back = 1 + explodeWorld * 0.58;
-      return { target: new THREE.Vector3(0, 0, 0), cam: new THREE.Vector3(3.0, 2.8, 3.0).multiplyScalar(back) };
+      // On a narrow screen, pull back more so the wide plant fits the width
+      // and stays above the card at the bottom.
+      const wide = sticky.clientWidth > 780;
+      const back = (wide ? 1 : 1.2) + explodeWorld * 0.58;
+      const shift = wide ? 0 : -0.55;
+      return { target: new THREE.Vector3(0, shift, 0), cam: new THREE.Vector3(3.0, 2.8, 3.0).multiplyScalar(back).add(new THREE.Vector3(0, shift, 0)) };
     }
     const c = partCenter[stop.focus];
     const d = partDirOverride(c);
