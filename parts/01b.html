@@ -10,6 +10,11 @@
         </div>
       </div>
       <ul class="ex-dots" id="psaDots"></ul>
+      <svg class="ex-lead" id="psaLead" aria-hidden="true">
+        <line id="psaLeadBack" x1="0" y1="0" x2="0" y2="0" stroke="#fff" stroke-width="7" />
+        <line id="psaLeadLine" x1="0" y1="0" x2="0" y2="0" stroke="#000" stroke-width="3" />
+        <circle id="psaLeadDot" cx="0" cy="0" r="7" fill="#f2b544" stroke="#000" stroke-width="3" />
+      </svg>
       <div class="ex-cards" id="psaCards"></div>
     </div>
   </div>
@@ -19,6 +24,9 @@ body > section.psa-tour { padding: 0; min-height: 0; }
 .psa-tour-intro { max-width: 420px; }
 .psa-overlay { position: absolute; top: 16px; right: 20px; z-index: 6; max-width: 460px; pointer-events: none; background: rgba(241,238,230,0.72); padding: 12px 16px; border: 2px solid #000; transition: opacity .3s ease; }
 .psa-overlay.off { opacity: 0; }
+.ex-lead { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }
+.ex-lead line { stroke-dasharray: 10 8; }
+.ex-lead.hidden { display: none; }
 .psa-tour-scroll { position: relative; height: auto; background: #f1eee6; flex: 0 0 auto; }
 .psa-tour-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; background: #f1eee6; }
 #psaCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -67,7 +75,7 @@ body > section.psa-tour { padding: 0; min-height: 0; }
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const INTRO_END = 0.2; // first 20% of scroll: the plant comes apart
   const TOUR_END = 0.92;  // last 8% of scroll: hold on the last part
-  const EXPLODE_MAX = 0.5; // local units each part moves outward
+  const EXPLODE_MAX = 0.85; // local units each part moves outward
 
   // cards data
   const cardData = [
@@ -151,28 +159,54 @@ body > section.psa-tour { padding: 0; min-height: 0; }
   namedNames.forEach((n) => {
     const o = findPart(n);
     if (o) {
+      // Anchor on the largest solid mesh on the part's own axis, not the group
+      // box, so the marker sits on the part itself (a hose or pipe would pull
+      // the box centre off it).
+      const gp = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld);
+      let anchor = null, bestVol = -1, fallback = null, bestFallback = -1;
+      o.traverse((m) => {
+        if (!m.isMesh) return;
+        const mb = new THREE.Box3().setFromObject(m);
+        const ms = mb.getSize(new THREE.Vector3());
+        const vol = ms.x * ms.y * ms.z;
+        const mc = mb.getCenter(new THREE.Vector3());
+        const radial = Math.hypot(mc.x - gp.x, mc.z - gp.z) / s;
+        if (vol > bestFallback) { bestFallback = vol; fallback = mc; }
+        if (radial <= 0.08 && vol > bestVol) { bestVol = vol; anchor = mc; }
+      });
+      if (!anchor) anchor = fallback;
       const b = new THREE.Box3().setFromObject(o);
-      partCenter[n] = b.getCenter(new THREE.Vector3());
+      partCenter[n] = anchor || b.getCenter(new THREE.Vector3());
       const sz = b.getSize(new THREE.Vector3());
       partSize[n] = Math.max(sz.x, sz.y, sz.z);
     }
   });
 
+  function partDirOverride(c) {
+    const d = c.clone().normalize();
+    if (d.lengthSq() < 1e-6) d.set(0, 1, 0);
+    return d;
+  }
   // stops: full + each card part
   const stops = [
     { focus: null },
   ].concat(cardData.slice(1).map((c) => ({ focus: c.part })));
+  // Some parts look better from a chosen side, so no other part blocks them.
+  const viewOverrides = {
+    'Adsorber A': new THREE.Vector3(0.55, 0.7, 0.85),
+  };
   function stopView(stop, explodeWorld) {
     if (!stop.focus || !partCenter[stop.focus]) {
-      return { target: new THREE.Vector3(0, 0, 0), cam: new THREE.Vector3(3.0, 2.8, 3.0) };
+      // Pull the overview back as the parts spread, so all stay in frame.
+      const back = 1 + explodeWorld * 0.58;
+      return { target: new THREE.Vector3(0, 0, 0), cam: new THREE.Vector3(3.0, 2.8, 3.0).multiplyScalar(back) };
     }
     const c = partCenter[stop.focus];
-    const d = c.clone().normalize();
-    if (d.lengthSq() < 1e-6) d.set(0, 1, 0);
+    const d = partDirOverride(c);
     const target = c.clone().addScaledVector(d, explodeWorld);
     // Stand on the outside of the part, so other parts do not block the view.
     // Use a fixed distance so every part gets the same framing.
-    const view = d.clone().multiplyScalar(1.1).add(new THREE.Vector3(0, 0.6, 0.55)).normalize();
+    const view = (viewOverrides[stop.focus] || d.clone().multiplyScalar(1.1).add(new THREE.Vector3(0, 0.6, 0.55))).clone().normalize();
     // Smaller parts get a closer view, tall tanks stay fully in frame.
     const dist = Math.max(1.9, Math.min(2.2, (partSize[stop.focus] || 0.8) * 2.2 + 0.4));
     const cam = target.clone().addScaledVector(view, dist);
@@ -189,6 +223,39 @@ body > section.psa-tour { padding: 0; min-height: 0; }
 
   const section = scrollEl.parentElement;
   const overlayEl = document.querySelector('.psa-overlay');
+  const leadEl = document.getElementById('psaLead');
+  const leadLine = document.getElementById('psaLeadLine');
+  const leadBack = document.getElementById('psaLeadBack');
+  const leadDot = document.getElementById('psaLeadDot');
+  const partDir = {};
+  Object.keys(partCenter).forEach((n) => {
+    const d = partCenter[n].clone().normalize();
+    if (d.lengthSq() < 1e-6) d.set(0, 1, 0);
+    partDir[n] = d;
+  });
+  function updateLead(cardIdx, explodeWorld) {
+    const stop = stops[cardIdx];
+    const name = stop && stop.focus;
+    if (!leadEl || !name || !partCenter[name]) { if (leadEl) leadEl.classList.add('hidden'); return; }
+    leadEl.classList.remove('hidden');
+    const w = sticky.clientWidth, h = sticky.clientHeight;
+    const pos = partCenter[name].clone().addScaledVector(partDir[name], explodeWorld);
+    pos.project(camera);
+    const px = (pos.x * 0.5 + 0.5) * w;
+    const py = (-pos.y * 0.5 + 0.5) * h;
+    // Start the line at the card edge that faces the part.
+    const cr = cardEls[cardIdx].getBoundingClientRect();
+    const sr = sticky.getBoundingClientRect();
+    const left = cr.left - sr.left, top = cr.top - sr.top;
+    let sx, sy;
+    if (w > 780) { sx = left + cr.width; sy = top + cr.height * 0.5; }
+    else { sx = left + cr.width * 0.5; sy = top; }
+    [leadLine, leadBack].forEach((l) => {
+      l.setAttribute('x1', sx); l.setAttribute('y1', sy);
+      l.setAttribute('x2', px); l.setAttribute('y2', py);
+    });
+    leadDot.setAttribute('cx', px); leadDot.setAttribute('cy', py);
+  }
   let prog = 0;
   function readScroll() {
     // The page scroll-lock scrolls a tall section inside itself, so the
@@ -244,6 +311,7 @@ body > section.psa-tour { padding: 0; min-height: 0; }
     const target = vA.target.lerp(vB.target, e);
     camera.position.copy(vA.cam.lerp(vB.cam, e));
     camera.lookAt(target);
+    camera.updateMatrixWorld();
 
     // the intro panel hides once the tour starts, so it does not cover the model
     if (overlayEl) overlayEl.classList.toggle('off', p >= INTRO_END);
@@ -258,6 +326,9 @@ body > section.psa-tour { padding: 0; min-height: 0; }
         d.classList.toggle('past', i < cardIdx);
       });
     }
+
+    // leader line from the tooltip card to the focused part
+    updateLead(cardIdx, ebWorld);
 
     renderer.render(scene, camera);
   }
