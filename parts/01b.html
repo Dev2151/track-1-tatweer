@@ -17,7 +17,8 @@
 <style>
 body > section.psa-tour { padding: 0; min-height: 0; }
 .psa-tour-intro { max-width: 420px; }
-.psa-overlay { position: absolute; top: 16px; right: 20px; z-index: 6; max-width: 460px; pointer-events: none; background: rgba(241,238,230,0.72); padding: 12px 16px; border: 2px solid #000; }
+.psa-overlay { position: absolute; top: 16px; right: 20px; z-index: 6; max-width: 460px; pointer-events: none; background: rgba(241,238,230,0.72); padding: 12px 16px; border: 2px solid #000; transition: opacity .3s ease; }
+.psa-overlay.off { opacity: 0; }
 .psa-tour-scroll { position: relative; height: auto; background: #f1eee6; flex: 0 0 auto; }
 .psa-tour-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; background: #f1eee6; }
 #psaCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -65,6 +66,7 @@ body > section.psa-tour { padding: 0; min-height: 0; }
 
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const INTRO_END = 0.2; // first 20% of scroll: the plant comes apart
+  const TOUR_END = 0.92;  // last 8% of scroll: hold on the last part
   const EXPLODE_MAX = 0.5; // local units each part moves outward
 
   // cards data
@@ -87,7 +89,7 @@ body > section.psa-tour { padding: 0; min-height: 0; }
     const li = document.createElement('li');
     li.textContent = c.title;
     li.addEventListener('click', () => {
-      const pTarget = i === 0 ? 0 : INTRO_END + (i / (cardData.length - 1)) * (1 - INTRO_END);
+      const pTarget = i === 0 ? 0 : INTRO_END + (i / (cardData.length - 1)) * (TOUR_END - INTRO_END);
       const sec = scrollEl.parentElement;
       if (sec && sec.scrollHeight > sec.clientHeight + 4) {
         sec.scrollTo({ top: pTarget * (sec.scrollHeight - sec.clientHeight), behavior: 'smooth' });
@@ -145,11 +147,14 @@ body > section.psa-tour { padding: 0; min-height: 0; }
   }
   const namedNames = ['Compressor', 'Adsorber A', 'Adsorber B', 'Oxygen buffer', 'Controls box', 'Venturi injector'];
   const partCenter = {};
+  const partSize = {};
   namedNames.forEach((n) => {
     const o = findPart(n);
     if (o) {
       const b = new THREE.Box3().setFromObject(o);
       partCenter[n] = b.getCenter(new THREE.Vector3());
+      const sz = b.getSize(new THREE.Vector3());
+      partSize[n] = Math.max(sz.x, sz.y, sz.z);
     }
   });
 
@@ -166,7 +171,11 @@ body > section.psa-tour { padding: 0; min-height: 0; }
     if (d.lengthSq() < 1e-6) d.set(0, 1, 0);
     const target = c.clone().addScaledVector(d, explodeWorld);
     // Stand on the outside of the part, so other parts do not block the view.
-    const cam = target.clone().addScaledVector(d, 2.0).add(new THREE.Vector3(0, 1.4, 1.2));
+    // Use a fixed distance so every part gets the same framing.
+    const view = d.clone().multiplyScalar(1.1).add(new THREE.Vector3(0, 0.6, 0.55)).normalize();
+    // Smaller parts get a closer view, tall tanks stay fully in frame.
+    const dist = Math.max(1.9, Math.min(2.2, (partSize[stop.focus] || 0.8) * 2.2 + 0.4));
+    const cam = target.clone().addScaledVector(view, dist);
     return { target, cam };
   }
 
@@ -179,6 +188,7 @@ body > section.psa-tour { padding: 0; min-height: 0; }
   resize();
 
   const section = scrollEl.parentElement;
+  const overlayEl = document.querySelector('.psa-overlay');
   let prog = 0;
   function readScroll() {
     // The page scroll-lock scrolls a tall section inside itself, so the
@@ -212,7 +222,7 @@ body > section.psa-tour { padding: 0; min-height: 0; }
     });
 
     // camera: overview during the intro, then zoom to each part in turn
-    const tourP = Math.max(0, (p - INTRO_END) / (1 - INTRO_END));
+    const tourP = Math.max(0, (p - INTRO_END) / (TOUR_END - INTRO_END));
     const last = stops.length - 1;
     const raw = Math.min(last, tourP * last);
     const idx = Math.min(last, Math.floor(raw));
@@ -225,6 +235,9 @@ body > section.psa-tour { padding: 0; min-height: 0; }
     const target = vA.target.lerp(vB.target, e);
     camera.position.copy(vA.cam.lerp(vB.cam, e));
     camera.lookAt(target);
+
+    // the intro panel hides once the tour starts, so it does not cover the model
+    if (overlayEl) overlayEl.classList.toggle('off', p >= INTRO_END);
 
     // cards + dots: card 0 during the intro, then one card per part
     const cardIdx = p < INTRO_END ? 0 : idx;
