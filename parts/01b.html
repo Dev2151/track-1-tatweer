@@ -15,6 +15,7 @@
   </div>
 </section>
 <style>
+body > section.psa-tour { padding: 0; min-height: 0; }
 .psa-tour-intro { max-width: 420px; }
 .psa-overlay { position: absolute; top: 16px; right: 20px; z-index: 6; max-width: 460px; pointer-events: none; background: rgba(241,238,230,0.72); padding: 12px 16px; border: 2px solid #000; }
 .psa-tour-scroll { position: relative; height: auto; background: #f1eee6; flex: 0 0 auto; }
@@ -63,6 +64,8 @@
   if (!scrollEl || !canvas) {}
 
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const INTRO_END = 0.2; // first 20% of scroll: the plant comes apart
+  const EXPLODE_MAX = 0.5; // local units each part moves outward
 
   // cards data
   const cardData = [
@@ -84,8 +87,14 @@
     const li = document.createElement('li');
     li.textContent = c.title;
     li.addEventListener('click', () => {
+      const pTarget = i === 0 ? 0 : INTRO_END + (i / (cardData.length - 1)) * (1 - INTRO_END);
+      const sec = scrollEl.parentElement;
+      if (sec && sec.scrollHeight > sec.clientHeight + 4) {
+        sec.scrollTo({ top: pTarget * (sec.scrollHeight - sec.clientHeight), behavior: 'smooth' });
+        return;
+      }
       const r = scrollEl.getBoundingClientRect();
-      const targetY = scrollY + r.top + (i / (cardData.length - 1)) * (r.height - innerHeight);
+      const targetY = scrollY + r.top + pTarget * (r.height - innerHeight);
       scrollTo({ top: targetY, behavior: 'smooth' });
     });
     dotsEl.appendChild(li);
@@ -116,10 +125,14 @@
   object.position.sub(center);
   scene.add(object);
 
-  // collect direct children as parts with base positions
+  object.updateMatrixWorld(true);
+  // collect direct children as parts with base positions and outward directions
   const parts = object.children.map((c) => {
     const info = c.userData && c.userData.info ? c.userData.info : { name: c.name };
-    return { obj: c, base: c.position.clone(), name: info.name || c.name };
+    const b = new THREE.Box3().setFromObject(c);
+    const dir = b.getCenter(new THREE.Vector3()).normalize();
+    if (dir.lengthSq() < 1e-6) dir.set(0, 1, 0);
+    return { obj: c, base: c.position.clone(), dir, name: info.name || c.name };
   });
 
   // find named parts for camera targets
@@ -142,11 +155,20 @@
 
   // stops: full + each card part
   const stops = [
-    { target: new THREE.Vector3(0, 0, 0), cam: new THREE.Vector3(3.0, 2.8, 3.0), focus: null },
-  ].concat(cardData.slice(1).map((c) => {
-    const p = partCenter[c.part] || new THREE.Vector3(0, 0, 0);
-    return { target: p.clone(), cam: p.clone().add(new THREE.Vector3(1.6, 1.2, 1.6)), focus: c.part };
-  }));
+    { focus: null },
+  ].concat(cardData.slice(1).map((c) => ({ focus: c.part })));
+  function stopView(stop, explodeWorld) {
+    if (!stop.focus || !partCenter[stop.focus]) {
+      return { target: new THREE.Vector3(0, 0, 0), cam: new THREE.Vector3(3.0, 2.8, 3.0) };
+    }
+    const c = partCenter[stop.focus];
+    const d = c.clone().normalize();
+    if (d.lengthSq() < 1e-6) d.set(0, 1, 0);
+    const target = c.clone().addScaledVector(d, explodeWorld);
+    // Stand on the outside of the part, so other parts do not block the view.
+    const cam = target.clone().addScaledVector(d, 2.0).add(new THREE.Vector3(0, 1.4, 1.2));
+    return { target, cam };
+  }
 
   function resize() {
     const w = canvas.clientWidth || canvas.parentElement.clientWidth;
@@ -159,11 +181,19 @@
   const section = scrollEl.parentElement;
   let prog = 0;
   function readScroll() {
+    // The page scroll-lock scrolls a tall section inside itself, so the
+    // progress comes from the section scrollTop when that is the case.
+    if (section && section.scrollHeight > section.clientHeight + 4) {
+      const max = Math.max(1, section.scrollHeight - section.clientHeight);
+      prog = Math.min(1, Math.max(0, section.scrollTop / max));
+      return;
+    }
     const r = scrollEl.getBoundingClientRect();
     const max = Math.max(1, r.height - innerHeight);
     prog = Math.min(1, Math.max(0, -r.top / max));
   }
   addEventListener('scroll', readScroll, { passive: true });
+  if (section) section.addEventListener('scroll', readScroll, { passive: true });
   readScroll();
 
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -171,40 +201,39 @@
   let shown = -1;
   function loop() {
     requestAnimationFrame(loop);
-    const p = reduce ? 0.0 : prog;
-    // determine stop index
-    const total = stops.length;
-    const raw = p * (total - 1);
-    const idx = Math.min(total - 1, Math.floor(raw));
-    const frac = raw - idx;
-    const cur = stops[idx];
-    const nxt = stops[Math.min(total - 1, idx + 1)];
-    const e = ease(Math.min(1, frac));
-    const target = cur.target.clone().lerp(nxt.target, e);
-    const camPos = cur.cam.clone().lerp(nxt.cam, e);
-    camera.position.copy(camPos);
-    camera.lookAt(target);
+    const p = reduce ? 0 : prog;
 
-    // explode amount ramps in early
-    const explodeAmt = Math.min(1, p * 4) * 0.8;
-
-    // focus: which part is currently primary
-    const focusName = (frac < 0.5 ? cur.focus : nxt.focus);
-
+    // explosion: ramp in during the intro, then hold so the plant stays apart
+    const eb = ease(Math.min(1, p / INTRO_END)) * EXPLODE_MAX;
+    const ebWorld = eb * s;
     parts.forEach((part) => {
-      const dir = part.base.clone().normalize();
-      part.obj.position.copy(part.base).addScaledVector(dir, explodeAmt);
-      const isFocused = !focusName || part.name === focusName;
-      part.obj.visible = isFocused;
+      part.obj.position.copy(part.base).addScaledVector(part.dir, eb);
+      part.obj.visible = true;
     });
 
-    // update cards + dots
-    if (idx !== shown) {
-      shown = idx;
-      cardEls.forEach((c, i) => c.classList.toggle('on', i === idx));
+    // camera: overview during the intro, then zoom to each part in turn
+    const tourP = Math.max(0, (p - INTRO_END) / (1 - INTRO_END));
+    const last = stops.length - 1;
+    const raw = Math.min(last, tourP * last);
+    const idx = Math.min(last, Math.floor(raw));
+    const frac = raw - idx;
+    const cur = stops[idx];
+    const nxt = stops[Math.min(last, idx + 1)];
+    const e = ease(Math.min(1, frac));
+    const vA = stopView(cur, ebWorld);
+    const vB = stopView(nxt, ebWorld);
+    const target = vA.target.lerp(vB.target, e);
+    camera.position.copy(vA.cam.lerp(vB.cam, e));
+    camera.lookAt(target);
+
+    // cards + dots: card 0 during the intro, then one card per part
+    const cardIdx = p < INTRO_END ? 0 : idx;
+    if (cardIdx !== shown) {
+      shown = cardIdx;
+      cardEls.forEach((c, i) => c.classList.toggle('on', i === cardIdx));
       dotEls.forEach((d, i) => {
-        d.classList.toggle('on', i === idx);
-        d.classList.toggle('past', i < idx);
+        d.classList.toggle('on', i === cardIdx);
+        d.classList.toggle('past', i < cardIdx);
       });
     }
 
